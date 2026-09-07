@@ -1,0 +1,82 @@
+import "server-only";
+import { supabaseAdmin } from "./supabase";
+import type { Database } from "@/lib/shared/database.types";
+
+export type MediaRow = Database["public"]["Tables"]["project_media"]["Row"];
+export type MediaInsert = Database["public"]["Tables"]["project_media"]["Insert"];
+export type MediaUpdate = Database["public"]["Tables"]["project_media"]["Update"];
+
+export async function listMediaForProject(projectId: string): Promise<MediaRow[]> {
+  const { data, error } = await supabaseAdmin
+    .from("project_media")
+    .select("id, project_id, storage_path, public_url, alt_text, caption, kind, width, height, sort_order, created_at")
+    .eq("project_id", projectId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    throw new Error(`Failed to list project media: ${error.message}`);
+  }
+
+  return data || [];
+}
+
+export async function addProjectMedia(mediaData: MediaInsert): Promise<MediaRow> {
+  const { data, error } = await supabaseAdmin
+    .from("project_media")
+    .insert(mediaData)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to add project media: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function updateProjectMedia(
+  mediaId: string,
+  updates: MediaUpdate
+): Promise<MediaRow> {
+  const { data, error } = await supabaseAdmin
+    .from("project_media")
+    .update(updates)
+    .eq("id", mediaId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to update project media: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function reorderProjectMedia(mediaIds: string[]): Promise<void> {
+  for (let i = 0; i < mediaIds.length; i++) {
+    const { error } = await supabaseAdmin
+      .from("project_media")
+      .update({ sort_order: i })
+      .eq("id", mediaIds[i]);
+
+    if (error) {
+      throw new Error(`Failed to reorder media item ${mediaIds[i]}: ${error.message}`);
+    }
+  }
+}
+
+export async function deleteProjectMedia(mediaId: string): Promise<MediaRow> {
+  const { data, error } = await supabaseAdmin
+    .from("project_media")
+    .delete()
+    .eq("id", mediaId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to delete project media: ${error.message}`);
+  }
+
+  return data;
+}

@@ -1,0 +1,152 @@
+import "server-only";
+import { supabaseAdmin } from "./supabase";
+import type { Database } from "@/lib/shared/database.types";
+
+export type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
+export type ProjectInsert = Database["public"]["Tables"]["projects"]["Insert"];
+export type ProjectUpdate = Database["public"]["Tables"]["projects"]["Update"];
+
+export async function listPublishedProjects(category?: string, tag?: string): Promise<ProjectRow[]> {
+  let query = supabaseAdmin
+    .from("projects")
+    .select("id, team_id, slug, title, subtitle, summary, body_md, category, tags, cover_url, accent, client_name, year, role, external_url, is_published, is_featured, sort_order, created_by, created_at, updated_at")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (category && category !== "all") {
+    query = query.eq("category", category);
+  }
+
+  if (tag && tag !== "all") {
+    query = query.contains("tags", [tag]);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    throw new Error(`Failed to list published projects: ${error.message}`);
+  }
+
+  return data || [];
+}
+
+export async function getFeaturedProjects(limit = 6): Promise<ProjectRow[]> {
+  const { data, error } = await supabaseAdmin
+    .from("projects")
+    .select("id, team_id, slug, title, subtitle, summary, body_md, category, tags, cover_url, accent, client_name, year, role, external_url, is_published, is_featured, sort_order, created_by, created_at, updated_at")
+    .eq("is_published", true)
+    .eq("is_featured", true)
+    .order("sort_order", { ascending: true })
+    .limit(limit);
+
+  if (error) {
+    throw new Error(`Failed to list featured projects: ${error.message}`);
+  }
+
+  return data || [];
+}
+
+export async function getPublishedProjectBySlug(slug: string): Promise<ProjectRow | null> {
+  const { data, error } = await supabaseAdmin
+    .from("projects")
+    .select("id, team_id, slug, title, subtitle, summary, body_md, category, tags, cover_url, accent, client_name, year, role, external_url, is_published, is_featured, sort_order, created_by, created_at, updated_at")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to get project by slug: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function listAllProjectsAdmin(teamId?: string): Promise<ProjectRow[]> {
+  let query = supabaseAdmin
+    .from("projects")
+    .select("id, team_id, slug, title, subtitle, summary, body_md, category, tags, cover_url, accent, client_name, year, role, external_url, is_published, is_featured, sort_order, created_by, created_at, updated_at")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (teamId) {
+    query = query.eq("team_id", teamId);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    throw new Error(`Failed to list admin projects: ${error.message}`);
+  }
+
+  return data || [];
+}
+
+export async function getProjectByIdAdmin(projectId: string): Promise<ProjectRow | null> {
+  const { data, error } = await supabaseAdmin
+    .from("projects")
+    .select("id, team_id, slug, title, subtitle, summary, body_md, category, tags, cover_url, accent, client_name, year, role, external_url, is_published, is_featured, sort_order, created_by, created_at, updated_at")
+    .eq("id", projectId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to get project by id: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function createProject(projectData: ProjectInsert): Promise<ProjectRow> {
+  const { data, error } = await supabaseAdmin
+    .from("projects")
+    .insert(projectData)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to create project: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function updateProject(
+  projectId: string,
+  projectData: ProjectUpdate
+): Promise<ProjectRow> {
+  const { data, error } = await supabaseAdmin
+    .from("projects")
+    .update(projectData)
+    .eq("id", projectId)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to update project: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function reorderProjects(projectIds: string[]): Promise<void> {
+  // Update each project's sort_order based on array index
+  for (let i = 0; i < projectIds.length; i++) {
+    const { error } = await supabaseAdmin
+      .from("projects")
+      .update({ sort_order: i })
+      .eq("id", projectIds[i]);
+
+    if (error) {
+      throw new Error(`Failed to update sort order for ${projectIds[i]}: ${error.message}`);
+    }
+  }
+}
+
+export async function deleteProject(projectId: string): Promise<void> {
+  const { error } = await supabaseAdmin
+    .from("projects")
+    .delete()
+    .eq("id", projectId);
+
+  if (error) {
+    throw new Error(`Failed to delete project: ${error.message}`);
+  }
+}
