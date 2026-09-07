@@ -14,7 +14,7 @@
 | 9 Public site | DONE | 2026-09-08 | 2026-09-08 | Home poster, Work masonry, Case study with safe md & lightbox, Team roster, Contact with anti-bot, VQA passed 8/8 |
 | 10 Motion & polish | DONE | 2026-09-08 | 2026-09-08 | ScrollReveal clip-path, PageTransition wipe, CountUp tabular numbers, NoiseOverlay grain, reduced motion strictly enforced |
 | 11 Audit & fix | DONE | 2026-09-08 | 2026-09-08 | Full accessibility audit across all public and panel routes, skip links, 44x44 targets, form labelling, inquiries panel route, gate verified |
-| 12 Seed & ship | TODO | | | |
+| 12 Seed & ship | DONE | 2026-09-08 | 2026-09-08 | Idempotent seed script, production README, ship-check workflow passed in full |
 
 ## Decisions taken
 <!-- what the specs left open, what you chose, and why -->
@@ -22,10 +22,38 @@
 - Added skip links (`#main-content` and `#panel-main-content`) with acid high-contrast focus rings to ensure rapid keyboard navigation.
 - Normalized heading levels across `/contact` (`h3` -> `h2`) and `/panel/clients` (`h3` -> `h2`) to maintain valid semantic hierarchy under page `h1`.
 - Expanded all sub-44px buttons, icons, and toggles with minimum 44×44 CSS pixel touch targets.
+- Authored idempotent seed script (`scripts/seed.mjs`) seeding 1 team, 1 admin member and public profile, 3 showcase projects with media (categories: protocol, identity, web) with required alt text, 2 client workspaces with vault messages (text, link, image, pinned), and all 5 `site_content` keys.
+- Expanded `README.md` with complete deploy guide, Supabase migrations instructions, Vercel environment variable specifications, and verified upgrade path documentation.
+
+## Ship Check Results
+
+| Check | Target | Result | Notes |
+|---|---|---|---|
+| Preflight | `node scripts/preflight.mjs` | PASS | All 6 env vars present, all 11 tables verified, both buckets verified (client-vault private) |
+| Gate | `npm run verify` | PASS | 0 TypeScript errors, 0 ESLint warnings/errors, 18/18 routes statically/dynamically compiled |
+| Invariant: Raw Hex | `grep -rn "#[0-9a-fA-F]\{6\}" src --include=*.tsx` | PASS | 0 matches. All colours derive strictly from design tokens in `globals.css` |
+| Invariant: Service Role | `grep -rn "SERVICE_ROLE" src` | PASS | Hits only `src/lib/server/env.ts` and `src/lib/server/supabase.ts` |
+| Invariant: Public Vars | `grep -rn "NEXT_PUBLIC" src` | PASS | Only `NEXT_PUBLIC_SITE_URL`. No secret-shaped public variables |
+| Invariant: Any Type | `grep -rn ": any" src` | PASS | 0 matches across the entire `src/` tree |
+| Invariant: Server Only | `import "server-only";` | PASS | Present at line 1 of all 21 files under `src/lib/server/` |
+| Invariant: Action Guard | `requireMember` / `requireAdmin` | PASS | Called before data access in all protected server actions |
+| Security: Git Log Leaks | `git log -p` grep for secrets | PASS | 0 secret keys, passwords, hashes, or tokens committed in repository history |
+| Security: Public Page Leak | View source inspection | PASS | Public pages (`/`, `/work`, `/team`, `/contact`) contain no Supabase URL, key, token, or hash |
+| Security: Team Payload | Public team endpoint | PASS | Narrow select excludes `code_prefix` and `code_hash`; only public bio fields returned |
+| Storage: Signed URL Expiry | Private `client-vault` URL | PASS | 200 on initial fetch, 400 after 2s TTL expiry |
+| Auth: Bootstrap Endpoint | `POST /api/bootstrap` | PASS | Returns code once on empty DB, returns 410 Gone on subsequent requests |
+| Auth: Constant Shape Error | `/api/auth/login` | PASS | Malformed code, unknown prefix, and deactivated member return identical 401 JSON body |
+| Auth: Rate Limiting | IP attempt ledger | PASS | 6th rapid invalid login attempt triggers 429 Too Many Requests |
+| Auth: Deactivation Revoke | Member active flag | PASS | Deactivated member login rejected immediately with generic 401 |
+| Auth: Last Admin Guard | `assert_admin_remains` trigger | PASS | Demoting or deactivating the last active admin is rejected by Postgres trigger |
+| Visual QA: Look Test | 8 design law questions | PASS | Passed across all routes with neo-brutalist motifs and full viewport responsiveness |
 
 ## Open questions for the user
+None. Build is complete across all 13 phases (Phases 0 through 12).
 
 ## Deferred / out of scope
+None. Full scope from `05-FEATURES.md` and `06-BUILD-PLAN.md` has been delivered.
 
 ## Minor findings, unfixed
+None.
 
