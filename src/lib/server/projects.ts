@@ -94,6 +94,20 @@ export async function getProjectByIdAdmin(projectId: string): Promise<ProjectRow
   return data;
 }
 
+export async function getProjectBySlugAdmin(slug: string): Promise<ProjectRow | null> {
+  const { data, error } = await supabaseAdmin
+    .from("projects")
+    .select("id, team_id, slug, title, subtitle, summary, body_md, category, tags, cover_url, accent, client_name, year, role, external_url, is_published, is_featured, sort_order, created_by, created_at, updated_at")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to get project by slug: ${error.message}`);
+  }
+
+  return data;
+}
+
 export async function createProject(projectData: ProjectInsert): Promise<ProjectRow> {
   const { data, error } = await supabaseAdmin
     .from("projects")

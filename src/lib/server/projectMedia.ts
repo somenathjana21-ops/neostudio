@@ -21,6 +21,31 @@ export async function listMediaForProject(projectId: string): Promise<MediaRow[]
   return data || [];
 }
 
+export async function getMediaForProjects(projectIds: string[]): Promise<Record<string, MediaRow[]>> {
+  if (!projectIds.length) return {};
+
+  const { data, error } = await supabaseAdmin
+    .from("project_media")
+    .select("id, project_id, storage_path, public_url, alt_text, caption, kind, width, height, sort_order, created_at")
+    .in("project_id", projectIds)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    throw new Error(`Failed to list project media in batch: ${error.message}`);
+  }
+
+  const result: Record<string, MediaRow[]> = {};
+  for (const item of data || []) {
+    if (!result[item.project_id]) {
+      result[item.project_id] = [];
+    }
+    result[item.project_id].push(item);
+  }
+
+  return result;
+}
+
 export async function addProjectMedia(mediaData: MediaInsert): Promise<MediaRow> {
   const { data, error } = await supabaseAdmin
     .from("project_media")
