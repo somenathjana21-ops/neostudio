@@ -78,6 +78,16 @@ export async function uploadVaultFile(
 ): Promise<UploadResult> {
   const ext = originalFilename.split(".").pop()?.toLowerCase() || "bin";
 
+  const isImage = mimeType.startsWith("image/") || ALLOWED_IMAGE_EXTENSIONS.has(ext);
+  if (isImage) {
+    if (!ALLOWED_IMAGE_EXTENSIONS.has(ext) || !ALLOWED_IMAGE_MIMES.has(mimeType)) {
+      throw new Error(`MIME and extension mismatch for image: .${ext} with ${mimeType}`);
+    }
+    if (fileBuffer.byteLength > MAX_IMAGE_SIZE) {
+      throw new Error(`Image exceeds 10MB limit (${(fileBuffer.byteLength / (1024 * 1024)).toFixed(1)}MB)`);
+    }
+  }
+
   if (fileBuffer.byteLength > MAX_VAULT_FILE_SIZE) {
     throw new Error(`File exceeds 25MB limit (${(fileBuffer.byteLength / (1024 * 1024)).toFixed(1)}MB)`);
   }

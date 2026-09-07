@@ -49,7 +49,7 @@ export async function listClientMessages(
     .order("created_at", { ascending: true });
 
   if (sinceId) {
-    // If polling for newer messages, find the creation date of sinceId first
+    // If polling for newer or modified messages, find the creation date of sinceId first
     const { data: baseMsg } = await supabaseAdmin
       .from("client_messages")
       .select("created_at")
@@ -57,7 +57,9 @@ export async function listClientMessages(
       .maybeSingle();
 
     if (baseMsg?.created_at) {
-      query = query.gt("created_at", baseMsg.created_at);
+      query = query.or(
+        `created_at.gt.${baseMsg.created_at},edited_at.gt.${baseMsg.created_at},deleted_at.gt.${baseMsg.created_at}`
+      );
     }
   }
 
@@ -233,4 +235,18 @@ export async function softDeleteMessage(messageId: string, memberId: string): Pr
   if (error) {
     throw new Error(`Failed to delete message: ${error.message}`);
   }
+}
+
+export async function getClientMessageById(messageId: string): Promise<MessageRow | null> {
+  const { data, error } = await supabaseAdmin
+    .from("client_messages")
+    .select("*")
+    .eq("id", messageId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to get client message: ${error.message}`);
+  }
+
+  return data;
 }
