@@ -1,0 +1,152 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
+import { SignJWT, jwtVerify } from "jose";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { env } from "./env";
+import { supabaseAdmin } from "./supabase";
+
+const CROCKFORD_CHARS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const SESSION_COOKIE_NAME = "neo_session";
+const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+// Fixed dummy hash for constant-time comparison on malformed shapes
+export const DUMMY_HASH = "$2a$12$e8Y1J41fPz4FwWw4/gH8Uer4QyY0W06P31q8O7gK.vYnS4l8y.9xW";
+
+export interface SessionPayload {
+  sub: string;
+  tid: string;
+  role: "admin" | "member";
+  name: string;
+  iat?: number;
+  exp?: number;
+}
+
+export interface SessionUser {
+  id: string;
+  teamId: string;
+  displayName: string;
+  role: "admin" | "member";
+}
+
+function getJwtKey(): Uint8Array {
+  return new TextEncoder().encode(env.SESSION_SECRET);
+}
+
+function randomCrockford(length: number): string {
+  const bytes = randomBytes(length);
+  let result = "";
+  for (let i = 0; i < length; i++) {
+    result += CROCKFORD_CHARS[bytes[i] % 32];
+  }
+  return result;
+}
+
+export function generateAccessCode(): { prefix: string; secret: string; fullCode: string } {
+  const prefix = randomCrockford(6);
+  const secret = randomCrockford(16);
+  const fullCode = `NEO-${prefix}-${secret}`;
+  return { prefix, secret, fullCode };
+}
+
+export async function hashSecret(secret: string): Promise<string> {
+  return bcrypt.hash(secret, 12);
+}
+
+export async function verifySecret(secret: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(secret, hash);
+}
+
+export async function mintSessionToken(member: {
+  id: string;
+  team_id: string;
+  role: "admin" | "member";
+  display_name: string;
+}): Promise<string> {
+  return new SignJWT({
+    sub: member.id,
+    tid: member.team_id,
+    role: member.role,
+    name: member.display_name,
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_DURATION_SECONDS}s`)
+    .sign(getJwtKey());
+}
+
+export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+  try {
+    const { payload } = await jwtVerify(token, getJwtKey(), {
+      algorithms: ["HS256"],
+    });
+    return payload as unknown as SessionPayload;
+  } catch {
+    return null;
+  }
+}
+
+export async function setSessionCookie(token: string): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_DURATION_SECONDS,
+  });
+}
+
+export async function clearSessionCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE_NAME);
+}
+
+/**
+ * Re-reads members.is_active and members.role on every call.
+ * Immediate revocation boundary.
+ */
+export async function requireMember(): Promise<SessionUser> {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  if (!sessionCookie) {
+    redirect("/login");
+  }
+
+  const payload = await verifySessionToken(sessionCookie);
+  if (!payload || !payload.sub) {
+    redirect("/login");
+  }
+
+  // Live database check
+  const { data: member, error } = await supabaseAdmin
+    .from("members")
+    .select("id, team_id, display_name, role, is_active")
+    .eq("id", payload.sub)
+    .maybeSingle();
+
+  if (error || !member || !member.is_active) {
+    // Member revoked or deleted mid-session
+    redirect("/login");
+  }
+
+  return {
+    id: member.id,
+    teamId: member.team_id,
+    displayName: member.display_name,
+    role: member.role as "admin" | "member",
+  };
+}
+
+/**
+ * Verifies member session and asserts role === 'admin'.
+ */
+export async function requireAdmin(): Promise<SessionUser> {
+  const session = await requireMember();
+  if (session.role !== "admin") {
+    throw new Error("Forbidden: Admin privileges required");
+  }
+  return session;
+}

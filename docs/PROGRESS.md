@@ -6,7 +6,7 @@
 | 1 Scaffold | DONE | 2026-09-08 | 2026-09-08 | Next.js scaffolded, fonts linked, env.ts verified, verify gate passing |
 | 2 Design system | DONE | 2026-09-08 | 2026-09-08 | Full token system, 8 motifs, 14 primitives, /styleguide VQA passed 8/8 |
 | 3 Data layer | DONE | 2026-09-08 | 2026-09-08 | Types, server client, storage helpers, 11 query modules, zod schemas |
-| 4 Auth | TODO | | | |
+| 4 Auth | DONE | 2026-09-08 | 2026-09-08 | Code generator, bcrypt, rate limit, sessions, bootstrap, middleware, /login |
 | 5 Panel + clients | TODO | | | |
 | 6 Client vault | TODO | | | |
 | 7 Members & admin | TODO | | | |
