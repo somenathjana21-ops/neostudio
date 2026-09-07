@@ -3,7 +3,7 @@
 | Phase | Status | Started | Finished | Notes |
 |---|---|---|---|---|
 | 0 Preflight | DONE | 2026-09-08 | 2026-09-08 | Preflight passed with all 11 tables and 2 buckets |
-| 1 Scaffold | TODO | | | |
+| 1 Scaffold | DONE | 2026-09-08 | 2026-09-08 | Next.js scaffolded, fonts linked, env.ts verified, verify gate passing |
 | 2 Design system | TODO | | | |
 | 3 Data layer | TODO | | | |
 | 4 Auth | TODO | | | |
