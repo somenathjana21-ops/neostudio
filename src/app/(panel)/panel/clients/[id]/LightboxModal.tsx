@@ -111,7 +111,7 @@ export default function LightboxModal({
               download={imageName}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center border-2 border-ink bg-paper px-3 py-1 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5"
+              className="inline-flex items-center justify-center border-2 border-ink bg-paper px-4 py-2 min-h-[44px] min-w-[44px] font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5"
             >
               DOWNLOAD ↓
             </a>
@@ -120,7 +120,7 @@ export default function LightboxModal({
               size="sm"
               onClick={onClose}
               aria-label="Close image preview"
-              className="h-7 px-2 font-mono text-xs"
+              className="min-h-[44px] min-w-[44px] px-3 font-mono text-xs"
             >
               ✕ CLOSE
             </Button>

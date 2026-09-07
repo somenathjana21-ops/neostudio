@@ -245,9 +245,9 @@ export default function PortfolioClient({ initialProjects }: PortfolioClientProp
                         type="button"
                         onClick={() => handleMove(index, "up")}
                         disabled={index === 0}
-                        className="border border-ink bg-paper px-2 py-0.5 font-mono text-xs font-bold hover:bg-acid disabled:opacity-30 cursor-pointer"
+                        className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-30 cursor-pointer"
                         title="Move Up"
-                        aria-label="Move project up"
+                        aria-label={`Move project "${project.title}" up`}
                       >
                         ▲
                       </button>
@@ -255,9 +255,9 @@ export default function PortfolioClient({ initialProjects }: PortfolioClientProp
                         type="button"
                         onClick={() => handleMove(index, "down")}
                         disabled={index === projects.length - 1}
-                        className="border border-ink bg-paper px-2 py-0.5 font-mono text-xs font-bold hover:bg-acid disabled:opacity-30 cursor-pointer"
+                        className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-30 cursor-pointer"
                         title="Move Down"
-                        aria-label="Move project down"
+                        aria-label={`Move project "${project.title}" down`}
                       >
                         ▼
                       </button>
@@ -387,7 +387,8 @@ export default function PortfolioClient({ initialProjects }: PortfolioClientProp
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}
-                className="font-mono text-xs font-bold uppercase hover:text-danger cursor-pointer"
+                className="font-mono text-xs font-bold uppercase hover:text-danger cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
+                aria-label="Close modal"
               >
                 [ESC / ✕]
               </button>
@@ -408,7 +409,7 @@ export default function PortfolioClient({ initialProjects }: PortfolioClientProp
                   placeholder="e.g. Apex Protocol Flagship"
                   value={newTitle}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  className="w-full border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:outline-hidden focus:bg-paper"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:outline-hidden focus:bg-paper"
                 />
               </div>
 
@@ -426,7 +427,7 @@ export default function PortfolioClient({ initialProjects }: PortfolioClientProp
                   placeholder="e.g. apex-protocol-flagship"
                   value={newSlug}
                   onChange={(e) => setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, ""))}
-                  className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-sm text-ink focus:outline-hidden focus:bg-paper"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-sm text-ink focus:outline-hidden focus:bg-paper"
                 />
               </div>
 
@@ -441,7 +442,7 @@ export default function PortfolioClient({ initialProjects }: PortfolioClientProp
                   id="project-category-select"
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
-                  className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink focus:outline-hidden"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink focus:outline-hidden"
                 >
                   <option value="web">Web & Digital</option>
                   <option value="identity">Brand Identity</option>

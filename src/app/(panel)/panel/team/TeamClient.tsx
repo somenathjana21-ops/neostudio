@@ -253,7 +253,7 @@ export default function TeamClient({
           <button
             type="button"
             onClick={() => setErrorMessage(null)}
-            className="font-mono text-xs font-bold uppercase underline hover:opacity-80 cursor-pointer"
+            className="font-mono text-xs font-bold uppercase underline hover:opacity-80 cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2"
           >
             DISMISS ✕
           </button>
@@ -385,7 +385,8 @@ export default function TeamClient({
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}
-                className="font-mono text-xs font-bold uppercase hover:text-danger cursor-pointer"
+                className="font-mono text-xs font-bold uppercase hover:text-danger cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
+                aria-label="Close modal"
               >
                 [ESC / ✕]
               </button>
@@ -406,7 +407,7 @@ export default function TeamClient({
                   placeholder="e.g. Maya Chen"
                   value={createName}
                   onChange={(e) => setCreateName(e.target.value)}
-                  className="w-full border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:outline-hidden focus:bg-paper"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:outline-hidden focus:bg-paper"
                 />
               </div>
 

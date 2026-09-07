@@ -50,7 +50,7 @@ export function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`border-2 border-transparent px-2.5 py-1 font-mono text-xs font-bold tracking-wider uppercase transition-all ${
+                  className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center border-2 border-transparent px-3 py-2 font-mono text-xs font-bold tracking-wider uppercase transition-all ${
                     isActive
                       ? "border-ink bg-acid text-ink shadow-[2px_2px_0_0_var(--color-ink)]"
                       : "text-ink hover:border-ink hover:bg-paper-dark"

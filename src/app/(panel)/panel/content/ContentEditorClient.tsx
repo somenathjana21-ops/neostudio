@@ -107,7 +107,7 @@ export default function ContentEditorClient({
           <button
             type="button"
             onClick={() => setAlert(null)}
-            className="uppercase underline hover:opacity-80 cursor-pointer ml-4"
+            className="uppercase underline hover:opacity-80 cursor-pointer ml-4 min-h-[44px] inline-flex items-center px-2"
           >
             DISMISS
           </button>
@@ -119,7 +119,7 @@ export default function ContentEditorClient({
         <button
           type="button"
           onClick={() => setActiveGroup("home")}
-          className={`border-t-3 border-x-3 border-ink px-4 py-2 cursor-pointer ${
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeGroup === "home" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
@@ -128,7 +128,7 @@ export default function ContentEditorClient({
         <button
           type="button"
           onClick={() => setActiveGroup("about")}
-          className={`border-t-3 border-x-3 border-ink px-4 py-2 cursor-pointer ${
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeGroup === "about" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
@@ -137,7 +137,7 @@ export default function ContentEditorClient({
         <button
           type="button"
           onClick={() => setActiveGroup("contact")}
-          className={`border-t-3 border-x-3 border-ink px-4 py-2 cursor-pointer ${
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeGroup === "contact" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
@@ -146,7 +146,7 @@ export default function ContentEditorClient({
         <button
           type="button"
           onClick={() => setActiveGroup("footer")}
-          className={`border-t-3 border-x-3 border-ink px-4 py-2 cursor-pointer ${
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeGroup === "footer" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
@@ -181,10 +181,11 @@ export default function ContentEditorClient({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="home-hero-line1" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   LINE 1
                 </label>
                 <input
+                  id="home-hero-line1"
                   type="text"
                   value={content["home.hero"].line1}
                   onChange={(e) =>
@@ -193,15 +194,16 @@ export default function ContentEditorClient({
                       "home.hero": { ...content["home.hero"], line1: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="home-hero-line2" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   LINE 2
                 </label>
                 <input
+                  id="home-hero-line2"
                   type="text"
                   value={content["home.hero"].line2}
                   onChange={(e) =>
@@ -210,15 +212,16 @@ export default function ContentEditorClient({
                       "home.hero": { ...content["home.hero"], line2: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="home-hero-line3" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   LINE 3
                 </label>
                 <input
+                  id="home-hero-line3"
                   type="text"
                   value={content["home.hero"].line3}
                   onChange={(e) =>
@@ -227,17 +230,18 @@ export default function ContentEditorClient({
                       "home.hero": { ...content["home.hero"], line3: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="home-hero-sticker" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   AVAILABILITY STICKER
                 </label>
                 <input
+                  id="home-hero-sticker"
                   type="text"
                   value={content["home.hero"].sticker}
                   onChange={(e) =>
@@ -246,15 +250,16 @@ export default function ContentEditorClient({
                       "home.hero": { ...content["home.hero"], sticker: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs uppercase text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs uppercase text-ink"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="home-hero-meta" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   STUDIO META BADGE
                 </label>
                 <input
+                  id="home-hero-meta"
                   type="text"
                   value={content["home.hero"].metaLabel}
                   onChange={(e) =>
@@ -263,7 +268,7 @@ export default function ContentEditorClient({
                       "home.hero": { ...content["home.hero"], metaLabel: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs uppercase text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs uppercase text-ink"
                 />
               </div>
             </div>
@@ -303,10 +308,11 @@ export default function ContentEditorClient({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+              <label htmlFor="home-intro-paragraph" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                 INTRO PARAGRAPH
               </label>
               <textarea
+                id="home-intro-paragraph"
                 rows={3}
                 value={content["home.intro"].paragraph}
                 onChange={(e) =>
@@ -320,10 +326,11 @@ export default function ContentEditorClient({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+              <label htmlFor="home-intro-highlights" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                 HIGHLIGHTED SPANS (COMMA SEPARATED)
               </label>
               <input
+                id="home-intro-highlights"
                 type="text"
                 value={content["home.intro"].highlights.join(", ")}
                 onChange={(e) =>
@@ -335,7 +342,7 @@ export default function ContentEditorClient({
                     },
                   })
                 }
-                className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
               />
             </div>
 
@@ -378,10 +385,11 @@ export default function ContentEditorClient({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+              <label htmlFor="about-manifesto-title" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                 MANIFESTO TITLE
               </label>
               <input
+                id="about-manifesto-title"
                 type="text"
                 value={content["about.manifesto"].title}
                 onChange={(e) =>
@@ -390,15 +398,16 @@ export default function ContentEditorClient({
                     "about.manifesto": { ...content["about.manifesto"], title: e.target.value },
                   })
                 }
-                className="w-full border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+              <label htmlFor="about-manifesto-body" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                 BODY STATEMENT
               </label>
               <textarea
+                id="about-manifesto-body"
                 rows={5}
                 value={content["about.manifesto"].body}
                 onChange={(e) =>
@@ -451,10 +460,11 @@ export default function ContentEditorClient({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="contact-blurb-email" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   OFFICIAL STUDIO EMAIL
                 </label>
                 <input
+                  id="contact-blurb-email"
                   type="email"
                   value={content["contact.blurb"].email}
                   onChange={(e) =>
@@ -463,15 +473,16 @@ export default function ContentEditorClient({
                       "contact.blurb": { ...content["contact.blurb"], email: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="contact-blurb-location" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   STUDIO HUBS / TIMEZONE
                 </label>
                 <input
+                  id="contact-blurb-location"
                   type="text"
                   value={content["contact.blurb"].location}
                   onChange={(e) =>
@@ -480,15 +491,16 @@ export default function ContentEditorClient({
                       "contact.blurb": { ...content["contact.blurb"], location: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-sans text-xs text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-sans text-xs text-ink"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="contact-blurb-telegram" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   TELEGRAM HANDLE
                 </label>
                 <input
+                  id="contact-blurb-telegram"
                   type="text"
                   value={content["contact.blurb"].telegram}
                   onChange={(e) =>
@@ -497,15 +509,16 @@ export default function ContentEditorClient({
                       "contact.blurb": { ...content["contact.blurb"], telegram: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="contact-blurb-twitter" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   TWITTER / X HANDLE
                 </label>
                 <input
+                  id="contact-blurb-twitter"
                   type="text"
                   value={content["contact.blurb"].twitter}
                   onChange={(e) =>
@@ -514,7 +527,7 @@ export default function ContentEditorClient({
                       "contact.blurb": { ...content["contact.blurb"], twitter: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
                 />
               </div>
             </div>
@@ -558,10 +571,11 @@ export default function ContentEditorClient({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+              <label htmlFor="footer-cta-headline" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                 CALLOUT HEADLINE
               </label>
               <input
+                id="footer-cta-headline"
                 type="text"
                 value={content["footer.cta"].headline}
                 onChange={(e) =>
@@ -570,15 +584,16 @@ export default function ContentEditorClient({
                     "footer.cta": { ...content["footer.cta"], headline: e.target.value },
                   })
                 }
-                className="w-full border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+              <label htmlFor="footer-cta-subheading" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                 SUBHEADING
               </label>
               <input
+                id="footer-cta-subheading"
                 type="text"
                 value={content["footer.cta"].subheading}
                 onChange={(e) =>
@@ -587,16 +602,17 @@ export default function ContentEditorClient({
                     "footer.cta": { ...content["footer.cta"], subheading: e.target.value },
                   })
                 }
-                className="w-full border-2 border-ink bg-paper-dark p-2 font-sans text-xs text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-sans text-xs text-ink"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="footer-cta-button" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   BUTTON ACTION LABEL
                 </label>
                 <input
+                  id="footer-cta-button"
                   type="text"
                   value={content["footer.cta"].buttonText}
                   onChange={(e) =>
@@ -605,15 +621,16 @@ export default function ContentEditorClient({
                       "footer.cta": { ...content["footer.cta"], buttonText: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs uppercase text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs uppercase text-ink"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                <label htmlFor="footer-cta-year" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
                   COPYRIGHT YEAR
                 </label>
                 <input
+                  id="footer-cta-year"
                   type="text"
                   value={content["footer.cta"].year}
                   onChange={(e) =>
@@ -622,7 +639,7 @@ export default function ContentEditorClient({
                       "footer.cta": { ...content["footer.cta"], year: e.target.value },
                     })
                   }
-                  className="w-full border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
                 />
               </div>
             </div>

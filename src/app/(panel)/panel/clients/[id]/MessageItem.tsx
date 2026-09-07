@@ -148,12 +148,13 @@ export default function MessageItem({
               onChange={(e) => setEditBody(e.target.value)}
               className="w-full border-2 border-ink bg-paper-dark p-2 font-sans text-sm text-ink focus:outline-hidden"
               rows={3}
+              aria-label="Edit message body"
             />
             <div className="flex items-center justify-end gap-2 font-mono text-xs">
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="px-2 py-1 text-muted hover:text-ink cursor-pointer"
+                className="min-h-[44px] min-w-[44px] px-3 py-2 text-muted hover:text-ink cursor-pointer inline-flex items-center justify-center"
               >
                 CANCEL
               </button>
@@ -161,7 +162,7 @@ export default function MessageItem({
                 type="button"
                 onClick={handleSaveEdit}
                 disabled={isActionLoading}
-                className="border-2 border-ink bg-acid px-3 py-1 font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper cursor-pointer"
+                className="min-h-[44px] min-w-[44px] border-2 border-ink bg-acid px-4 py-2 font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper cursor-pointer inline-flex items-center justify-center"
               >
                 {isActionLoading ? "SAVING..." : "SAVE"}
               </button>
@@ -233,7 +234,8 @@ export default function MessageItem({
                 <button
                   type="button"
                   onClick={() => onDownloadFile(message.id, message.attachment_name || "file")}
-                  className="shrink-0 border-2 border-ink bg-paper px-2.5 py-1 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                  className="shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center border-2 border-ink bg-paper px-3 py-2 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                  aria-label={`Download ${message.attachment_name || "file"}`}
                 >
                   DOWNLOAD ↓
                 </button>
@@ -256,7 +258,7 @@ export default function MessageItem({
               <button
                 type="button"
                 onClick={() => onRetry(message)}
-                className="font-bold underline hover:text-ink cursor-pointer"
+                className="font-bold underline hover:text-ink cursor-pointer min-h-[44px] inline-flex items-center px-2"
               >
                 RETRY
               </button>
@@ -271,7 +273,7 @@ export default function MessageItem({
               <button
                 type="button"
                 onClick={() => onPinToggle(message.id, message.is_pinned)}
-                className="text-muted hover:text-ink hover:underline cursor-pointer"
+                className="text-muted hover:text-ink hover:underline cursor-pointer min-h-[44px] inline-flex items-center px-2"
                 title={message.is_pinned ? "Unpin message" : "Pin message to top"}
               >
                 {message.is_pinned ? "UNPIN" : "📌 PIN"}
@@ -283,7 +285,7 @@ export default function MessageItem({
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="text-muted hover:text-ink hover:underline cursor-pointer"
+                  className="text-muted hover:text-ink hover:underline cursor-pointer min-h-[44px] inline-flex items-center px-2"
                 >
                   EDIT
                 </button>
@@ -296,7 +298,7 @@ export default function MessageItem({
                       onDelete(message.id);
                     }
                   }}
-                  className="text-danger/80 hover:text-danger hover:underline cursor-pointer"
+                  className="text-danger/80 hover:text-danger hover:underline cursor-pointer min-h-[44px] inline-flex items-center px-2"
                 >
                   DELETE
                 </button>

@@ -278,7 +278,7 @@ export default function ProjectEditorClient({
       {errorMessage && (
         <div className="mb-4 border-3 border-ink bg-danger p-3 text-xs font-mono font-bold text-paper shadow-[3px_3px_0_0_var(--color-ink)] flex justify-between items-center">
           <span>⚠ {errorMessage}</span>
-          <button onClick={() => setErrorMessage(null)} className="underline cursor-pointer">
+          <button onClick={() => setErrorMessage(null)} className="underline cursor-pointer min-h-[44px] inline-flex items-center px-2">
             DISMISS
           </button>
         </div>
@@ -286,18 +286,18 @@ export default function ProjectEditorClient({
       {successMessage && (
         <div className="mb-4 border-3 border-ink bg-aqua p-3 text-xs font-mono font-bold text-ink shadow-[3px_3px_0_0_var(--color-ink)] flex justify-between items-center">
           <span>✓ {successMessage}</span>
-          <button onClick={() => setSuccessMessage(null)} className="underline cursor-pointer">
+          <button onClick={() => setSuccessMessage(null)} className="underline cursor-pointer min-h-[44px] inline-flex items-center px-2">
             DISMISS
           </button>
         </div>
       )}
 
       {/* Tab navigation */}
-      <div className="mb-6 flex border-b-3 border-ink gap-2 font-mono text-xs font-bold uppercase">
+      <div className="mb-6 flex flex-wrap border-b-3 border-ink gap-2 font-mono text-xs font-bold uppercase">
         <button
           type="button"
           onClick={() => setActiveTab("metadata")}
-          className={`border-t-3 border-x-3 border-ink px-4 py-2 cursor-pointer ${
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeTab === "metadata" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
@@ -306,7 +306,7 @@ export default function ProjectEditorClient({
         <button
           type="button"
           onClick={() => setActiveTab("body")}
-          className={`border-t-3 border-x-3 border-ink px-4 py-2 cursor-pointer ${
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeTab === "body" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
@@ -315,7 +315,7 @@ export default function ProjectEditorClient({
         <button
           type="button"
           onClick={() => setActiveTab("media")}
-          className={`border-t-3 border-x-3 border-ink px-4 py-2 cursor-pointer ${
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeTab === "media" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
@@ -328,23 +328,25 @@ export default function ProjectEditorClient({
         <form onSubmit={handleSaveProject} className="space-y-6 max-w-4xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+              <label htmlFor="project-title" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                 PROJECT TITLE
               </label>
               <input
+                id="project-title"
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:bg-paper"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:bg-paper"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+              <label htmlFor="project-slug" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                 SLUG (URL PATH)
               </label>
               <input
+                id="project-slug"
                 type="text"
                 required
                 value={formData.slug}
@@ -354,29 +356,31 @@ export default function ProjectEditorClient({
                     slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, ""),
                   })
                 }
-                className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-sm text-ink focus:bg-paper"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-sm text-ink focus:bg-paper"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+            <label htmlFor="project-subtitle" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
               SUBTITLE
             </label>
             <input
+              id="project-subtitle"
               type="text"
               value={formData.subtitle}
               onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-              className="w-full border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:bg-paper"
+              className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink focus:bg-paper"
               placeholder="e.g. Next-Generation Decentralized Liquidity Protocol"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+            <label htmlFor="project-summary" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
               SUMMARY OVERVIEW (CARDS & INDEX)
             </label>
             <textarea
+              id="project-summary"
               rows={3}
               value={formData.summary}
               onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
@@ -416,13 +420,14 @@ export default function ProjectEditorClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+              <label htmlFor="project-category" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                 CATEGORY
               </label>
               <select
+                id="project-category"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
               >
                 <option value="web">Web & Digital</option>
                 <option value="identity">Brand Identity</option>
@@ -432,26 +437,28 @@ export default function ProjectEditorClient({
             </div>
 
             <div>
-              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+              <label htmlFor="project-year" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                 YEAR
               </label>
               <input
+                id="project-year"
                 type="number"
                 value={formData.year}
                 onChange={(e) => setFormData({ ...formData, year: e.target.value })}
-                className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+              <label htmlFor="project-role" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                 ROLE / SCOPE
               </label>
               <input
+                id="project-role"
                 type="text"
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                className="w-full border-2 border-ink bg-paper-dark p-2.5 font-sans text-xs text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-sans text-xs text-ink"
                 placeholder="Design & Architecture"
               />
             </div>
@@ -459,53 +466,57 @@ export default function ProjectEditorClient({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+              <label htmlFor="project-client-name" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                 CLIENT NAME
               </label>
               <input
+                id="project-client-name"
                 type="text"
                 value={formData.clientName}
                 onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                className="w-full border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-sans text-sm text-ink"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+              <label htmlFor="project-external-url" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                 EXTERNAL LIVE LINK
               </label>
               <input
+                id="project-external-url"
                 type="url"
                 value={formData.externalUrl}
                 onChange={(e) => setFormData({ ...formData, externalUrl: e.target.value })}
-                className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
                 placeholder="https://client-project.com"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+            <label htmlFor="project-tags" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
               TAGS (COMMA SEPARATED)
             </label>
             <input
+              id="project-tags"
               type="text"
               value={formData.tags}
               onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-              className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
+              className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
               placeholder="DeFi, WebGL, Next.js, Design System"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+            <label htmlFor="project-cover-url" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
               COVER IMAGE URL
             </label>
             <input
+              id="project-cover-url"
               type="text"
               value={formData.coverUrl}
               onChange={(e) => setFormData({ ...formData, coverUrl: e.target.value })}
-              className="w-full border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
+              className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
               placeholder="Storage public URL or /cover.jpg"
             />
           </div>
@@ -539,7 +550,7 @@ export default function ProjectEditorClient({
             <button
               type="button"
               onClick={() => setMdPreview(!mdPreview)}
-              className="border-2 border-ink bg-paper px-3 py-1 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid cursor-pointer"
+              className="border-2 border-ink bg-paper px-3 py-2 min-h-[44px] inline-flex items-center font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid cursor-pointer"
             >
               {mdPreview ? "EDIT MARKDOWN ✎" : "PREVIEW LIVE 👁"}
             </button>
@@ -553,6 +564,8 @@ export default function ProjectEditorClient({
             </div>
           ) : (
             <textarea
+              id="project-body-md"
+              aria-label="Case study markdown content"
               rows={16}
               value={formData.bodyMd}
               onChange={(e) => setFormData({ ...formData, bodyMd: e.target.value })}
@@ -588,10 +601,11 @@ export default function ProjectEditorClient({
             <form onSubmit={handleUploadMedia} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+                  <label htmlFor="media-upload-file" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                     SELECT IMAGE (JPG, PNG, WEBP ≤ 10MB)
                   </label>
                   <input
+                    id="media-upload-file"
                     type="file"
                     required
                     accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
@@ -600,35 +614,37 @@ export default function ProjectEditorClient({
                         setUploadFile(e.target.files[0]);
                       }
                     }}
-                    className="w-full border-2 border-ink bg-paper p-2 font-mono text-xs text-ink"
+                    className="w-full min-h-[44px] border-2 border-ink bg-paper p-2 font-mono text-xs text-ink"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+                  <label htmlFor="media-upload-alt" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                     ACCESSIBILITY ALT TEXT <span className="text-danger">* REQUIRED</span>
                   </label>
                   <input
+                    id="media-upload-alt"
                     type="text"
                     required
                     placeholder="Describe image content for screen readers..."
                     value={uploadAltText}
                     onChange={(e) => setUploadAltText(e.target.value)}
-                    className="w-full border-2 border-ink bg-paper p-2 font-sans text-xs text-ink"
+                    className="w-full min-h-[44px] border-2 border-ink bg-paper p-2 font-sans text-xs text-ink"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-xs font-bold uppercase text-ink mb-1">
+                <label htmlFor="media-upload-caption" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
                   OPTIONAL CAPTION (SHOWN IN LIGHTBOX)
                 </label>
                 <input
+                  id="media-upload-caption"
                   type="text"
                   placeholder="e.g. Mobile responsive viewport showcasing high-density token palette"
                   value={uploadCaption}
                   onChange={(e) => setUploadCaption(e.target.value)}
-                  className="w-full border-2 border-ink bg-paper p-2 font-sans text-xs text-ink"
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper p-2 font-sans text-xs text-ink"
                 />
               </div>
 
@@ -667,8 +683,9 @@ export default function ProjectEditorClient({
                         type="button"
                         onClick={() => handleMediaMove(index, "up")}
                         disabled={index === 0}
-                        className="border border-ink bg-paper px-1.5 py-0.2 font-mono text-[10px] font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
+                        className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
                         title="Move Up"
+                        aria-label={`Move media item ${index + 1} up`}
                       >
                         ▲
                       </button>
@@ -676,8 +693,9 @@ export default function ProjectEditorClient({
                         type="button"
                         onClick={() => handleMediaMove(index, "down")}
                         disabled={index === mediaList.length - 1}
-                        className="border border-ink bg-paper px-1.5 py-0.2 font-mono text-[10px] font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
+                        className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
                         title="Move Down"
+                        aria-label={`Move media item ${index + 1} down`}
                       >
                         ▼
                       </button>
@@ -706,6 +724,8 @@ export default function ProjectEditorClient({
                   {/* Alt text edit */}
                   <div className="flex items-center gap-2">
                     <input
+                      id={`media-alt-${media.id}`}
+                      aria-label={`Edit alt text for ${media.caption || "media item"}`}
                       type="text"
                       defaultValue={media.alt_text || ""}
                       onBlur={(e) => {
@@ -713,7 +733,7 @@ export default function ProjectEditorClient({
                           handleUpdateMediaAlt(media, e.target.value);
                         }
                       }}
-                      className="border border-ink bg-paper-dark p-1 font-sans text-xs text-ink w-48"
+                      className="border border-ink bg-paper-dark p-2 min-h-[44px] font-sans text-xs text-ink w-48"
                       title="Edit alt text"
                     />
                     <Button
@@ -721,7 +741,7 @@ export default function ProjectEditorClient({
                       variant="ghost"
                       size="sm"
                       onClick={() => handleDeleteMedia(media)}
-                      className="font-mono text-xs font-bold text-danger hover:bg-danger hover:text-paper"
+                      className="font-mono text-xs font-bold text-danger hover:bg-danger hover:text-paper min-h-[44px] min-w-[44px]"
                     >
                       REMOVE ✕
                     </Button>

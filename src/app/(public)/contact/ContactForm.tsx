@@ -89,6 +89,7 @@ export function ContactForm() {
 
       {error && (
         <div
+          id="contact-form-error"
           role="alert"
           className="border-2 border-ink bg-flare p-3 font-mono text-xs font-bold uppercase text-paper shadow-[3px_3px_0_0_var(--color-ink)]"
         >
@@ -122,8 +123,9 @@ export function ContactForm() {
             name="name"
             type="text"
             required
+            aria-describedby={error ? "contact-form-error" : undefined}
             placeholder="e.g. Satoshi Nakamoto"
-            className="w-full border-2 border-ink bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
+            className="w-full min-h-[44px] border-2 border-ink bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
           />
         </div>
 
@@ -139,8 +141,9 @@ export function ContactForm() {
             name="email"
             type="email"
             required
+            aria-describedby={error ? "contact-form-error" : undefined}
             placeholder="e.g. satoshi@domain.org"
-            className="w-full border-2 border-ink bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
+            className="w-full min-h-[44px] border-2 border-ink bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
           />
         </div>
       </div>
@@ -159,7 +162,7 @@ export function ContactForm() {
             name="company"
             type="text"
             placeholder="e.g. Autonomous Foundation"
-            className="w-full border-2 border-ink bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
+            className="w-full min-h-[44px] border-2 border-ink bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
           />
         </div>
 
@@ -173,7 +176,7 @@ export function ContactForm() {
           <select
             id="budget"
             name="budget"
-            className="w-full border-2 border-ink bg-paper px-3 py-2 font-mono text-xs font-bold text-ink focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
+            className="w-full min-h-[44px] border-2 border-ink bg-paper px-3 py-2 font-mono text-xs font-bold text-ink focus:bg-paper-dark focus:outline-none focus:ring-2 focus:ring-electric"
           >
             <option value="">SELECT ESTIMATED BUDGET...</option>
             {BUDGET_OPTIONS.map((opt) => (

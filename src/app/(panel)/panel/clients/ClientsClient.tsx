@@ -173,6 +173,7 @@ export function ClientsClient({ initialClients, isAdmin }: ClientsClientProps) {
           <div className="flex-1">
             <Field
               id="client-search"
+              aria-label="Search by client or company"
               placeholder="Search by client or company..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -182,6 +183,7 @@ export function ClientsClient({ initialClients, isAdmin }: ClientsClientProps) {
           <div className="w-full sm:w-48">
             <Select
               id="status-filter"
+              aria-label="Filter by client status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               options={[{ value: "all", label: "Status: All" }, ...STATUS_OPTIONS]}
@@ -229,12 +231,12 @@ export function ClientsClient({ initialClients, isAdmin }: ClientsClientProps) {
                 <div className="flex flex-col gap-3 pt-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3
+                      <h2
                         style={{ fontFamily: "var(--font-display)" }}
                         className="text-2xl uppercase tracking-tight"
                       >
                         {client.name}
-                      </h3>
+                      </h2>
                       {client.company && (
                         <p className="font-mono text-xs text-[var(--smoke)] uppercase">
                           {client.company}

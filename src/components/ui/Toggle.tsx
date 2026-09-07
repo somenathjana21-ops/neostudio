@@ -45,7 +45,7 @@ export function Toggle({
           backgroundColor: checked ? s.bg : "var(--paper)",
           boxShadow: disabled ? "none" : "var(--shadow-sm)",
         }}
-        className="relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center p-0.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-[var(--ring-offset)]"
+        className="relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center p-0.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-[var(--ring)] focus-visible:outline-offset-[var(--ring-offset)] before:absolute before:-inset-2 before:content-['']"
       >
         {/* Toggle knob */}
         <span

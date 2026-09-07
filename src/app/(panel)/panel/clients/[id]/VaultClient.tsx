@@ -285,7 +285,7 @@ export default function VaultClient({
           <span>⚠ {toastError}</span>
           <button
             onClick={() => setToastError(null)}
-            className="cursor-pointer uppercase underline hover:opacity-80"
+            className="cursor-pointer uppercase underline hover:opacity-80 min-h-[44px] inline-flex items-center px-2"
           >
             DISMISS
           </button>
@@ -298,7 +298,7 @@ export default function VaultClient({
           <div className="flex items-center gap-3">
             <Link
               href="/panel/clients"
-              className="border-2 border-ink bg-paper px-2 py-1 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5"
+              className="border-2 border-ink bg-paper px-3 py-2 min-h-[44px] inline-flex items-center justify-center font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5"
             >
               ← WORKSPACES
             </Link>
@@ -329,7 +329,7 @@ export default function VaultClient({
             <button
               type="button"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden border-2 border-ink bg-paper px-2.5 py-1 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper-dark"
+              className="lg:hidden border-2 border-ink bg-paper px-3 py-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper-dark"
             >
               {sidebarOpen ? "HIDE DETAILS" : "CLIENT INFO ℹ"}
             </button>
@@ -351,7 +351,7 @@ export default function VaultClient({
                 <button
                   type="button"
                   onClick={() => setPinnedOpen(!pinnedOpen)}
-                  className="flex items-center gap-2 hover:underline cursor-pointer"
+                  className="flex items-center gap-2 hover:underline cursor-pointer min-h-[44px] px-1"
                 >
                   <span>📌 PINNED DIRECTIVES ({pinnedList.length})</span>
                   <span>{pinnedOpen ? "▲ HIDE" : "▼ VIEW"}</span>
@@ -375,7 +375,7 @@ export default function VaultClient({
                       <button
                         type="button"
                         onClick={() => handlePinToggle(pin.id, true)}
-                        className="text-[10px] font-bold text-danger hover:underline cursor-pointer shrink-0"
+                        className="text-[10px] font-bold text-danger hover:underline cursor-pointer shrink-0 min-h-[44px] inline-flex items-center px-2"
                       >
                         UNPIN
                       </button>
@@ -475,7 +475,7 @@ export default function VaultClient({
                 onClick={() => {
                   router.push(`/panel/portfolio?client_id=${client.id}`);
                 }}
-                className="w-full border-2 border-ink bg-acid py-2 px-3 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                className="w-full min-h-[44px] inline-flex items-center justify-center border-2 border-ink bg-acid py-2 px-3 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
               >
                 CONVERT TO PROJECT DRAFT →
               </button>

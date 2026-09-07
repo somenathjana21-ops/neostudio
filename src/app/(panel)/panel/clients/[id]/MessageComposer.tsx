@@ -188,7 +188,7 @@ export default function MessageComposer({
           />
           <label
             htmlFor="vault-file-upload"
-            className="inline-flex cursor-pointer items-center border-2 border-ink bg-paper px-2.5 py-1 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper-dark active:translate-x-0.5 active:translate-y-0.5"
+            className="inline-flex cursor-pointer items-center border-2 border-ink bg-paper px-3 py-2 min-h-[44px] font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper-dark active:translate-x-0.5 active:translate-y-0.5"
           >
             📎 ATTACH FILE
           </label>
@@ -208,7 +208,7 @@ export default function MessageComposer({
             size="sm"
             onClick={() => handleSubmit()}
             disabled={isSending || (!body.trim() && !file)}
-            className="font-mono text-xs font-bold h-8"
+            className="font-mono text-xs font-bold min-h-[44px] min-w-[44px]"
           >
             {isSending ? "SENDING..." : "SEND →"}
           </Button>

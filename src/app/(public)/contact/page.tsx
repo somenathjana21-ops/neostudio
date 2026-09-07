@@ -126,9 +126,9 @@ export default async function ContactPage() {
                 <span className="font-mono text-xs font-bold uppercase tracking-widest text-acid block mb-2">
                   {"//"} OPERATIONAL PROTOCOL
                 </span>
-                <h3 className="font-display text-xl sm:text-2xl font-black uppercase text-paper tracking-tight">
+                <h2 className="font-display text-xl sm:text-2xl font-black uppercase text-paper tracking-tight">
                   ASYNC BY DEFAULT. ZERO FLUFF.
-                </h3>
+                </h2>
                 <p className="mt-3 font-mono text-xs text-paper/70 leading-relaxed uppercase">
                   WE DO NOT CONDUCT ENDLESS KICKOFF MEETINGS. WE REVIEW YOUR WRITTEN BRIEF, CLARIFY SPECIFICATIONS IN CODE AND DIAGRAMS, AND DELIVER TANGIBLE DEPLOYMENTS RAPIDLY.
                 </p>

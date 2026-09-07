@@ -179,7 +179,7 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
                 data-lightbox-close
                 type="button"
                 onClick={handleClose}
-                className="border-2 border-paper bg-ink px-3 py-1 font-mono text-xs font-bold uppercase text-paper shadow-[2px_2px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center border-2 border-paper bg-ink px-4 py-2 font-mono text-xs font-bold uppercase text-paper shadow-[2px_2px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
                 aria-label="Close Lightbox"
               >
                 CLOSE [ESC] ✕
@@ -194,7 +194,7 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
               <button
                 type="button"
                 onClick={handlePrev}
-                className="absolute left-2 sm:-left-12 z-20 border-2 border-paper bg-ink p-3 font-mono text-sm font-bold text-paper shadow-[3px_3px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
+                className="absolute left-2 sm:-left-12 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center border-2 border-paper bg-ink p-3 font-mono text-sm font-bold text-paper shadow-[3px_3px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
                 aria-label="Previous image"
               >
                 ←
@@ -215,7 +215,7 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
               <button
                 type="button"
                 onClick={handleNext}
-                className="absolute right-2 sm:-right-12 z-20 border-2 border-paper bg-ink p-3 font-mono text-sm font-bold text-paper shadow-[3px_3px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
+                className="absolute right-2 sm:-right-12 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center border-2 border-paper bg-ink p-3 font-mono text-sm font-bold text-paper shadow-[3px_3px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
                 aria-label="Next image"
               >
                 →

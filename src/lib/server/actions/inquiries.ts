@@ -1,13 +1,18 @@
 "use server";
 
 import "server-only";
+import { revalidatePath } from "next/cache";
 import { inquirySchema } from "@/lib/shared/schemas";
-import { createInquiry } from "@/lib/server/inquiries";
+import { createInquiry, convertInquiryToClient } from "@/lib/server/inquiries";
+import { requireMember } from "@/lib/server/auth";
+import { recordAuditLog } from "@/lib/server/auditLog";
 
 export interface SubmitInquiryResult {
   success: boolean;
   error?: string;
 }
+
+export type ActionResponse<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export async function submitInquiryAction(
   formData: unknown
@@ -47,5 +52,39 @@ export async function submitInquiryAction(
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to submit inquiry";
     return { success: false, error: message };
+  }
+}
+
+export async function convertInquiryAction(
+  inquiryId: string
+): Promise<ActionResponse<{ clientId: string }>> {
+  try {
+    const member = await requireMember();
+    const newClient = await convertInquiryToClient(
+      inquiryId,
+      member.teamId,
+      member.id
+    );
+
+    await recordAuditLog({
+      memberId: member.id,
+      action: "client.create",
+      entity: "clients",
+      entityId: newClient.id,
+      meta: {
+        name: newClient.name,
+        company: newClient.company,
+        convertedFromInquiry: inquiryId,
+      },
+    });
+
+    revalidatePath("/panel");
+    revalidatePath("/panel/clients");
+    revalidatePath("/panel/inquiries");
+
+    return { ok: true, data: { clientId: newClient.id } };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to convert inquiry";
+    return { ok: false, error: msg };
   }
 }

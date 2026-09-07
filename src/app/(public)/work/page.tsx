@@ -68,7 +68,7 @@ export default async function WorkPage({
                 <Link
                   key={cat.id}
                   href={href}
-                  className={`border-2 border-ink px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider transition-all ${
+                  className={`min-h-[44px] inline-flex items-center justify-center border-2 border-ink px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-all ${
                     isSelected
                       ? "bg-acid text-ink shadow-[2px_2px_0_0_var(--color-ink)] translate-x-0.5 translate-y-0.5"
                       : "bg-paper text-ink shadow-[3px_3px_0_0_var(--color-ink)] hover:bg-paper-dark"
@@ -87,7 +87,7 @@ export default async function WorkPage({
                 </span>
                 <Link
                   href="/work"
-                  className="font-bold text-electric underline hover:text-ink"
+                  className="min-h-[44px] inline-flex items-center px-2 font-bold text-electric underline hover:text-ink"
                 >
                   CLEAR
                 </Link>
