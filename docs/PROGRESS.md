@@ -1,0 +1,26 @@
+# Build progress
+
+| Phase | Status | Started | Finished | Notes |
+|---|---|---|---|---|
+| 0 Preflight | DONE | 2026-09-08 | 2026-09-08 | Preflight passed with all 11 tables and 2 buckets |
+| 1 Scaffold | TODO | | | |
+| 2 Design system | TODO | | | |
+| 3 Data layer | TODO | | | |
+| 4 Auth | TODO | | | |
+| 5 Panel + clients | TODO | | | |
+| 6 Client vault | TODO | | | |
+| 7 Members & admin | TODO | | | |
+| 8 Portfolio admin | TODO | | | |
+| 9 Public site | TODO | | | |
+| 10 Motion & polish | TODO | | | |
+| 11 Audit & fix | TODO | | | |
+| 12 Seed & ship | TODO | | | |
+
+## Decisions taken
+<!-- what the specs left open, what you chose, and why -->
+
+## Open questions for the user
+
+## Deferred / out of scope
+
+## Minor findings, unfixed
