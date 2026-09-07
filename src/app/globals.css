@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink:      #0B0B0B;
+  --paper:    #F2EFE4;
+  --smoke:    #8A8A82;
+
+  --acid:     #C9F227;
+  --electric: #2B4BFF;
+  --flare:    #FF4A1C;
+  --bubble:   #FF64A5;
+  --aqua:     #14CFC4;
+  --violet:   #7A3CF0;
+  --lemon:    #FFD400;
+
+  --border:       3px solid var(--ink);
+  --border-thick: 5px solid var(--ink);
+
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-md: 6px 6px 0 var(--ink);
+  --shadow-lg: 10px 10px 0 var(--ink);
+
+  --radius-none: 0;
+  --radius-pill: 999px;
+
+  --ring: 3px solid var(--electric);
+  --ring-offset: 3px;
+
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-smoke: var(--smoke);
+  --color-acid: var(--acid);
+  --color-electric: var(--electric);
+  --color-flare: var(--flare);
+  --color-bubble: var(--bubble);
+  --color-aqua: var(--aqua);
+  --color-violet: var(--violet);
+  --color-lemon: var(--lemon);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Base resets & styles */
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* Typography scale per 01-ART-DIRECTION.md */
+.display-hero {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(4rem, 14vw, 13rem);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.display-xl {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.display-lg {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.display-md {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.body-lg {
+  font-family: var(--font-body), sans-serif;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.body-base {
+  font-family: var(--font-body), sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+.label-mono {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Shadow travel interaction */
+.shadow-travel {
+  box-shadow: var(--shadow-md);
+  transform: translate(0, 0);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+.shadow-travel:hover {
+  box-shadow: var(--shadow-sm);
+  transform: translate(3px, 3px);
+}
+
+.shadow-travel:active {
+  box-shadow: none;
+  transform: translate(6px, 6px);
+}
+
+/* Outline text stroke */
+.outline-text {
+  -webkit-text-stroke: 3px var(--ink);
+  color: transparent;
+}
+
+/* Marquee animation */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 25s linear infinite;
+}
+
+/* Global reduced-motion override */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

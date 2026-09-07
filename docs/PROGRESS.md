@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 0 Preflight | DONE | 2026-09-08 | 2026-09-08 | Preflight passed with all 11 tables and 2 buckets |
 | 1 Scaffold | DONE | 2026-09-08 | 2026-09-08 | Next.js scaffolded, fonts linked, env.ts verified, verify gate passing |
-| 2 Design system | TODO | | | |
+| 2 Design system | DONE | 2026-09-08 | 2026-09-08 | Full token system, 8 motifs, 14 primitives, /styleguide VQA passed 8/8 |
 | 3 Data layer | TODO | | | |
 | 4 Auth | TODO | | | |
 | 5 Panel + clients | TODO | | | |
