@@ -161,6 +161,26 @@ body {
   animation: marquee 25s linear infinite;
 }
 
+/* Page transition wipe */
+@keyframes page-wipe {
+  0% {
+    transform: translateX(-100%);
+  }
+  40% {
+    transform: translateX(0%);
+  }
+  60% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-page-wipe {
+  animation: page-wipe 320ms var(--ease) forwards;
+}
+
 /* Global reduced-motion override */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

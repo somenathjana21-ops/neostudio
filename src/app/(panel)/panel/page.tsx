@@ -5,6 +5,7 @@ import { listRecentAuditLogs, type AuditEntry } from "@/lib/server/auditLog";
 import { Card } from "@/components/ui/Card";
 import { Tag } from "@/components/ui/Tag";
 import { Barcode } from "@/components/ui/Barcode";
+import { CountUp } from "@/components/ui/CountUp";
 import Link from "next/link";
 
 function formatHumanAction(entry: AuditEntry): string {
@@ -149,7 +150,7 @@ export default async function DashboardPage() {
                 style={{ fontFamily: "var(--font-display)" }}
                 className="text-5xl sm:text-6xl mt-6 uppercase tracking-tight"
               >
-                {m.count}
+                <CountUp value={m.count} />
               </div>
 
               <div className="font-mono text-xs text-[var(--electric)] mt-4 font-bold uppercase group-hover:underline">

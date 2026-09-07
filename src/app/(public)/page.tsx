@@ -9,6 +9,8 @@ import { Tag } from "@/components/ui/Tag";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 import { TapeStrip } from "@/components/ui/TapeStrip";
+import { NoiseOverlay } from "@/components/ui/NoiseOverlay";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,7 @@ export default async function HomePage() {
           HERO POSTER SECTION (Satisfies all 6 Composition Laws)
           ========================================================================= */}
       <section className="relative overflow-hidden bg-paper px-4 pt-12 pb-20 sm:px-8 sm:pt-20 sm:pb-32 border-b-3 border-ink">
+        <NoiseOverlay opacity={0.04} />
         <div className="mx-auto max-w-[1440px] relative">
           {/* Top Right Rotated Sticker */}
           <div className="absolute top-0 right-0 z-20">
@@ -193,85 +196,87 @@ export default async function HomePage() {
 
                 return (
                   <div key={project.id} className={`${colClass} flex flex-col`}>
-                    <Link
-                      href={`/work/${project.slug}`}
-                      className="group relative flex flex-1 flex-col border-3 border-ink bg-paper shadow-[8px_8px_0_0_var(--color-ink)] hover:translate-x-1.5 hover:translate-y-1.5 hover:shadow-[2px_2px_0_0_var(--color-ink)] transition-all overflow-hidden"
-                    >
-                      {/* Accent Header Bar */}
-                      <div
-                        className="h-4 w-full border-b-2 border-ink flex items-center justify-between px-3"
-                        style={{ backgroundColor: accentDef.bg }}
+                    <ScrollReveal staggerIndex={index} className="flex-1 flex flex-col">
+                      <Link
+                        href={`/work/${project.slug}`}
+                        className="group relative flex flex-1 flex-col border-3 border-ink bg-paper shadow-[8px_8px_0_0_var(--color-ink)] hover:translate-x-1.5 hover:translate-y-1.5 hover:shadow-[2px_2px_0_0_var(--color-ink)] transition-all overflow-hidden"
                       >
-                        <div className="h-1.5 w-1.5 rounded-full bg-ink" />
-                        <span className="font-mono text-[9px] font-bold tracking-widest text-ink uppercase">
-                          {project.category || "CASE"}
-                        </span>
-                      </div>
+                        {/* Accent Header Bar */}
+                        <div
+                          className="h-4 w-full border-b-2 border-ink flex items-center justify-between px-3"
+                          style={{ backgroundColor: accentDef.bg }}
+                        >
+                          <div className="h-1.5 w-1.5 rounded-full bg-ink" />
+                          <span className="font-mono text-[9px] font-bold tracking-widest text-ink uppercase">
+                            {project.category || "CASE"}
+                          </span>
+                        </div>
 
-                      {/* Project Image Box */}
-                      <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full border-b-3 border-ink bg-ink/5 overflow-hidden">
-                        {project.cover_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={project.cover_url}
-                            alt={project.title}
-                            className="h-full w-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition-all duration-300"
-                          />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center font-display text-4xl font-black text-ink/10">
-                            NEO
-                          </div>
-                        )}
+                        {/* Project Image Box */}
+                        <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full border-b-3 border-ink bg-ink/5 overflow-hidden">
+                          {project.cover_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={project.cover_url}
+                              alt={project.title}
+                              className="h-full w-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition-all duration-300"
+                            />
+                          ) : (
+                            <div className="h-full w-full flex items-center justify-center font-display text-4xl font-black text-ink/10">
+                              NEO
+                            </div>
+                          )}
 
-                        {/* Tape Strip motif on third project */}
-                        {index % 3 === 0 && (
-                          <div className="absolute -top-3 -right-6 z-10">
-                            <TapeStrip rotation={24} width={110} />
-                          </div>
-                        )}
-                      </div>
+                          {/* Tape Strip motif on third project */}
+                          {index % 3 === 0 && (
+                            <div className="absolute -top-3 -right-6 z-10">
+                              <TapeStrip rotation={24} width={110} />
+                            </div>
+                          )}
+                        </div>
 
-                      {/* Content Details */}
-                      <div className="p-6 flex flex-1 flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <Tag surface={accentKey} size="sm">
-                              {project.category || "DIGITAL"}
-                            </Tag>
-                            {project.year && (
-                              <span className="font-mono text-xs font-bold text-muted">
-                                {"//"} {project.year}
-                              </span>
+                        {/* Content Details */}
+                        <div className="p-6 flex flex-1 flex-col justify-between">
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-2">
+                              <Tag surface={accentKey} size="sm">
+                                {project.category || "DIGITAL"}
+                              </Tag>
+                              {project.year && (
+                                <span className="font-mono text-xs font-bold text-muted">
+                                  {"//"} {project.year}
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="font-display text-2xl sm:text-3xl font-black uppercase text-ink tracking-tight group-hover:text-electric transition-colors">
+                              {project.title}
+                            </h3>
+
+                            {project.subtitle && (
+                              <p className="font-mono text-xs text-muted uppercase mt-1">
+                                {project.subtitle}
+                              </p>
+                            )}
+
+                            {project.summary && (
+                              <p className="font-body text-sm text-ink/80 mt-4 line-clamp-2">
+                                {project.summary}
+                              </p>
                             )}
                           </div>
 
-                          <h3 className="font-display text-2xl sm:text-3xl font-black uppercase text-ink tracking-tight group-hover:text-electric transition-colors">
-                            {project.title}
-                          </h3>
-
-                          {project.subtitle && (
-                            <p className="font-mono text-xs text-muted uppercase mt-1">
-                              {project.subtitle}
-                            </p>
-                          )}
-
-                          {project.summary && (
-                            <p className="font-body text-sm text-ink/80 mt-4 line-clamp-2">
-                              {project.summary}
-                            </p>
-                          )}
+                          <div className="mt-6 flex items-center justify-between border-t-2 border-ink pt-3 font-mono text-xs font-bold">
+                            <span className="text-muted">
+                              CLIENT: {project.client_name || "CONFIDENTIAL"}
+                            </span>
+                            <span className="text-electric group-hover:underline">
+                              EXPLORE →
+                            </span>
+                          </div>
                         </div>
-
-                        <div className="mt-6 flex items-center justify-between border-t-2 border-ink pt-3 font-mono text-xs font-bold">
-                          <span className="text-muted">
-                            CLIENT: {project.client_name || "CONFIDENTIAL"}
-                          </span>
-                          <span className="text-electric group-hover:underline">
-                            EXPLORE →
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
+                      </Link>
+                    </ScrollReveal>
                   </div>
                 );
               })}
@@ -334,8 +339,9 @@ export default async function HomePage() {
       {/* =========================================================================
           CTA BAND (Full-bleed Flare block, maximum scale display type)
           ========================================================================= */}
-      <section className="bg-flare text-ink px-4 py-20 sm:px-8 sm:py-32 border-b-3 border-ink">
-        <div className="mx-auto max-w-[1440px] text-center">
+      <section className="relative overflow-hidden bg-flare text-ink px-4 py-20 sm:px-8 sm:py-32 border-b-3 border-ink">
+        <NoiseOverlay opacity={0.05} />
+        <div className="mx-auto max-w-[1440px] text-center relative z-10">
           <span className="inline-block border-2 border-ink bg-ink px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-paper mb-6">
             COMMISSION INITIATION
           </span>

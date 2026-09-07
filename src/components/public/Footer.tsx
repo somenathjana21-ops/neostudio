@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Barcode } from "@/components/ui/Barcode";
 import { Button } from "@/components/ui/Button";
+import { NoiseOverlay } from "@/components/ui/NoiseOverlay";
 import { getSiteContent } from "@/lib/server/siteContent";
 
 export async function Footer() {
@@ -9,8 +10,9 @@ export async function Footer() {
   return (
     <footer className="border-t-3 border-ink bg-ink text-paper">
       {/* Big Display CTA Band */}
-      <div className="border-b-3 border-paper/20 px-4 py-16 sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-[1440px]">
+      <div className="relative overflow-hidden border-b-3 border-paper/20 px-4 py-16 sm:px-8 sm:py-24">
+        <NoiseOverlay opacity={0.04} />
+        <div className="mx-auto max-w-[1440px] relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
               <span className="font-mono text-xs font-bold uppercase tracking-widest text-acid mb-4 block">

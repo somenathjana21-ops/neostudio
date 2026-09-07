@@ -1,6 +1,7 @@
 import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { CursorBlob } from "@/components/ui/CursorBlob";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 export default function PublicLayout({
   children,
@@ -11,7 +12,9 @@ export default function PublicLayout({
     <div className="min-h-screen flex flex-col bg-paper text-ink selection:bg-acid selection:text-ink">
       <CursorBlob />
       <Header />
-      <div className="flex-1">{children}</div>
+      <PageTransition>
+        <div className="flex-1">{children}</div>
+      </PageTransition>
       <Footer />
     </div>
   );
