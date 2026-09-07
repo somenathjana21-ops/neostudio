@@ -55,7 +55,11 @@ export const CONTENT_SCHEMAS = {
 
 export type ContentKey = keyof typeof CONTENT_SCHEMAS;
 
-export const DEFAULT_SITE_CONTENT: Record<ContentKey, z.infer<(typeof CONTENT_SCHEMAS)[ContentKey]>> = {
+export type SiteContentMap = {
+  [K in ContentKey]: z.infer<(typeof CONTENT_SCHEMAS)[K]>;
+};
+
+export const DEFAULT_SITE_CONTENT: SiteContentMap = {
   "home.hero": heroContentSchema.parse({}),
   "home.intro": introContentSchema.parse({}),
   "about.manifesto": manifestoContentSchema.parse({}),

@@ -10,7 +10,7 @@
 | 5 Panel + clients | DONE | 2026-09-08 | 2026-09-08 | Panel shell, dashboard, client list & CRUD, hard delete confirmation |
 | 6 Client vault | DONE | 2026-09-08 | 2026-09-08 | Client vault stream, signed URLs, 4s polling, soft delete tombstones, VQA passed 8/8 |
 | 7 Members & admin | DONE | 2026-09-08 | 2026-09-08 | Member roster, codes, one-time reveal modal, last admin trigger guard, VQA passed 8/8 |
-| 8 Portfolio admin | TODO | | | |
+| 8 Portfolio admin | DONE | 2026-09-08 | 2026-09-08 | Portfolio CRUD, reorder, media manager with alt text, content editor, VQA passed 8/8 |
 | 9 Public site | TODO | | | |
 | 10 Motion & polish | TODO | | | |
 | 11 Audit & fix | TODO | | | |
