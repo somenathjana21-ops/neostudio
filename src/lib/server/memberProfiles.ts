@@ -91,3 +91,18 @@ export async function upsertMemberProfile(
 
   return data;
 }
+
+export async function listProfilesForMembers(memberIds: string[]) {
+  if (!memberIds.length) return [];
+  const { data, error } = await supabaseAdmin
+    .from("member_profiles")
+    .select("member_id, headline, bio, skills, avatar_url, socials, is_public, sort_order")
+    .in("member_id", memberIds);
+
+  if (error) {
+    throw new Error(`Failed to list member profiles: ${error.message}`);
+  }
+
+  return data || [];
+}
+

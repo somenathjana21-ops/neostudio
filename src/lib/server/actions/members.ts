@@ -2,21 +2,24 @@
 
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { requireAdmin, generateAccessCode, hashSecret, isRedirectError } from "@/lib/server/auth";
+import { requireAdmin, requireMember, generateAccessCode, hashSecret, isRedirectError } from "@/lib/server/auth";
 import {
   createMemberRow,
   updateMemberCode,
   setMemberActive,
   updateMemberRole,
   getMemberById,
+  updateMemberAvatar,
   type MemberSummary,
 } from "@/lib/server/members";
+import { upsertMemberProfile } from "@/lib/server/memberProfiles";
 import { recordAuditLog } from "@/lib/server/auditLog";
 import {
   createMemberSchema,
   updateMemberRoleSchema,
   setMemberActiveSchema,
   regenerateCodeSchema,
+  updateMemberProfileSchema,
 } from "@/lib/shared/schemas";
 
 export type ActionResponse<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -259,3 +262,74 @@ export async function changeMemberRoleAction(
     return { ok: false, error: message };
   }
 }
+
+export async function updateMemberProfileAction(
+  targetMemberId: string,
+  profileData: unknown
+): Promise<ActionResponse<void>> {
+  try {
+    const caller = await requireMember();
+
+    // Ownership check: members edit their own; admins edit anyone's
+    if (caller.role !== "admin" && caller.id !== targetMemberId) {
+      return { ok: false, error: "Unauthorized: you may only edit your own profile." };
+    }
+
+    // Multi-tenant check: target member must belong to caller's team
+    const targetMember = await getMemberById(targetMemberId);
+    if (!targetMember || targetMember.team_id !== caller.teamId) {
+      return { ok: false, error: "Member not found" };
+    }
+
+    const parsed = updateMemberProfileSchema.safeParse(profileData);
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message || "Invalid profile data";
+      return { ok: false, error: msg };
+    }
+
+    const {
+      headline,
+      bio,
+      skills,
+      avatarUrl,
+      socials,
+      isPublic,
+      sortOrder,
+    } = parsed.data;
+
+    await upsertMemberProfile(targetMemberId, {
+      headline: headline || null,
+      bio: bio || null,
+      skills: skills || [],
+      avatar_url: avatarUrl || null,
+      socials: socials || {},
+      is_public: isPublic,
+      sort_order: sortOrder,
+    });
+
+    if (avatarUrl !== undefined) {
+      await updateMemberAvatar(targetMemberId, avatarUrl || null);
+    }
+
+    await recordAuditLog({
+      memberId: caller.id,
+      action: "update_member_profile",
+      entity: "member_profiles",
+      entityId: targetMemberId,
+      meta: {
+        target_member_id: targetMemberId,
+        is_public: isPublic,
+      },
+    });
+
+    revalidatePath("/team");
+    revalidatePath("/panel/team");
+    revalidatePath("/panel/profile");
+    return { ok: true, data: undefined };
+  } catch (err) {
+    if (isRedirectError(err)) throw err;
+    const message = err instanceof Error ? err.message : "Failed to update profile";
+    return { ok: false, error: message };
+  }
+}
+

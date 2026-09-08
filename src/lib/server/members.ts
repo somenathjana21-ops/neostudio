@@ -154,3 +154,15 @@ export async function updateLastLogin(memberId: string): Promise<void> {
     throw new Error(`Failed to update last login: ${error.message}`);
   }
 }
+
+export async function updateMemberAvatar(memberId: string, avatarUrl: string | null): Promise<void> {
+  const { error } = await supabaseAdmin
+    .from("members")
+    .update({ avatar_url: avatarUrl })
+    .eq("id", memberId);
+
+  if (error) {
+    throw new Error(`Failed to update member avatar: ${error.message}`);
+  }
+}
+

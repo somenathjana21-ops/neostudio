@@ -22,6 +22,7 @@ export function PanelNav({ member }: PanelNavProps) {
 
   const navItems = [
     { label: "Dashboard", href: "/panel" },
+    { label: "My Profile", href: "/panel/profile" },
     { label: "Clients", href: "/panel/clients" },
     { label: "Portfolio", href: "/panel/portfolio" },
     { label: "Site Content", href: "/panel/content" },
