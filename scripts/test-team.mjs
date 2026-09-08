@@ -168,9 +168,14 @@ async function run() {
     const memberCookie = await makeCookie(newMember);
     const memberTeamAccess = await fetch(`${siteUrl}/panel/team`, {
       headers: { Cookie: memberCookie },
+      redirect: "manual",
     });
-    // requireAdmin() throws error or returns 500/redirect for non-admin
-    check("Regular member cannot access /panel/team", memberTeamAccess.status !== 200, `status: ${memberTeamAccess.status}`);
+    // Server redirects non-admin away from /panel/team to /panel
+    check(
+      "Regular member is redirected away from /panel/team",
+      memberTeamAccess.status === 307 || memberTeamAccess.status === 302,
+      `status: ${memberTeamAccess.status}, location: ${memberTeamAccess.headers.get("location")}`
+    );
 
     // 6. Test Database Trigger: Demoting or Deactivating Last Active Admin
     console.log("\n--- 5. Testing Database Trigger (assert_admin_remains) ---");
