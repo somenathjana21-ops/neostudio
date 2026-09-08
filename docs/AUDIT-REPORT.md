@@ -245,3 +245,87 @@ To ensure absolute integrity, the following aspects were **not** verified in thi
    - The inquiry form stores submissions directly into PostgreSQL and records audit logs. There is no external SMTP, SendGrid, or Resend provider integrated; external email transmission was neither tested nor claimed.
 4. **Real Distributed Botnet Traffic**:
    - Login rate limiting was verified logically via automated requests. Testing against distributed residential proxies or massive DDoS traffic was not performed.
+
+---
+
+# Part C — Decisions Taken & Resolutions
+
+The decisions outlined in Part B have been fully resolved and implemented according to the architectural directives:
+
+---
+
+### Resolution 1: Admin Recovery (Decision 1)
+- **Decision Taken**: **Option 1 (Safe Reissuance CLI Script)**.
+- **Audit Verification**:
+  - `scripts/reissue-admin-code.mjs` was inspected line-by-line.
+  - Confirmed: It connects strictly over `SUPABASE_SERVICE_ROLE_KEY`, generates an 80-bit entropy Crockford Base32 code (`NEO-XXXXXX-YYYYYYYYYYYYYYYY`), extracts the 16-character secret, hashes only the secret using bcrypt (cost 12), updates `code_prefix` and `code_hash` for the existing admin, writes an audit log event (omitting secrets from metadata), writes zero disk artifacts, and prints the plaintext code to stdout exactly once.
+- **Operational Execution**:
+  - In strict compliance with zero-knowledge operational protocol, the automated agent **did NOT execute** `scripts/reissue-admin-code.mjs`.
+  - The script is left ready for Somen to run directly in terminal via `npm run reissue-admin`.
+
+---
+
+### Resolution 2: Login Rate Limiting & Lockout DoS Defense (Decision 2)
+- **Decision Taken**: **Option A (Trusted Proxy Header + Lockout Attack Defense)**.
+- **Implementation**:
+  - Updated `src/app/api/auth/login/route.ts` to prioritize `x-real-ip` before falling back to `x-forwarded-for` (first hop), with a 64-character cap to prevent header abuse.
+  - Preserved `"127.0.0.1"` fallback for local development environments.
+  - **Documented Lockout Attack Defense**: Added explicit architectural documentation explaining why rate limiting is keyed on client IP rather than member `code_prefix`. Because member prefixes are public/semi-public identifiers, keying lockouts on prefix would allow an unauthenticated attacker to deliberately exhaust attempts and lock legitimate administrators out of the system (Denial-of-Service).
+- **Commit**: `6aae858`
+- **Verification**: Verified IP resolution logic, character truncation, and rate limiter enforcement against spoofing.
+
+---
+
+### Resolution 3: Member Profile Architecture & Public Roster (Decision 3)
+- **Decision Taken**: **Option 3 (Wire Up Complete Feature)**.
+- **Architectural Rationale**:
+  - Both Option A (defer) and Option B (delete) were rejected.
+  - Per `docs/05-FEATURES.md` A4, member profiles are core functionality. Furthermore, maintaining `member_profiles` isolated from `members` is a critical security boundary: public routes like `/team` query only `member_profiles` joined with `display_name`, ensuring `code_hash` and `code_prefix` stored in `members` are never selected or exposed across network boundaries.
+- **Implementation**:
+  - **Server Queries & Mutations**:
+    - Added `updateMemberAvatar` in `src/lib/server/members.ts`.
+    - Added `listProfilesForMembers` in `src/lib/server/memberProfiles.ts`.
+    - Created `updateMemberProfileAction` in `src/lib/server/actions/members.ts` with strict authorization (`caller.role === "admin" || caller.id === targetMemberId`), tenant isolation, Zod validation, audit logging, and `revalidatePath` on `/panel/profile`, `/panel/team`, and `/team`.
+  - **Panel Interfaces**:
+    - Created `/panel/profile` (`ProfileEditorClient.tsx` & `page.tsx`) enabling members to edit their headline, bio, skills, and socials with a live neo-brutalist dossier preview.
+    - Updated `/panel/team` (`TeamClient.tsx`) with an "EDIT DOSSIER" modal enabling administrators to manage any team member's profile.
+    - Added "My Profile" to `src/components/panel/PanelNav.tsx`.
+  - **Public Roster**:
+    - Refactored `src/app/(public)/team/page.tsx` to read public profiles via `getPublicTeamProfiles()` with narrow column projection.
+  - **Visual QA**:
+    - Captured screenshots at 1440px, 768px, and 375px (`team-1440.png`, `team-768.png`, `team-375.png`).
+    - Verified all 8 Look Test criteria: 8x display headline (`THE COLLECTIVE`), asymmetric barcode and tape strip bleeding over borders, hard offset shadows (`8px 8px 0 0`), operator badge hierarchy, high density metadata vs negative space, zero rounded corners, and instant visual impact.
+- **Commit**: `276597b`
+- **Verification**: Production build clean; visual look-test audit scored 8/8.
+
+---
+
+### Resolution 4: Vault Polling & Optimistic UI Reconciliation (Decision 4)
+- **Decision Taken**: **Option A + Idempotent Server Deduplication**.
+- **Implementation**:
+  - Updated `src/app/(panel)/panel/clients/[id]/VaultClient.tsx`.
+  - Polling interval is paused while `isSending` is true, preventing race conditions while the mutation is in flight.
+  - Implemented idempotent message deduplication by server `id` upon incoming poll payloads.
+  - Added optimistic message reconciliation: optimistic temporary messages (`temp-${timestamp}`) are automatically dropped when the server record arrives or matches the optimistic entry.
+- **Commit**: `283e90d`
+- **Verification**: Verified message list stability and deduplication during concurrent sends.
+
+---
+
+### Resolution 5: Script Hygiene & Test Fortification
+- **Implementation**:
+  - Fortified test scripts (`scripts/test-auth.mjs`, `scripts/test-panel.mjs`, `scripts/test-portfolio.mjs`, `scripts/test-team.mjs`, `scripts/test-vault.mjs`, `scripts/test-public.mjs`) by wrapping all database mutations and storage file creations in `finally` blocks.
+  - Guarantees zero orphan test rows (e.g. temporary members, test clients, dummy media, mock inquiries) persist even if a test runner fails or is aborted.
+- **Commits**: `ab182b1`, `b1f77cb`
+- **Repository Script Inventory**: Complete inventory compiled and presented to the user prior to deleting any files.
+
+---
+
+### Resolution 6: Full Verification & Secret Leak Audit
+- **Automated Verification**:
+  - Executed `npm run verify` (`tsc --noEmit`, `eslint`, `next build`).
+  - Result: **0 errors, 0 warnings, build completed successfully in Turbopack**.
+- **Credential Leak Scan**:
+  - Executed `git log -p` regex scan across the entire commit history for `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `BOOTSTRAP_SECRET`, and JWT signatures (`eyJhbGci`).
+  - Result: **Zero secret credentials have ever been committed to the git repository**. All occurrences are confined to documentation, code variable references, or blank templates in `.env.example`.
+
