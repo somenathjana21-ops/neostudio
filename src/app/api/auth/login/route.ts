@@ -15,9 +15,23 @@ import {
 } from "@/lib/server/auth";
 
 export async function POST(req: NextRequest) {
-  // 1. Parse client IP and compute salted sha256 hash
+  // 1. Parse client IP and compute salted sha256 hash.
+  // Security rationale:
+  // We prioritize "x-real-ip" before falling back to "x-forwarded-for". On trusted
+  // reverse proxies such as Vercel, "x-real-ip" is set directly from the TCP peer connection
+  // and cannot be spoofed by incoming client request headers.
+  // We cap the candidate length (64 chars) and treat all IP headers as untrusted input.
+  // The risk of forgeable client IPs is not only evasion: a forgeable IP lets an attacker
+  // deliberately spoof a specific teammate's IP address, burn their five attempts with invalid codes,
+  // and lock them out of the studio panel (denial-of-service lockout).
+  const realIp = req.headers.get("x-real-ip");
   const forwardedFor = req.headers.get("x-forwarded-for");
-  const rawIp = forwardedFor ? forwardedFor.split(",")[0].trim() : "127.0.0.1";
+  const candidateIp = realIp
+    ? realIp.trim()
+    : forwardedFor
+    ? forwardedFor.split(",")[0].trim()
+    : "127.0.0.1";
+  const rawIp = candidateIp.slice(0, 64) || "127.0.0.1";
   const ipHash = hashIp(rawIp);
 
   // 2. Rate limit FIRST before touching the code or database lookup
