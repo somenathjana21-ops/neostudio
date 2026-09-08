@@ -51,50 +51,56 @@ async function runTests() {
     throw new Error(`Failed to find admin member: ${memErr?.message}`);
   }
 
-  // 3. Stage a published test project and an unpublished draft project
-  const pubSlug = `pub-test-${Date.now()}`;
-  const draftSlug = `draft-test-${Date.now()}`;
-
-  const { data: pubProject, error: pubErr } = await supabase
-    .from("projects")
-    .insert({
-      team_id: team.id,
-      created_by: adminMember.id,
-      title: "PUBLIC TEST CORP",
-      slug: pubSlug,
-      subtitle: "AUTONOMOUS SYSTEM",
-      summary: "This is a verified published project.",
-      body_md: "### Strategy\n* Point A\n* Point B",
-      category: "web",
-      is_published: true,
-      is_featured: true,
-      sort_order: 0,
-    })
-    .select()
-    .single();
-
-  if (pubErr) throw new Error(`Failed to insert published project: ${pubErr.message}`);
-
-  const { data: draftProject, error: draftErr } = await supabase
-    .from("projects")
-    .insert({
-      team_id: team.id,
-      created_by: adminMember.id,
-      title: "DRAFT SECRET CORP",
-      slug: draftSlug,
-      subtitle: "CONFIDENTIAL",
-      summary: "This is a draft project.",
-      category: "identity",
-      is_published: false,
-      is_featured: false,
-      sort_order: 99,
-    })
-    .select()
-    .single();
-
-  if (draftErr) throw new Error(`Failed to insert draft project: ${draftErr.message}`);
+  let pubProjectId = null;
+  let draftProjectId = null;
+  let inquiryId = null;
 
   try {
+    // 3. Stage a published test project and an unpublished draft project
+    const pubSlug = `pub-test-${Date.now()}`;
+    const draftSlug = `draft-test-${Date.now()}`;
+
+    const { data: pubProject, error: pubErr } = await supabase
+      .from("projects")
+      .insert({
+        team_id: team.id,
+        created_by: adminMember.id,
+        title: "PUBLIC TEST CORP",
+        slug: pubSlug,
+        subtitle: "AUTONOMOUS SYSTEM",
+        summary: "This is a verified published project.",
+        body_md: "### Strategy\n* Point A\n* Point B",
+        category: "web",
+        is_published: true,
+        is_featured: true,
+        sort_order: 0,
+      })
+      .select()
+      .single();
+
+    if (pubErr) throw new Error(`Failed to insert published project: ${pubErr.message}`);
+    pubProjectId = pubProject.id;
+
+    const { data: draftProject, error: draftErr } = await supabase
+      .from("projects")
+      .insert({
+        team_id: team.id,
+        created_by: adminMember.id,
+        title: "DRAFT SECRET CORP",
+        slug: draftSlug,
+        subtitle: "CONFIDENTIAL",
+        summary: "This is a draft project.",
+        category: "identity",
+        is_published: false,
+        is_featured: false,
+        sort_order: 99,
+      })
+      .select()
+      .single();
+
+    if (draftErr) throw new Error(`Failed to insert draft project: ${draftErr.message}`);
+    draftProjectId = draftProject.id;
+
     // 4. Test Public Routes Return 200
     console.log("1. Checking Public Route HTTP Statuses...");
     const routesToTest = [
@@ -173,17 +179,23 @@ async function runTests() {
       .single();
 
     if (inqErr) throw new Error(`Failed to insert inquiry: ${inqErr.message}`);
+    inquiryId = inquiryRow.id;
     console.log(`  ✓ Inquiry created successfully with ID: ${inquiryRow.id}`);
-
-    // Clean up test inquiry
-    await supabase.from("inquiries").delete().eq("id", inquiryRow.id);
-    console.log("  ✓ Test inquiry cleaned up");
 
     console.log("\n=== ALL PHASE 9 AUTOMATED VERIFICATION CHECKS PASSED ===");
   } finally {
+    // Clean up test inquiry if inserted
+    if (inquiryId) {
+      await supabase.from("inquiries").delete().eq("id", inquiryId);
+      console.log("Cleaned up test inquiry.");
+    }
     // Clean up test projects
-    await supabase.from("projects").delete().eq("id", pubProject.id);
-    await supabase.from("projects").delete().eq("id", draftProject.id);
+    if (pubProjectId) {
+      await supabase.from("projects").delete().eq("id", pubProjectId);
+    }
+    if (draftProjectId) {
+      await supabase.from("projects").delete().eq("id", draftProjectId);
+    }
     console.log("Cleaned up test projects.");
   }
 }
