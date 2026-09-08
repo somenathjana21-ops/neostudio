@@ -101,3 +101,21 @@ export async function hardDeleteClient(clientId: string): Promise<void> {
     throw new Error(`Failed to hard delete client: ${error.message}`);
   }
 }
+
+export async function countActiveClients(teamId?: string): Promise<number> {
+  let query = supabaseAdmin
+    .from("clients")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "active");
+
+  if (teamId) {
+    query = query.eq("team_id", teamId);
+  }
+
+  const { count, error } = await query;
+  if (error) {
+    throw new Error(`Failed to count active clients: ${error.message}`);
+  }
+  return count ?? 0;
+}
+

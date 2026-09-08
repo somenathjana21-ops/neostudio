@@ -15,8 +15,19 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import bcrypt from "bcryptjs";
+
+const CROCKFORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function randomCrockford(len) {
+  const bytes = randomBytes(len);
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    out += CROCKFORD_ALPHABET[bytes[i] % CROCKFORD_ALPHABET.length];
+  }
+  return out;
+}
 
 const envPath = resolve(process.cwd(), ".env.local");
 if (!existsSync(envPath)) {
@@ -96,15 +107,19 @@ async function main() {
     adminId = existingMembers[0].id;
     console.log(`✓ Using existing admin member: ${existingMembers[0].display_name} [${adminId}]`);
   } else {
+    const prefix = randomCrockford(6);
+    const secret = randomCrockford(16);
+    const fullCode = `NEO-${prefix}-${secret}`;
     const salt = bcrypt.genSaltSync(12);
-    const hash = bcrypt.hashSync("NEO-SEED01-FOUNDINGMEMBER2026", salt);
+    const hash = bcrypt.hashSync(secret, salt);
+
     const { data: newMember, error: memInsertErr } = await supabase
       .from("members")
       .insert({
         team_id: teamId,
         display_name: "Kaelen Voss",
         role: "admin",
-        code_prefix: "SEED01",
+        code_prefix: prefix,
         code_hash: hash,
         is_active: true,
       })
@@ -114,7 +129,9 @@ async function main() {
     if (memInsertErr) throw new Error(`Failed to create admin member: ${memInsertErr.message}`);
     adminId = newMember.id;
     console.log(`✓ Created seed admin member: ${newMember.display_name} [${adminId}]`);
+    console.log(`  ACCESS CODE (shown once): ${fullCode}`);
   }
+
 
   // Ensure member profile
   const { data: existingProfile } = await supabase

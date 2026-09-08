@@ -1,6 +1,8 @@
 import { requireMember } from "@/lib/server/auth";
 import { getMemberById } from "@/lib/server/members";
-import { supabaseAdmin } from "@/lib/server/supabase";
+import { countActiveClients } from "@/lib/server/clients";
+import { countDraftProjects } from "@/lib/server/projects";
+import { countPendingInquiries } from "@/lib/server/inquiries";
 import { listRecentAuditLogs, type AuditEntry } from "@/lib/server/auditLog";
 import { Card } from "@/components/ui/Card";
 import { Tag } from "@/components/ui/Tag";
@@ -40,23 +42,14 @@ export default async function DashboardPage() {
 
   // Fetch metrics in parallel
   const [
-    { count: activeClientsCount },
-    { count: unpublishedProjectsCount },
-    { count: pendingInquiriesCount },
+    activeClientsCount,
+    unpublishedProjectsCount,
+    pendingInquiriesCount,
     recentLogs,
   ] = await Promise.all([
-    supabaseAdmin
-      .from("clients")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "active"),
-    supabaseAdmin
-      .from("projects")
-      .select("id", { count: "exact", head: true })
-      .eq("is_published", false),
-    supabaseAdmin
-      .from("inquiries")
-      .select("id", { count: "exact", head: true })
-      .is("converted_client_id", null),
+    countActiveClients(session.teamId),
+    countDraftProjects(session.teamId),
+    countPendingInquiries(),
     listRecentAuditLogs(8),
   ]);
 

@@ -76,3 +76,17 @@ export async function convertInquiryToClient(
 
   return newClient;
 }
+
+export async function countPendingInquiries(): Promise<number> {
+  const { count, error } = await supabaseAdmin
+    .from("inquiries")
+    .select("id", { count: "exact", head: true })
+    .is("converted_client_id", null);
+
+  if (error) {
+    throw new Error(`Failed to count pending inquiries: ${error.message}`);
+  }
+
+  return count ?? 0;
+}
+

@@ -197,3 +197,20 @@ export async function getNextProjectSortOrder(): Promise<number> {
   return (maxSort?.sort_order ?? -1) + 1;
 }
 
+export async function countDraftProjects(teamId?: string): Promise<number> {
+  let query = supabaseAdmin
+    .from("projects")
+    .select("id", { count: "exact", head: true })
+    .eq("is_published", false);
+
+  if (teamId) {
+    query = query.eq("team_id", teamId);
+  }
+
+  const { count, error } = await query;
+  if (error) {
+    throw new Error(`Failed to count draft projects: ${error.message}`);
+  }
+  return count ?? 0;
+}
+
