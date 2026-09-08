@@ -189,7 +189,6 @@ async function run() {
 
   // 6. No Supabase URL or Key Appears in Public Source
   console.log("\n--- 6. Source Leakage Audit ---");
-  let anyLeak = false;
 
   for (const [route, html] of htmlBodies.entries()) {
     const leaks = [];
@@ -220,7 +219,6 @@ async function run() {
     }
 
     const routeClean = leaks.length === 0;
-    if (!routeClean) anyLeak = true;
     record(
       `No Supabase URL or key leaked in ${route}`,
       routeClean,
