@@ -52,8 +52,11 @@ export default function VaultClient({
     messagesRef.current = messages;
   }, [messages]);
 
-  // Poll for messages every 4 seconds while tab is visible
+  // Poll for messages every 4 seconds while tab is visible and no send is in-flight
   useEffect(() => {
+    // Decision 4: Pause polling timer while an in-flight send mutation is active
+    if (isSending) return;
+
     let timer: NodeJS.Timeout | null = null;
 
     async function poll() {
@@ -74,12 +77,26 @@ export default function VaultClient({
         if (!res.ok) return;
 
         const data = await res.json();
-        if (data.messages && Array.isArray(data.messages)) {
+        if (data.messages && Array.isArray(data.messages) && data.messages.length > 0) {
           setMessages((prev) => {
-            const map = new Map(prev.map((m) => [m.id, m]));
+            // Idempotent merge: dedupe by server message ID and drop optimistic temp messages
+            // whose persisted server message has arrived
+            const filtered = prev.filter((existing) => {
+              if (!existing._optimistic) return true;
+              const matchedIncoming = data.messages.some(
+                (serverMsg: ExtendedMessage) =>
+                  serverMsg.member_id === existing.member_id &&
+                  ((serverMsg.body && serverMsg.body === existing.body) ||
+                   (serverMsg.attachment_name && serverMsg.attachment_name === existing.attachment_name))
+              );
+              return !matchedIncoming;
+            });
+
+            const map = new Map(filtered.map((m) => [m.id, m]));
             for (const item of data.messages) {
               map.set(item.id, item);
             }
+
             return Array.from(map.values()).sort(
               (a, b) =>
                 new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
@@ -120,7 +137,7 @@ export default function VaultClient({
       stopPolling();
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [client.id]);
+  }, [client.id, isSending]);
 
   // Derived pinned messages from current state
   const pinnedList = messages.filter((m) => m.is_pinned && !m.deleted_at);
@@ -167,9 +184,14 @@ export default function VaultClient({
 
       const result = await sendVaultMessageAction(fd);
       if (result.ok) {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === tempId ? result.data : m))
-        );
+        setMessages((prev) => {
+          // If poll already retrieved the persisted message, drop the temp message cleanly
+          const alreadyHasPersisted = prev.some((m) => m.id === result.data.id);
+          if (alreadyHasPersisted) {
+            return prev.filter((m) => m.id !== tempId);
+          }
+          return prev.map((m) => (m.id === tempId ? result.data : m));
+        });
       } else {
         const err = result.error || "Failed to send message";
         setToastError(err);
