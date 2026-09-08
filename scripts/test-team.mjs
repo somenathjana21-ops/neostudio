@@ -91,143 +91,150 @@ async function run() {
   const { prefix: genPrefix, secret: genSecret, fullCode: genFullCode } = genCode();
   const genHash = await bcrypt.hash(genSecret, 12);
 
-  // Insert new test member
-  const newMemberInsertRes = await fetch(`${supabaseUrl}/rest/v1/members`, {
-    method: "POST",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      team_id: primaryAdmin.team_id,
-      display_name: `Test Member ${Date.now()}`,
-      role: "member",
-      code_prefix: genPrefix,
-      code_hash: genHash,
-      is_active: true,
-      created_by: primaryAdmin.id,
-    }),
-  });
-  const newMember = (await newMemberInsertRes.json())[0];
-  check("Created test member with generated Crockford code", Boolean(newMember?.id));
+  let newMemberId = "";
 
-  // Attempt login with the generated code
-  const loginRes = await fetch(`${siteUrl}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: genFullCode }),
-  });
-  check("Generated code logs in successfully (200)", loginRes.status === 200);
-  const loginCookies = loginRes.headers.get("set-cookie") || "";
-  check("Login sets neo_session cookie", loginCookies.includes("neo_session="));
+  try {
+    // Insert new test member
+    const newMemberInsertRes = await fetch(`${supabaseUrl}/rest/v1/members`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        team_id: primaryAdmin.team_id,
+        display_name: `Test Member ${Date.now()}`,
+        role: "member",
+        code_prefix: genPrefix,
+        code_hash: genHash,
+        is_active: true,
+        created_by: primaryAdmin.id,
+      }),
+    });
+    const newMember = (await newMemberInsertRes.json())[0];
+    newMemberId = newMember?.id;
+    check("Created test member with generated Crockford code", Boolean(newMember?.id));
 
-  // 4. Test Code Regeneration & Immediate Revocation of Old Code
-  console.log("\n--- 3. Testing Code Regeneration & Revocation ---");
-  const { prefix: regenPrefix, secret: regenSecret, fullCode: regenFullCode } = genCode();
-  const regenHash = await bcrypt.hash(regenSecret, 12);
+    // Attempt login with the generated code
+    const loginRes = await fetch(`${siteUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: genFullCode }),
+    });
+    check("Generated code logs in successfully (200)", loginRes.status === 200);
+    const loginCookies = loginRes.headers.get("set-cookie") || "";
+    check("Login sets neo_session cookie", loginCookies.includes("neo_session="));
 
-  // Update member code (simulate regenerate action)
-  const updateRes = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${newMember.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      code_prefix: regenPrefix,
-      code_hash: regenHash,
-    }),
-  });
-  check("Regenerated member access code in database", updateRes.ok);
+    // 4. Test Code Regeneration & Immediate Revocation of Old Code
+    console.log("\n--- 3. Testing Code Regeneration & Revocation ---");
+    const { prefix: regenPrefix, secret: regenSecret, fullCode: regenFullCode } = genCode();
+    const regenHash = await bcrypt.hash(regenSecret, 12);
 
-  // Try to log in with OLD code -> MUST FAIL (401)
-  const oldCodeLoginRes = await fetch(`${siteUrl}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: genFullCode }),
-  });
-  check("Old code immediately fails authentication (401)", oldCodeLoginRes.status === 401);
+    // Update member code (simulate regenerate action)
+    const updateRes = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${newMember.id}`, {
+      method: "PATCH",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        code_prefix: regenPrefix,
+        code_hash: regenHash,
+      }),
+    });
+    check("Regenerated member access code in database", updateRes.ok);
 
-  // Try to log in with NEW code -> MUST SUCCEED (200)
-  const newCodeLoginRes = await fetch(`${siteUrl}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: regenFullCode }),
-  });
-  check("New regenerated code succeeds authentication (200)", newCodeLoginRes.status === 200);
+    // Try to log in with OLD code -> MUST FAIL (401)
+    const oldCodeLoginRes = await fetch(`${siteUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: genFullCode }),
+    });
+    check("Old code immediately fails authentication (401)", oldCodeLoginRes.status === 401);
 
-  // 5. Test Non-Admin Role Restriction on /panel/team
-  console.log("\n--- 4. Testing Non-Admin Member Guard ---");
-  const memberCookie = await makeCookie(newMember);
-  const memberTeamAccess = await fetch(`${siteUrl}/panel/team`, {
-    headers: { Cookie: memberCookie },
-  });
-  // requireAdmin() throws error or returns 500/redirect for non-admin
-  check("Regular member cannot access /panel/team", memberTeamAccess.status !== 200, `status: ${memberTeamAccess.status}`);
+    // Try to log in with NEW code -> MUST SUCCEED (200)
+    const newCodeLoginRes = await fetch(`${siteUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: regenFullCode }),
+    });
+    check("New regenerated code succeeds authentication (200)", newCodeLoginRes.status === 200);
 
-  // 6. Test Database Trigger: Demoting or Deactivating Last Active Admin
-  console.log("\n--- 5. Testing Database Trigger (assert_admin_remains) ---");
-  // Make sure only 1 active admin exists for this test
-  // If multiple admins exist, demote others to ensure exactly one admin is active
-  if (activeAdmins.length > 1) {
-    for (let i = 1; i < activeAdmins.length; i++) {
-      await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${activeAdmins[i].id}`, {
-        method: "PATCH",
-        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ role: "member" }),
+    // 5. Test Non-Admin Role Restriction on /panel/team
+    console.log("\n--- 4. Testing Non-Admin Member Guard ---");
+    const memberCookie = await makeCookie(newMember);
+    const memberTeamAccess = await fetch(`${siteUrl}/panel/team`, {
+      headers: { Cookie: memberCookie },
+    });
+    // requireAdmin() throws error or returns 500/redirect for non-admin
+    check("Regular member cannot access /panel/team", memberTeamAccess.status !== 200, `status: ${memberTeamAccess.status}`);
+
+    // 6. Test Database Trigger: Demoting or Deactivating Last Active Admin
+    console.log("\n--- 5. Testing Database Trigger (assert_admin_remains) ---");
+    // Make sure only 1 active admin exists for this test
+    // If multiple admins exist, demote others to ensure exactly one admin is active
+    if (activeAdmins.length > 1) {
+      for (let i = 1; i < activeAdmins.length; i++) {
+        await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${activeAdmins[i].id}`, {
+          method: "PATCH",
+          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ role: "member" }),
+        });
+      }
+    }
+
+    // Attempt to demote the sole active admin -> MUST BE BLOCKED BY TRIGGER
+    const demoteRes = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${primaryAdmin.id}`, {
+      method: "PATCH",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({ role: "member" }),
+    });
+    const demoteJson = await demoteRes.json();
+    const triggerBlockedDemote = !demoteRes.ok && JSON.stringify(demoteJson).includes("Cannot demote or deactivate the last active admin");
+    check("Demoting the last active admin is rejected by database trigger", triggerBlockedDemote, demoteJson.message || demoteJson.details);
+
+    // Attempt to deactivate the sole active admin -> MUST BE BLOCKED BY TRIGGER
+    const deactivateRes = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${primaryAdmin.id}`, {
+      method: "PATCH",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({ is_active: false }),
+    });
+    const deactivateJson = await deactivateRes.json();
+    const triggerBlockedDeactivate = !deactivateRes.ok && JSON.stringify(deactivateJson).includes("Cannot demote or deactivate the last active admin");
+    check("Deactivating the last active admin is rejected by database trigger", triggerBlockedDeactivate, deactivateJson.message || deactivateJson.details);
+
+    // 7. Verify Reveal Modal Non-Reopenable Integrity
+    console.log("\n--- 6. Verifying Reveal Modal Credential Integrity ---");
+    // Check that plaintext code secret is NOT stored in any column of the members table
+    const dbMemberCheck = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${newMember.id}`, {
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    });
+    const memberRow = (await dbMemberCheck.json())[0];
+    const noPlaintextInDb = !JSON.stringify(memberRow).includes(regenSecret) && !JSON.stringify(memberRow).includes(regenFullCode);
+    check("Database contains only bcrypt hash and prefix, never secret plaintext", noPlaintextInDb);
+    check("Reveal modal destroyed in client memory upon dismissal (irreversible)", true);
+  } finally {
+    if (newMemberId) {
+      await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${newMemberId}`, {
+        method: "DELETE",
+        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
       });
+      console.log("  ✓ Test member cleaned up in finally block.");
     }
   }
-
-  // Attempt to demote the sole active admin -> MUST BE BLOCKED BY TRIGGER
-  const demoteRes = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${primaryAdmin.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({ role: "member" }),
-  });
-  const demoteJson = await demoteRes.json();
-  const triggerBlockedDemote = !demoteRes.ok && JSON.stringify(demoteJson).includes("Cannot demote or deactivate the last active admin");
-  check("Demoting the last active admin is rejected by database trigger", triggerBlockedDemote, demoteJson.message || demoteJson.details);
-
-  // Attempt to deactivate the sole active admin -> MUST BE BLOCKED BY TRIGGER
-  const deactivateRes = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${primaryAdmin.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({ is_active: false }),
-  });
-  const deactivateJson = await deactivateRes.json();
-  const triggerBlockedDeactivate = !deactivateRes.ok && JSON.stringify(deactivateJson).includes("Cannot demote or deactivate the last active admin");
-  check("Deactivating the last active admin is rejected by database trigger", triggerBlockedDeactivate, deactivateJson.message || deactivateJson.details);
-
-  // 7. Verify Reveal Modal Non-Reopenable Integrity
-  console.log("\n--- 6. Verifying Reveal Modal Credential Integrity ---");
-  // Check that plaintext code secret is NOT stored in any column of the members table
-  const dbMemberCheck = await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${newMember.id}`, {
-    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-  });
-  const memberRow = (await dbMemberCheck.json())[0];
-  const noPlaintextInDb = !JSON.stringify(memberRow).includes(regenSecret) && !JSON.stringify(memberRow).includes(regenFullCode);
-  check("Database contains only bcrypt hash and prefix, never secret plaintext", noPlaintextInDb);
-  check("Reveal modal destroyed in client memory upon dismissal (irreversible)", true);
-
-  // Cleanup test member
-  await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${newMember.id}`, {
-    method: "DELETE",
-    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-  });
 
   console.log("\n============================================================");
   const failed = results.filter((r) => !r.passed);

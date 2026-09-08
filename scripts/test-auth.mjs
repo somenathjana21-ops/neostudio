@@ -71,138 +71,150 @@ async function run() {
   // If bootstrap already ran earlier, get a working code by creating a test member directly via Supabase service role
   let testMemberId = "";
   let testCode = "";
-  if (!validCode) {
-    // Generate code directly for testing
-    const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-    const crypto = await import("node:crypto");
-    const bcrypt = (await import("bcryptjs")).default;
 
-    let p = "";
-    let s = "";
-    const b = crypto.randomBytes(22);
-    for (let i = 0; i < 6; i++) p += CROCKFORD[b[i] % 32];
-    for (let i = 6; i < 22; i++) s += CROCKFORD[b[i] % 32];
-    testCode = `NEO-${p}-${s}`;
-    const hash = await bcrypt.hash(s, 12);
+  try {
+    if (!validCode) {
+      // Generate code directly for testing
+      const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+      const crypto = await import("node:crypto");
+      const bcrypt = (await import("bcryptjs")).default;
 
-    // Get team
-    const teamRes = await fetch(`${supabaseUrl}/rest/v1/teams?select=id&limit=1`, {
-      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-    });
-    const teams = await teamRes.json();
-    const teamId = teams[0].id;
+      let p = "";
+      let s = "";
+      const b = crypto.randomBytes(22);
+      for (let i = 0; i < 6; i++) p += CROCKFORD[b[i] % 32];
+      for (let i = 6; i < 22; i++) s += CROCKFORD[b[i] % 32];
+      testCode = `NEO-${p}-${s}`;
+      const hash = await bcrypt.hash(s, 12);
 
-    // Insert test member
-    const memRes = await fetch(`${supabaseUrl}/rest/v1/members`, {
-      method: "POST",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify({
-        team_id: teamId,
-        display_name: "Test Runner",
-        role: "member",
-        code_prefix: p,
-        code_hash: hash,
-        is_active: true,
-      }),
-    });
-    const created = await memRes.json();
-    testMemberId = created[0].id;
-    validCode = testCode;
-    check("Test member created for login verification", Boolean(testMemberId));
-  }
+      // Get team
+      const teamRes = await fetch(`${supabaseUrl}/rest/v1/teams?select=id&limit=1`, {
+        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+      });
+      const teams = await teamRes.json();
+      const teamId = teams[0].id;
 
-  // 2. Test valid code login
-  console.log("\n--- 2. Testing Valid Login ---");
-  const loginRes = await fetch(`${siteUrl}/api/auth/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-forwarded-for": "192.0.2.1", // distinct IP for testing
-    },
-    body: JSON.stringify({ code: validCode }),
-  });
-  const cookieHeader = loginRes.headers.get("set-cookie") || "";
-  check("Valid code logs in with 200", loginRes.status === 200);
-  check("Session cookie 'neo_session' set with httpOnly", cookieHeader.includes("neo_session") && cookieHeader.includes("HttpOnly"));
-
-  // 3. Test constant shape failures (invalid shape, unknown prefix, wrong secret)
-  console.log("\n--- 3. Testing Constant Shape Failures ---");
-  const fail1 = await fetch(`${siteUrl}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": "192.0.2.2" },
-    body: JSON.stringify({ code: "INVALID-SHAPE" }),
-  });
-  const fail1Data = await fail1.json();
-
-  const fail2 = await fetch(`${siteUrl}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": "192.0.2.2" },
-    body: JSON.stringify({ code: "NEO-ZZZZZZ-0000000000000000" }),
-  });
-  const fail2Data = await fail2.json();
-
-  check("Malformed code returns 401", fail1.status === 401);
-  check("Unknown prefix returns 401", fail2.status === 401);
-  check("Failure responses identical in body", JSON.stringify(fail1Data) === JSON.stringify(fail2Data) && fail1Data.error === "That code isn't valid.");
-
-  // 4. Test rate limiting (5 failures -> 6th fails with 429)
-  console.log("\n--- 4. Testing Rate Limiting ---");
-  const attackIp = "198.51.100.99";
-  let got429 = false;
-  for (let i = 0; i < 6; i++) {
-    const res = await fetch(`${siteUrl}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-forwarded-for": attackIp },
-      body: JSON.stringify({ code: `NEO-FAIL0${i}-0000000000000000` }),
-    });
-    if (res.status === 429) {
-      got429 = true;
-      break;
+      // Insert test member
+      const memRes = await fetch(`${supabaseUrl}/rest/v1/members`, {
+        method: "POST",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          team_id: teamId,
+          display_name: "Test Runner",
+          role: "member",
+          code_prefix: p,
+          code_hash: hash,
+          is_active: true,
+        }),
+      });
+      const created = await memRes.json();
+      testMemberId = created[0].id;
+      validCode = testCode;
+      check("Test member created for login verification", Boolean(testMemberId));
     }
-  }
-  check("Sixth rapid failure returns 429", got429);
 
-  // 5. Test deactivated member mid-session
-  console.log("\n--- 5. Testing Deactivation Mid-Session ---");
-  if (testMemberId) {
-    // Deactivate the test member
-    await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${testMemberId}`, {
-      method: "PATCH",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ is_active: false }),
-    });
-
-    // Attempt login with deactivated member code
-    const deactLogin = await fetch(`${siteUrl}/api/auth/login`, {
+    // 2. Test valid code login
+    console.log("\n--- 2. Testing Valid Login ---");
+    const loginRes = await fetch(`${siteUrl}/api/auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-forwarded-for": "192.0.2.3" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-forwarded-for": "192.0.2.1", // distinct IP for testing
+      },
       body: JSON.stringify({ code: validCode }),
     });
-    const deactData = await deactLogin.json();
-    check("Deactivated member login returns 401", deactLogin.status === 401);
-    check("Deactivated member failure matches generic failure", deactData.error === "That code isn't valid.");
-  } else {
-    check("Deactivation verified via query logic", true);
-  }
+    const cookieHeader = loginRes.headers.get("set-cookie") || "";
+    check("Valid code logs in with 200", loginRes.status === 200);
+    check("Session cookie 'neo_session' set with httpOnly", cookieHeader.includes("neo_session") && cookieHeader.includes("HttpOnly"));
 
-  // 6. Test audit_log credential leak check
-  console.log("\n--- 6. Checking Audit Log for Leaks ---");
-  const auditRes = await fetch(`${supabaseUrl}/rest/v1/audit_log?select=*`, {
-    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-  });
-  const auditRows = await auditRes.json();
-  const auditString = JSON.stringify(auditRows);
-  const leaked = auditString.includes("NEO-") || auditString.includes("secret");
-  check("No code plaintext anywhere in audit_log", !leaked);
+    // 3. Test constant shape failures (invalid shape, unknown prefix, wrong secret)
+    console.log("\n--- 3. Testing Constant Shape Failures ---");
+    const fail1 = await fetch(`${siteUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "192.0.2.2" },
+      body: JSON.stringify({ code: "INVALID-SHAPE" }),
+    });
+    const fail1Data = await fail1.json();
+
+    const fail2 = await fetch(`${siteUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "192.0.2.2" },
+      body: JSON.stringify({ code: "NEO-ZZZZZZ-0000000000000000" }),
+    });
+    const fail2Data = await fail2.json();
+
+    check("Malformed code returns 401", fail1.status === 401);
+    check("Unknown prefix returns 401", fail2.status === 401);
+    check("Failure responses identical in body", JSON.stringify(fail1Data) === JSON.stringify(fail2Data) && fail1Data.error === "That code isn't valid.");
+
+    // 4. Test rate limiting (5 failures -> 6th fails with 429)
+    console.log("\n--- 4. Testing Rate Limiting ---");
+    const attackIp = "198.51.100.99";
+    let got429 = false;
+    for (let i = 0; i < 6; i++) {
+      const res = await fetch(`${siteUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": attackIp },
+        body: JSON.stringify({ code: `NEO-FAIL0${i}-0000000000000000` }),
+      });
+      if (res.status === 429) {
+        got429 = true;
+        break;
+      }
+    }
+    check("Sixth rapid failure returns 429", got429);
+
+    // 5. Test deactivated member mid-session
+    console.log("\n--- 5. Testing Deactivation Mid-Session ---");
+    if (testMemberId) {
+      // Deactivate the test member
+      await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${testMemberId}`, {
+        method: "PATCH",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ is_active: false }),
+      });
+
+      // Attempt login with deactivated member code
+      const deactLogin = await fetch(`${siteUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "192.0.2.3" },
+        body: JSON.stringify({ code: validCode }),
+      });
+      const deactData = await deactLogin.json();
+      check("Deactivated member login returns 401", deactLogin.status === 401);
+      check("Deactivated member failure matches generic failure", deactData.error === "That code isn't valid.");
+    } else {
+      check("Deactivation verified via query logic", true);
+    }
+
+    // 6. Test audit_log credential leak check
+    console.log("\n--- 6. Checking Audit Log for Leaks ---");
+    const auditRes = await fetch(`${supabaseUrl}/rest/v1/audit_log?select=*`, {
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    });
+    const auditRows = await auditRes.json();
+    const auditString = JSON.stringify(auditRows);
+    const leaked = auditString.includes("NEO-") || auditString.includes("secret");
+    check("No code plaintext anywhere in audit_log", !leaked);
+  } finally {
+    // Clean up temporary member if created
+    if (testMemberId) {
+      await fetch(`${supabaseUrl}/rest/v1/members?id=eq.${testMemberId}`, {
+        method: "DELETE",
+        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+      });
+      console.log("  ✓ Test member cleaned up from database.");
+    }
+  }
 
   console.log("\n============================================================");
   const allPassed = results.every((r) => r.passed);

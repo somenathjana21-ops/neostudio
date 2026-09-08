@@ -81,70 +81,82 @@ async function run() {
 
   // 4. Test Client CRUD
   console.log("\n--- 4. Testing Client CRUD ---");
-  // Create client
-  const createRes = await fetch(`${supabaseUrl}/rest/v1/clients`, {
-    method: "POST",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      team_id: adminMember.team_id,
-      name: "Prism Protocol",
-      company: "Prism Labs Ltd",
-      contact_email: "contact@prismlabs.io",
-      status: "active",
-      accent_color: "aqua",
-      notes: "High-value client requiring branding and web engineering.",
-      created_by: adminMember.id,
-    }),
-  });
-  const createdClient = (await createRes.json())[0];
-  check("Client created successfully", Boolean(createdClient?.id));
+    let createdClientId = "";
+    try {
+      const createRes = await fetch(`${supabaseUrl}/rest/v1/clients`, {
+        method: "POST",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          team_id: adminMember.team_id,
+          name: "Prism Protocol",
+          company: "Prism Labs Ltd",
+          contact_email: "contact@prismlabs.io",
+          status: "active",
+          accent_color: "aqua",
+          notes: "High-value client requiring branding and web engineering.",
+          created_by: adminMember.id,
+        }),
+      });
+      const createdClient = (await createRes.json())[0];
+      createdClientId = createdClient?.id;
+      check("Client created successfully", Boolean(createdClient?.id));
 
-  // Update client
-  const updateRes = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({ notes: "Updated scope: Phase 1 design completed." }),
-  });
-  const updatedClient = (await updateRes.json())[0];
-  check("Client updated successfully", updatedClient?.notes === "Updated scope: Phase 1 design completed.");
+      // Update client
+      const updateRes = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
+        method: "PATCH",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({ notes: "Updated scope: Phase 1 design completed." }),
+      });
+      const updatedClient = (await updateRes.json())[0];
+      check("Client updated successfully", updatedClient?.notes === "Updated scope: Phase 1 design completed.");
 
-  // Archive client
-  const archiveRes = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({ status: "archived" }),
-  });
-  const archivedClient = (await archiveRes.json())[0];
-  check("Client archived successfully", archivedClient?.status === "archived");
+      // Archive client
+      const archiveRes = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
+        method: "PATCH",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({ status: "archived" }),
+      });
+      const archivedClient = (await archiveRes.json())[0];
+      check("Client archived successfully", archivedClient?.status === "archived");
 
-  // Hard delete check
-  const deleteRes = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
-    method: "DELETE",
-    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-  });
-  check("Client hard delete executed", deleteRes.status === 204 || deleteRes.status === 200);
+      // Hard delete check
+      const deleteRes = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
+        method: "DELETE",
+        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+      });
+      check("Client hard delete executed", deleteRes.status === 204 || deleteRes.status === 200);
 
-  // Re-check client exists
-  const checkDeleted = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
-    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-  });
-  const deletedCheckData = await checkDeleted.json();
-  check("Deleted client confirmed gone from database", deletedCheckData.length === 0);
+      // Re-check client exists
+      const checkDeleted = await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClient.id}`, {
+        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+      });
+      const deletedCheckData = await checkDeleted.json();
+      check("Deleted client confirmed gone from database", deletedCheckData.length === 0);
+      createdClientId = "";
+    } finally {
+      if (createdClientId) {
+        await fetch(`${supabaseUrl}/rest/v1/clients?id=eq.${createdClientId}`, {
+          method: "DELETE",
+          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+        });
+        console.log("  ✓ Temporary client cleaned up in finally block.");
+      }
+    }
 
   console.log("\n============================================================");
   const allPassed = results.every((r) => r.passed);

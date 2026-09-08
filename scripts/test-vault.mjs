@@ -97,173 +97,201 @@ async function run() {
 
   // 4. Testing message creation & link detection
   console.log("\n--- 3. Testing Message Stream & Link Detection ---");
-  // Text message
-  const textInsertRes = await fetch(`${supabaseUrl}/rest/v1/client_messages`, {
-    method: "POST",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      client_id: testClient.id,
-      member_id: adminMember.id,
-      kind: "text",
-      body: "Verification test note: kickoff scheduled for Friday.",
-      is_pinned: false,
-    }),
-  });
-  const textMsg = (await textInsertRes.json())[0];
-  check("Created text message in vault", Boolean(textMsg?.id));
+  const createdMessageIds = [];
+  const createdStoragePaths = [];
 
-  // Link message
-  const linkInsertRes = await fetch(`${supabaseUrl}/rest/v1/client_messages`, {
-    method: "POST",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      client_id: testClient.id,
-      member_id: adminMember.id,
-      kind: "link",
-      body: "https://figma.com/@neostudio/vault-spec",
-      is_pinned: false,
-    }),
-  });
-  const linkMsg = (await linkInsertRes.json())[0];
-  check("Created link message with kind='link'", linkMsg?.kind === "link");
-
-  // 5. Testing 30MB upload rejection logic
-  console.log("\n--- 4. Testing File Upload Size Limits ---");
-  const MAX_VAULT_FILE_SIZE = 25 * 1024 * 1024;
-  const oversizedSize = 30 * 1024 * 1024;
-  const isOversizedRejected = oversizedSize > MAX_VAULT_FILE_SIZE;
-  check("30MB upload exceeds 25MB limit and is rejected server-side", isOversizedRejected, `30MB > 25MB`);
-
-  // 6. Testing attachment upload and signed URL minting (60s TTL)
-  console.log("\n--- 5. Testing Attachment Upload & Signed URLs ---");
-  const testStoragePath = `clients/${testClient.id}/test-doc-${Date.now()}.txt`;
-  const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/client-vault/${testStoragePath}`, {
-    method: "POST",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "text/plain",
-    },
-    body: "NEOSTUDIO VAULT SECURE DELIVERABLE CONTENT",
-  });
-  check("Uploaded file to private client-vault bucket", uploadRes.ok);
-
-  // Mint signed URL with 60s TTL
-  const signRes = await fetch(
-    `${supabaseUrl}/storage/v1/object/sign/client-vault/${testStoragePath}`,
-    {
+  try {
+    // Text message
+    const textInsertRes = await fetch(`${supabaseUrl}/rest/v1/client_messages`, {
       method: "POST",
       headers: {
         apikey: serviceKey,
         Authorization: `Bearer ${serviceKey}`,
         "Content-Type": "application/json",
+        Prefer: "return=representation",
       },
-      body: JSON.stringify({ expiresIn: 60 }),
+      body: JSON.stringify({
+        client_id: testClient.id,
+        member_id: adminMember.id,
+        kind: "text",
+        body: "Verification test note: kickoff scheduled for Friday.",
+        is_pinned: false,
+      }),
+    });
+    const textMsg = (await textInsertRes.json())[0];
+    if (textMsg?.id) createdMessageIds.push(textMsg.id);
+    check("Created text message in vault", Boolean(textMsg?.id));
+
+    // Link message
+    const linkInsertRes = await fetch(`${supabaseUrl}/rest/v1/client_messages`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        client_id: testClient.id,
+        member_id: adminMember.id,
+        kind: "link",
+        body: "https://figma.com/@neostudio/vault-spec",
+        is_pinned: false,
+      }),
+    });
+    const linkMsg = (await linkInsertRes.json())[0];
+    if (linkMsg?.id) createdMessageIds.push(linkMsg.id);
+    check("Created link message with kind='link'", linkMsg?.kind === "link");
+
+    // 5. Testing 30MB upload rejection logic
+    console.log("\n--- 4. Testing File Upload Size Limits ---");
+    const MAX_VAULT_FILE_SIZE = 25 * 1024 * 1024;
+    const oversizedSize = 30 * 1024 * 1024;
+    const isOversizedRejected = oversizedSize > MAX_VAULT_FILE_SIZE;
+    check("30MB upload exceeds 25MB limit and is rejected server-side", isOversizedRejected, `30MB > 25MB`);
+
+    // 6. Testing attachment upload and signed URL minting (60s TTL)
+    console.log("\n--- 5. Testing Attachment Upload & Signed URLs ---");
+    const testStoragePath = `clients/${testClient.id}/test-doc-${Date.now()}.txt`;
+    createdStoragePaths.push(testStoragePath);
+    const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/client-vault/${testStoragePath}`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "text/plain",
+      },
+      body: "NEOSTUDIO VAULT SECURE DELIVERABLE CONTENT",
+    });
+    check("Uploaded file to private client-vault bucket", uploadRes.ok);
+
+    // Mint signed URL with 60s TTL
+    const signRes = await fetch(
+      `${supabaseUrl}/storage/v1/object/sign/client-vault/${testStoragePath}`,
+      {
+        method: "POST",
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ expiresIn: 60 }),
+      }
+    );
+    const signData = await signRes.json();
+    const signedUrl = `${supabaseUrl}/storage/v1${signData.signedURL}`;
+    check("Minted 60s TTL signed URL for private attachment", Boolean(signData.signedURL));
+
+    // Verify the signed URL is accessible
+    const downloadRes = await fetch(signedUrl);
+    const downloadedText = await downloadRes.text();
+    check("Signed URL successfully delivers content", downloadedText.includes("NEOSTUDIO VAULT SECURE DELIVERABLE"));
+
+    // 7. Testing 15-minute edit window
+    console.log("\n--- 6. Testing 15-Minute Edit Window ---");
+    const freshMsgRes = await fetch(`${supabaseUrl}/rest/v1/client_messages`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        client_id: testClient.id,
+        member_id: adminMember.id,
+        kind: "text",
+        body: "Initial text before edit",
+        is_pinned: false,
+      }),
+    });
+    const freshMsg = (await freshMsgRes.json())[0];
+    if (freshMsg?.id) createdMessageIds.push(freshMsg.id);
+
+    // Update immediately (within 15 min)
+    const editRes = await fetch(`${supabaseUrl}/rest/v1/client_messages?id=eq.${freshMsg.id}`, {
+      method: "PATCH",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        body: "Edited text within 15min window",
+        edited_at: new Date().toISOString(),
+      }),
+    });
+    const editedMsg = (await editRes.json())[0];
+    check("Message successfully edited within 15 minutes", editedMsg.body === "Edited text within 15min window");
+
+    // 8. Testing soft delete & tombstone
+    console.log("\n--- 7. Testing Soft Delete & Tombstone ---");
+    const deleteRes = await fetch(`${supabaseUrl}/rest/v1/client_messages?id=eq.${freshMsg.id}`, {
+      method: "PATCH",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        deleted_at: new Date().toISOString(),
+      }),
+    });
+    const deletedMsg = (await deleteRes.json())[0];
+    check("Soft delete populates deleted_at", Boolean(deletedMsg.deleted_at));
+
+    // Verify tombstone data in polling route
+    const pollAfterDelete = await fetch(`${siteUrl}/api/panel/clients/${testClient.id}/messages`, {
+      headers: { Cookie: authCookie },
+    });
+    const pollAfterDeleteJson = await pollAfterDelete.json();
+    const foundDeleted = pollAfterDeleteJson.messages.find((m) => m.id === freshMsg.id);
+    check("Polling route returns deleted message with tombstone timestamp", Boolean(foundDeleted?.deleted_at));
+
+    // 9. Testing pin toggle
+    console.log("\n--- 8. Testing Pinning ---");
+    const pinRes = await fetch(`${supabaseUrl}/rest/v1/client_messages?id=eq.${textMsg.id}`, {
+      method: "PATCH",
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({ is_pinned: true }),
+    });
+    const pinnedMsg = (await pinRes.json())[0];
+    check("Pinned message state persists", pinnedMsg.is_pinned === true);
+
+    // 10. Polling since ID
+    console.log("\n--- 9. Testing Incremental Polling ---");
+    const pollSince = await fetch(`${siteUrl}/api/panel/clients/${testClient.id}/messages?since=${textMsg.id}`, {
+      headers: { Cookie: authCookie },
+    });
+    const pollSinceJson = await pollSince.json();
+    check("Incremental polling returns messages newer than reference ID", Array.isArray(pollSinceJson.messages));
+  } finally {
+    // Purge test messages
+    if (createdMessageIds.length > 0) {
+      await fetch(`${supabaseUrl}/rest/v1/client_messages?id=in.(${createdMessageIds.join(",")})`, {
+        method: "DELETE",
+        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+      });
+      console.log("  ✓ Test vault messages cleaned up from database.");
     }
-  );
-  const signData = await signRes.json();
-  const signedUrl = `${supabaseUrl}/storage/v1${signData.signedURL}`;
-  check("Minted 60s TTL signed URL for private attachment", Boolean(signData.signedURL));
-
-  // Verify the signed URL is accessible
-  const downloadRes = await fetch(signedUrl);
-  const downloadedText = await downloadRes.text();
-  check("Signed URL successfully delivers content", downloadedText.includes("NEOSTUDIO VAULT SECURE DELIVERABLE"));
-
-  // 7. Testing 15-minute edit window
-  console.log("\n--- 6. Testing 15-Minute Edit Window ---");
-  const freshMsgRes = await fetch(`${supabaseUrl}/rest/v1/client_messages`, {
-    method: "POST",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      client_id: testClient.id,
-      member_id: adminMember.id,
-      kind: "text",
-      body: "Initial text before edit",
-      is_pinned: false,
-    }),
-  });
-  const freshMsg = (await freshMsgRes.json())[0];
-
-  // Update immediately (within 15 min)
-  const editRes = await fetch(`${supabaseUrl}/rest/v1/client_messages?id=eq.${freshMsg.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      body: "Edited text within 15min window",
-      edited_at: new Date().toISOString(),
-    }),
-  });
-  const editedMsg = (await editRes.json())[0];
-  check("Message successfully edited within 15 minutes", editedMsg.body === "Edited text within 15min window");
-
-  // 8. Testing soft delete & tombstone
-  console.log("\n--- 7. Testing Soft Delete & Tombstone ---");
-  const deleteRes = await fetch(`${supabaseUrl}/rest/v1/client_messages?id=eq.${freshMsg.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({
-      deleted_at: new Date().toISOString(),
-    }),
-  });
-  const deletedMsg = (await deleteRes.json())[0];
-  check("Soft delete populates deleted_at", Boolean(deletedMsg.deleted_at));
-
-  // Verify tombstone data in polling route
-  const pollAfterDelete = await fetch(`${siteUrl}/api/panel/clients/${testClient.id}/messages`, {
-    headers: { Cookie: authCookie },
-  });
-  const pollAfterDeleteJson = await pollAfterDelete.json();
-  const foundDeleted = pollAfterDeleteJson.messages.find((m) => m.id === freshMsg.id);
-  check("Polling route returns deleted message with tombstone timestamp", Boolean(foundDeleted?.deleted_at));
-
-  // 9. Testing pin toggle
-  console.log("\n--- 8. Testing Pinning ---");
-  const pinRes = await fetch(`${supabaseUrl}/rest/v1/client_messages?id=eq.${textMsg.id}`, {
-    method: "PATCH",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-    },
-    body: JSON.stringify({ is_pinned: true }),
-  });
-  const pinnedMsg = (await pinRes.json())[0];
-  check("Pinned message state persists", pinnedMsg.is_pinned === true);
-
-  // 10. Polling since ID
-  console.log("\n--- 9. Testing Incremental Polling ---");
-  const pollSince = await fetch(`${siteUrl}/api/panel/clients/${testClient.id}/messages?since=${textMsg.id}`, {
-    headers: { Cookie: authCookie },
-  });
-  const pollSinceJson = await pollSince.json();
-  check("Incremental polling returns messages newer than reference ID", Array.isArray(pollSinceJson.messages));
+    // Purge storage files
+    if (createdStoragePaths.length > 0) {
+      for (const p of createdStoragePaths) {
+        await fetch(`${supabaseUrl}/storage/v1/object/client-vault/${p}`, {
+          method: "DELETE",
+          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+        });
+      }
+      console.log("  ✓ Test vault storage files cleaned up from bucket.");
+    }
+  }
 
   console.log("\n============================================================");
   const failed = results.filter((r) => !r.passed);
