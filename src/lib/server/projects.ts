@@ -164,3 +164,36 @@ export async function deleteProject(projectId: string): Promise<void> {
     throw new Error(`Failed to delete project: ${error.message}`);
   }
 }
+
+export async function isProjectSlugTaken(slug: string, excludeId?: string): Promise<boolean> {
+  let query = supabaseAdmin
+    .from("projects")
+    .select("id")
+    .eq("slug", slug);
+
+  if (excludeId) {
+    query = query.neq("id", excludeId);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  if (error) {
+    throw new Error(`Failed to check project slug: ${error.message}`);
+  }
+  return !!data;
+}
+
+export async function getNextProjectSortOrder(): Promise<number> {
+  const { data: maxSort, error } = await supabaseAdmin
+    .from("projects")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to get next project sort order: ${error.message}`);
+  }
+
+  return (maxSort?.sort_order ?? -1) + 1;
+}
+

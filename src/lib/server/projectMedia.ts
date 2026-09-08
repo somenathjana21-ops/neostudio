@@ -105,3 +105,34 @@ export async function deleteProjectMedia(mediaId: string): Promise<MediaRow> {
 
   return data;
 }
+
+export async function getProjectMediaById(mediaId: string): Promise<MediaRow | null> {
+  const { data, error } = await supabaseAdmin
+    .from("project_media")
+    .select("id, project_id, storage_path, public_url, alt_text, caption, kind, width, height, sort_order, created_at")
+    .eq("id", mediaId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to get project media by id: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function getNextMediaSortOrder(projectId: string): Promise<number> {
+  const { data: maxSort, error } = await supabaseAdmin
+    .from("project_media")
+    .select("sort_order")
+    .eq("project_id", projectId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to get next media sort order: ${error.message}`);
+  }
+
+  return (maxSort?.sort_order ?? -1) + 1;
+}
+

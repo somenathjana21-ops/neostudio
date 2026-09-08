@@ -94,7 +94,9 @@ export async function createMemberRow({
     .single();
 
   if (error) {
-    throw new Error(`Failed to create member row: ${error.message}`);
+    const err = new Error(`Failed to create member row: ${error.message}`);
+    (err as unknown as { code?: string }).code = error.code;
+    throw err;
   }
 
   return data;
@@ -136,7 +138,9 @@ export async function updateMemberCode(
     .eq("id", memberId);
 
   if (error) {
-    throw new Error(`Failed to update member code: ${error.message}`);
+    const err = new Error(`Failed to update member code: ${error.message}`);
+    (err as unknown as { code?: string }).code = error.code;
+    throw err;
   }
 }
 

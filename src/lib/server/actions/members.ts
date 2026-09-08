@@ -2,12 +2,13 @@
 
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { requireAdmin, generateAccessCode, hashSecret } from "@/lib/server/auth";
+import { requireAdmin, generateAccessCode, hashSecret, isRedirectError } from "@/lib/server/auth";
 import {
   createMemberRow,
   updateMemberCode,
   setMemberActive,
   updateMemberRole,
+  getMemberById,
   type MemberSummary,
 } from "@/lib/server/members";
 import { recordAuditLog } from "@/lib/server/auditLog";
@@ -43,17 +44,40 @@ export async function createMemberAction(
       return { ok: false, error: msg };
     }
 
-    const { prefix, secret, fullCode } = generateAccessCode();
-    const codeHash = await hashSecret(secret);
+    // Attempt code creation up to 5 times if prefix collides (Postgres 23505)
+    let newMember: MemberSummary | null = null;
+    let fullCode = "";
+    let lastErr: unknown;
 
-    const newMember = await createMemberRow({
-      teamId: admin.teamId,
-      displayName: parsed.data.displayName,
-      role: parsed.data.role,
-      codePrefix: prefix,
-      codeHash,
-      createdBy: admin.id,
-    });
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const generated = generateAccessCode();
+        const codeHash = await hashSecret(generated.secret);
+
+        newMember = await createMemberRow({
+          teamId: admin.teamId,
+          displayName: parsed.data.displayName,
+          role: parsed.data.role,
+          codePrefix: generated.prefix,
+          codeHash,
+          createdBy: admin.id,
+        });
+
+        fullCode = generated.fullCode;
+        break;
+      } catch (err: unknown) {
+        const pgErr = err as { code?: string; message?: string };
+        if (pgErr?.code === "23505" || pgErr?.message?.includes("members_code_prefix_key")) {
+          lastErr = err;
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if (!newMember) {
+      throw lastErr || new Error("Failed to generate unique member code prefix after 5 attempts");
+    }
 
     await recordAuditLog({
       memberId: admin.id,
@@ -63,13 +87,14 @@ export async function createMemberAction(
       meta: {
         display_name: newMember.display_name,
         role: newMember.role,
-        code_prefix: prefix,
+        code_prefix: newMember.code_prefix,
       },
     });
 
     revalidatePath("/panel/team");
     return { ok: true, data: { member: newMember, fullCode } };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to create member";
     return { ok: false, error: message };
   }
@@ -86,10 +111,38 @@ export async function regenerateMemberCodeAction(
       return { ok: false, error: "Invalid member ID" };
     }
 
-    const { prefix, secret, fullCode } = generateAccessCode();
-    const codeHash = await hashSecret(secret);
+    const existing = await getMemberById(targetMemberId);
+    if (!existing || existing.team_id !== admin.teamId) {
+      return { ok: false, error: "Member not found" };
+    }
 
-    await updateMemberCode(targetMemberId, prefix, codeHash);
+    // Retry code generation up to 5 times on prefix collision
+    let fullCode = "";
+    let finalPrefix = "";
+    let lastErr: unknown;
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const generated = generateAccessCode();
+        const codeHash = await hashSecret(generated.secret);
+
+        await updateMemberCode(targetMemberId, generated.prefix, codeHash);
+        fullCode = generated.fullCode;
+        finalPrefix = generated.prefix;
+        break;
+      } catch (err: unknown) {
+        const pgErr = err as { code?: string; message?: string };
+        if (pgErr?.code === "23505" || pgErr?.message?.includes("members_code_prefix_key")) {
+          lastErr = err;
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if (!fullCode) {
+      throw lastErr || new Error("Failed to regenerate unique code prefix after 5 attempts");
+    }
 
     await recordAuditLog({
       memberId: admin.id,
@@ -97,13 +150,14 @@ export async function regenerateMemberCodeAction(
       entity: "members",
       entityId: targetMemberId,
       meta: {
-        new_code_prefix: prefix,
+        new_code_prefix: finalPrefix,
       },
     });
 
     revalidatePath("/panel/team");
     return { ok: true, data: { fullCode } };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to regenerate access code";
     return { ok: false, error: message };
   }
@@ -124,6 +178,15 @@ export async function toggleMemberActiveAction(
       return { ok: false, error: "Invalid parameters" };
     }
 
+    const existing = await getMemberById(targetMemberId);
+    if (!existing || existing.team_id !== admin.teamId) {
+      return { ok: false, error: "Member not found" };
+    }
+
+    if (!isActive && targetMemberId === admin.id) {
+      return { ok: false, error: "You cannot deactivate your own account." };
+    }
+
     try {
       await setMemberActive(targetMemberId, isActive);
     } catch (dbErr) {
@@ -140,8 +203,10 @@ export async function toggleMemberActiveAction(
     });
 
     revalidatePath("/panel/team");
+    revalidatePath("/team");
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to update member status";
     return { ok: false, error: message };
   }
@@ -162,6 +227,15 @@ export async function changeMemberRoleAction(
       return { ok: false, error: "Invalid role specified" };
     }
 
+    const existing = await getMemberById(targetMemberId);
+    if (!existing || existing.team_id !== admin.teamId) {
+      return { ok: false, error: "Member not found" };
+    }
+
+    if (newRole === "member" && targetMemberId === admin.id) {
+      return { ok: false, error: "You cannot demote yourself from admin." };
+    }
+
     try {
       await updateMemberRole(targetMemberId, newRole);
     } catch (dbErr) {
@@ -180,6 +254,7 @@ export async function changeMemberRoleAction(
     revalidatePath("/panel/team");
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to change member role";
     return { ok: false, error: message };
   }

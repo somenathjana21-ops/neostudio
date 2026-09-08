@@ -4,7 +4,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { inquirySchema } from "@/lib/shared/schemas";
 import { createInquiry, convertInquiryToClient } from "@/lib/server/inquiries";
-import { requireMember } from "@/lib/server/auth";
+import { requireMember, isRedirectError } from "@/lib/server/auth";
 import { recordAuditLog } from "@/lib/server/auditLog";
 
 export interface SubmitInquiryResult {
@@ -48,10 +48,13 @@ export async function submitInquiryAction(
       message: message.trim(),
     });
 
+    revalidatePath("/panel");
+    revalidatePath("/panel/inquiries");
+
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to submit inquiry";
-    return { success: false, error: message };
+    console.error("submitInquiryAction error:", err);
+    return { success: false, error: "Failed to submit inquiry. Please try again." };
   }
 }
 
@@ -60,6 +63,10 @@ export async function convertInquiryAction(
 ): Promise<ActionResponse<{ clientId: string }>> {
   try {
     const member = await requireMember();
+    if (!inquiryId || typeof inquiryId !== "string") {
+      return { ok: false, error: "Invalid inquiry ID." };
+    }
+
     const newClient = await convertInquiryToClient(
       inquiryId,
       member.teamId,
@@ -84,6 +91,7 @@ export async function convertInquiryAction(
 
     return { ok: true, data: { clientId: newClient.id } };
   } catch (err: unknown) {
+    if (isRedirectError(err)) throw err;
     const msg = err instanceof Error ? err.message : "Failed to convert inquiry";
     return { ok: false, error: msg };
   }

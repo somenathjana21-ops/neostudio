@@ -2,7 +2,7 @@
 
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { requireMember, requireAdmin } from "@/lib/server/auth";
+import { requireMember, requireAdmin, isRedirectError } from "@/lib/server/auth";
 import { clientSchema, clientDeleteConfirmSchema } from "@/lib/shared/schemas";
 import {
   createClient,
@@ -21,7 +21,11 @@ export async function createClientAction(
 ): Promise<ActionResponse<ClientRow>> {
   try {
     const member = await requireMember();
-    const validated = clientSchema.parse(formData);
+    const parsed = clientSchema.safeParse(formData);
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid client details" };
+    }
+    const validated = parsed.data;
 
     const client = await createClient({
       team_id: member.teamId,
@@ -47,6 +51,7 @@ export async function createClientAction(
 
     return { ok: true, data: client };
   } catch (err: unknown) {
+    if (isRedirectError(err)) throw err;
     const msg = err instanceof Error ? err.message : "Failed to create client";
     return { ok: false, error: msg };
   }
@@ -58,7 +63,16 @@ export async function updateClientAction(
 ): Promise<ActionResponse<ClientRow>> {
   try {
     const member = await requireMember();
-    const validated = clientSchema.parse(formData);
+    const existing = await getClientById(clientId);
+    if (!existing || existing.team_id !== member.teamId) {
+      return { ok: false, error: "Client workspace not found" };
+    }
+
+    const parsed = clientSchema.safeParse(formData);
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid client details" };
+    }
+    const validated = parsed.data;
 
     const client = await updateClient(clientId, {
       name: validated.name,
@@ -83,6 +97,7 @@ export async function updateClientAction(
 
     return { ok: true, data: client };
   } catch (err: unknown) {
+    if (isRedirectError(err)) throw err;
     const msg = err instanceof Error ? err.message : "Failed to update client";
     return { ok: false, error: msg };
   }
@@ -93,6 +108,10 @@ export async function archiveClientAction(
 ): Promise<ActionResponse<void>> {
   try {
     const member = await requireMember();
+    const existing = await getClientById(clientId);
+    if (!existing || existing.team_id !== member.teamId) {
+      return { ok: false, error: "Client workspace not found" };
+    }
 
     await archiveClient(clientId);
 
@@ -105,9 +124,11 @@ export async function archiveClientAction(
 
     revalidatePath("/panel");
     revalidatePath("/panel/clients");
+    revalidatePath(`/panel/clients/${clientId}`);
 
     return { ok: true, data: undefined };
   } catch (err: unknown) {
+    if (isRedirectError(err)) throw err;
     const msg = err instanceof Error ? err.message : "Failed to archive client";
     return { ok: false, error: msg };
   }
@@ -121,16 +142,19 @@ export async function hardDeleteClientAction(
     const member = await requireAdmin();
 
     const client = await getClientById(clientId);
-    if (!client) {
+    if (!client || client.team_id !== member.teamId) {
       return { ok: false, error: "Client not found" };
     }
 
-    const validated = clientDeleteConfirmSchema.parse({
+    const parsed = clientDeleteConfirmSchema.safeParse({
       clientId,
       confirmName,
     });
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid confirmation data" };
+    }
 
-    if (validated.confirmName.trim().toLowerCase() !== client.name.trim().toLowerCase()) {
+    if (parsed.data.confirmName.trim().toLowerCase() !== client.name.trim().toLowerCase()) {
       return { ok: false, error: "Typed client name does not match exact client name." };
     }
 
@@ -149,6 +173,7 @@ export async function hardDeleteClientAction(
 
     return { ok: true, data: undefined };
   } catch (err: unknown) {
+    if (isRedirectError(err)) throw err;
     const msg = err instanceof Error ? err.message : "Failed to delete client";
     return { ok: false, error: msg };
   }

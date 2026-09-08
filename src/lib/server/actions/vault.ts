@@ -2,7 +2,7 @@
 
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { requireMember } from "@/lib/server/auth";
+import { requireMember, isRedirectError } from "@/lib/server/auth";
 import { uploadVaultFile, getVaultSignedUrl } from "@/lib/server/storage";
 import {
   createClientMessage,
@@ -32,7 +32,7 @@ export async function sendVaultMessageAction(
     }
 
     const client = await getClientById(clientId);
-    if (!client) {
+    if (!client || client.team_id !== member.teamId) {
       return { ok: false, error: "Client workspace not found" };
     }
 
@@ -148,6 +148,7 @@ export async function sendVaultMessageAction(
 
     return { ok: true, data: enriched };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to send message";
     return { ok: false, error: message };
   }
@@ -160,6 +161,11 @@ export async function editVaultMessageAction(
 ): Promise<ActionResponse<void>> {
   try {
     const member = await requireMember();
+
+    const client = await getClientById(clientId);
+    if (!client || client.team_id !== member.teamId) {
+      return { ok: false, error: "Client workspace not found" };
+    }
 
     if (!newBody.trim()) {
       return { ok: false, error: "Message body cannot be empty." };
@@ -178,6 +184,7 @@ export async function editVaultMessageAction(
     revalidatePath(`/panel/clients/${clientId}`);
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to edit message";
     return { ok: false, error: message };
   }
@@ -189,6 +196,11 @@ export async function deleteVaultMessageAction(
 ): Promise<ActionResponse<void>> {
   try {
     const member = await requireMember();
+
+    const client = await getClientById(clientId);
+    if (!client || client.team_id !== member.teamId) {
+      return { ok: false, error: "Client workspace not found" };
+    }
 
     await softDeleteMessage(messageId, member.id);
 
@@ -203,6 +215,7 @@ export async function deleteVaultMessageAction(
     revalidatePath(`/panel/clients/${clientId}`);
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to delete message";
     return { ok: false, error: message };
   }
@@ -215,6 +228,11 @@ export async function togglePinMessageAction(
 ): Promise<ActionResponse<void>> {
   try {
     const member = await requireMember();
+
+    const client = await getClientById(clientId);
+    if (!client || client.team_id !== member.teamId) {
+      return { ok: false, error: "Client workspace not found" };
+    }
 
     await togglePinMessage(messageId, isPinned);
 
@@ -229,6 +247,7 @@ export async function togglePinMessageAction(
     revalidatePath(`/panel/clients/${clientId}`);
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to toggle pin status";
     return { ok: false, error: message };
   }
@@ -238,7 +257,7 @@ export async function getSignedVaultUrlAction(
   messageId: string
 ): Promise<ActionResponse<string>> {
   try {
-    await requireMember();
+    const member = await requireMember();
 
     const msg = await getClientMessageById(messageId);
     if (!msg || !msg.attachment_path) {
@@ -249,11 +268,17 @@ export async function getSignedVaultUrlAction(
       return { ok: false, error: "Message has been deleted." };
     }
 
+    const client = await getClientById(msg.client_id);
+    if (!client || client.team_id !== member.teamId) {
+      return { ok: false, error: "Unauthorized access to attachment." };
+    }
+
     // Mint URL with 60-second TTL
     const signedUrl = await getVaultSignedUrl(msg.attachment_path, 60);
 
     return { ok: true, data: signedUrl };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to create download link";
     return { ok: false, error: message };
   }

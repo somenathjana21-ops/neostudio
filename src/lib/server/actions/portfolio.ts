@@ -2,13 +2,15 @@
 
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { requireMember } from "@/lib/server/auth";
+import { requireMember, isRedirectError } from "@/lib/server/auth";
 import {
   createProject,
   updateProject,
   reorderProjects,
   deleteProject,
   getProjectByIdAdmin,
+  isProjectSlugTaken,
+  getNextProjectSortOrder,
   type ProjectRow,
 } from "@/lib/server/projects";
 import {
@@ -16,6 +18,7 @@ import {
   updateProjectMedia,
   reorderProjectMedia,
   deleteProjectMedia,
+  getNextMediaSortOrder,
   type MediaRow,
 } from "@/lib/server/projectMedia";
 import { uploadPortfolioImage, deletePortfolioImage } from "@/lib/server/storage";
@@ -25,7 +28,6 @@ import {
   reorderProjectsSchema,
   reorderProjectMediaSchema,
 } from "@/lib/shared/schemas";
-import { supabaseAdmin } from "@/lib/server/supabase";
 
 export type ActionResponse<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -48,25 +50,13 @@ export async function createProjectAction(
     }
 
     // Check slug uniqueness
-    const { data: existing } = await supabaseAdmin
-      .from("projects")
-      .select("id")
-      .eq("slug", slug)
-      .maybeSingle();
-
-    if (existing) {
+    const taken = await isProjectSlugTaken(slug);
+    if (taken) {
       return { ok: false, error: `Slug "${slug}" is already taken by another project.` };
     }
 
     // Determine next sort_order
-    const { data: maxSort } = await supabaseAdmin
-      .from("projects")
-      .select("sort_order")
-      .order("sort_order", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const nextSort = (maxSort?.sort_order ?? -1) + 1;
+    const nextSort = await getNextProjectSortOrder();
 
     const newProject = await createProject({
       team_id: member.teamId,
@@ -89,10 +79,12 @@ export async function createProjectAction(
       meta: { title: newProject.title, slug: newProject.slug },
     });
 
+    revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath("/work");
     return { ok: true, data: newProject };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to create project";
     return { ok: false, error: message };
   }
@@ -106,7 +98,7 @@ export async function updateProjectAction(
     const member = await requireMember();
 
     const existing = await getProjectByIdAdmin(projectId);
-    if (!existing) {
+    if (!existing || existing.team_id !== member.teamId) {
       return { ok: false, error: "Project not found." };
     }
 
@@ -157,14 +149,8 @@ export async function updateProjectAction(
 
     // Slug uniqueness check if slug changed
     if (slug !== existing.slug) {
-      const { data: conflict } = await supabaseAdmin
-        .from("projects")
-        .select("id")
-        .eq("slug", slug)
-        .neq("id", projectId)
-        .maybeSingle();
-
-      if (conflict) {
+      const taken = await isProjectSlugTaken(slug, projectId);
+      if (taken) {
         return { ok: false, error: `Slug "${slug}" is already in use by another project.` };
       }
     }
@@ -196,14 +182,19 @@ export async function updateProjectAction(
       meta: { title: updated.title, is_published: updated.is_published },
     });
 
+    revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath("/work");
     revalidatePath(`/work/${updated.slug}`);
+    if (existing.slug !== updated.slug) {
+      revalidatePath(`/work/${existing.slug}`);
+    }
     revalidatePath("/");
 
     return { ok: true, data: updated };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to update project";
     return { ok: false, error: message };
   }
@@ -215,6 +206,11 @@ export async function togglePublishProjectAction(
 ): Promise<ActionResponse<void>> {
   try {
     const member = await requireMember();
+
+    const existing = await getProjectByIdAdmin(projectId);
+    if (!existing || existing.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
 
     const updated = await updateProject(projectId, {
       is_published: isPublished,
@@ -229,6 +225,7 @@ export async function togglePublishProjectAction(
       meta: { is_published: isPublished },
     });
 
+    revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath("/work");
@@ -237,6 +234,7 @@ export async function togglePublishProjectAction(
 
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to toggle publication status";
     return { ok: false, error: message };
   }
@@ -269,6 +267,7 @@ export async function reorderProjectsAction(
 
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to reorder projects";
     return { ok: false, error: message };
   }
@@ -280,6 +279,11 @@ export async function deleteProjectAction(
   try {
     const member = await requireMember();
 
+    const existing = await getProjectByIdAdmin(projectId);
+    if (!existing || existing.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
+
     await deleteProject(projectId);
 
     await recordAuditLog({
@@ -290,12 +294,15 @@ export async function deleteProjectAction(
       meta: {},
     });
 
+    revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath("/work");
+    revalidatePath(`/work/${existing.slug}`);
     revalidatePath("/");
 
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to delete project";
     return { ok: false, error: message };
   }
@@ -316,6 +323,12 @@ export async function uploadProjectMediaAction(
     if (!projectId) {
       return { ok: false, error: "Missing project ID" };
     }
+
+    const project = await getProjectByIdAdmin(projectId);
+    if (!project || project.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
+
     if (!file || file.size === 0) {
       return { ok: false, error: "Please select an image file to upload." };
     }
@@ -335,16 +348,7 @@ export async function uploadProjectMediaAction(
       file.type || "image/jpeg"
     );
 
-    // Get current max sort_order
-    const { data: maxSort } = await supabaseAdmin
-      .from("project_media")
-      .select("sort_order")
-      .eq("project_id", projectId)
-      .order("sort_order", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const nextSort = (maxSort?.sort_order ?? -1) + 1;
+    const nextSort = await getNextMediaSortOrder(projectId);
 
     const inserted = await addProjectMedia({
       project_id: projectId,
@@ -365,8 +369,11 @@ export async function uploadProjectMediaAction(
     });
 
     revalidatePath(`/panel/portfolio/${projectId}`);
+    revalidatePath(`/work/${project.slug}`);
+    revalidatePath("/work");
     return { ok: true, data: inserted };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to upload image";
     return { ok: false, error: message };
   }
@@ -380,6 +387,11 @@ export async function updateProjectMediaAction(
 ): Promise<ActionResponse<MediaRow>> {
   try {
     const member = await requireMember();
+
+    const project = await getProjectByIdAdmin(projectId);
+    if (!project || project.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
 
     // STRICT ALT TEXT REQUIREMENT
     if (!altText || !altText.trim()) {
@@ -400,8 +412,11 @@ export async function updateProjectMediaAction(
     });
 
     revalidatePath(`/panel/portfolio/${projectId}`);
+    revalidatePath(`/work/${project.slug}`);
+    revalidatePath("/work");
     return { ok: true, data: updated };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to update image details";
     return { ok: false, error: message };
   }
@@ -413,6 +428,11 @@ export async function reorderProjectMediaAction(
 ): Promise<ActionResponse<void>> {
   try {
     const member = await requireMember();
+
+    const project = await getProjectByIdAdmin(projectId);
+    if (!project || project.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
 
     const parsed = reorderProjectMediaSchema.safeParse({ mediaIds });
     if (!parsed.success) {
@@ -430,8 +450,11 @@ export async function reorderProjectMediaAction(
     });
 
     revalidatePath(`/panel/portfolio/${projectId}`);
+    revalidatePath(`/work/${project.slug}`);
+    revalidatePath("/work");
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to reorder media";
     return { ok: false, error: message };
   }
@@ -444,6 +467,11 @@ export async function deleteProjectMediaAction(
 ): Promise<ActionResponse<void>> {
   try {
     const member = await requireMember();
+
+    const project = await getProjectByIdAdmin(projectId);
+    if (!project || project.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
 
     await deleteProjectMedia(mediaId);
     if (storagePath) {
@@ -459,8 +487,11 @@ export async function deleteProjectMediaAction(
     });
 
     revalidatePath(`/panel/portfolio/${projectId}`);
+    revalidatePath(`/work/${project.slug}`);
+    revalidatePath("/work");
     return { ok: true, data: undefined };
   } catch (err) {
+    if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to delete media item";
     return { ok: false, error: message };
   }
