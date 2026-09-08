@@ -4,13 +4,25 @@ import React, { useState, useSyncExternalStore } from "react";
 import type { EnrichedClientMessage } from "@/lib/server/clientMessages";
 import { Avatar } from "@/components/ui/Avatar";
 
+let currentClock = typeof window !== "undefined" ? Date.now() : 0;
+const clockListeners = new Set<() => void>();
+
+if (typeof window !== "undefined") {
+  setInterval(() => {
+    currentClock = Date.now();
+    clockListeners.forEach((fn) => fn());
+  }, 10000);
+}
+
 function subscribeClock(callback: () => void) {
-  const timer = setInterval(callback, 10000);
-  return () => clearInterval(timer);
+  clockListeners.add(callback);
+  return () => {
+    clockListeners.delete(callback);
+  };
 }
 
 function getClockSnapshot() {
-  return Date.now();
+  return currentClock;
 }
 
 function getServerClockSnapshot() {

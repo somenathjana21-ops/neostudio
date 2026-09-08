@@ -13,6 +13,10 @@ export default async function ProjectEditorPage({
 }) {
   await requireMember();
   const { id } = await params;
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  if (!isUuid) {
+    notFound();
+  }
 
   const project = await getProjectByIdAdmin(id);
   if (!project) {

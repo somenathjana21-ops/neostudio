@@ -1,4 +1,5 @@
-import { requireAdmin } from "@/lib/server/auth";
+import { redirect } from "next/navigation";
+import { requireMember } from "@/lib/server/auth";
 import { listMembersAdmin } from "@/lib/server/members";
 import TeamClient from "./TeamClient";
 
@@ -10,12 +11,15 @@ export const metadata = {
 };
 
 export default async function TeamPage() {
-  const currentAdmin = await requireAdmin();
-  const members = await listMembersAdmin(currentAdmin.teamId);
+  const member = await requireMember();
+  if (member.role !== "admin") {
+    redirect("/panel");
+  }
+  const members = await listMembersAdmin(member.teamId);
 
   return (
     <TeamClient
-      currentAdminId={currentAdmin.id}
+      currentAdminId={member.id}
       initialMembers={members}
     />
   );
