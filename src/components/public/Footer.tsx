@@ -26,11 +26,9 @@ export async function Footer() {
               </p>
             </div>
             <div className="lg:col-span-4 flex flex-col items-start lg:items-end">
-              <Link href="/contact">
-                <Button surface="acid" size="lg" className="text-base sm:text-lg">
-                  {cta.buttonText} →
-                </Button>
-              </Link>
+              <Button href="/contact" surface="acid" size="lg" className="text-base sm:text-lg">
+                {cta.buttonText} →
+              </Button>
             </div>
           </div>
         </div>

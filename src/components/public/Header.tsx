@@ -62,11 +62,9 @@ export function Header() {
             })}
           </nav>
 
-          <Link href="/contact" className="hidden sm:inline-block">
-            <Button surface="electric" size="sm">
-              START A PROJECT
-            </Button>
-          </Link>
+          <Button href="/contact" surface="electric" size="sm" className="hidden sm:inline-flex">
+            START A PROJECT
+          </Button>
         </div>
       </div>
     </header>

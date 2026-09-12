@@ -201,17 +201,18 @@ export default async function CaseStudyPage({
                     <dt className="text-muted uppercase mb-1.5">STACK / TAGS</dt>
                     <dd className="flex flex-wrap gap-1">
                       {project.tags.map((t) => (
-                        <span
+                        <Link
                           key={t}
-                          className="border border-ink bg-paper-dark px-1.5 py-0.5 text-[10px] font-bold"
+                          href={`/work?tag=${encodeURIComponent(t)}`}
+                          className="border border-ink bg-paper-dark px-1.5 py-0.5 text-[10px] font-bold hover:bg-acid transition-colors"
                         >
                           #{t}
-                        </span>
+                        </Link>
                       ))}
                     </dd>
                   </div>
                 )}
-                {project.external_url && (
+                {project.external_url && /^https?:\/\//i.test(project.external_url) && (
                   <div className="pt-2">
                     <a
                       href={project.external_url}

@@ -32,12 +32,16 @@ export async function submitInquiryAction(
       return { success: false, error: "Submission rejected" };
     }
 
-    // Min time check: submission faster than 2.5s is automated
-    if (renderedAt && Date.now() - renderedAt < 2500) {
-      return {
-        success: false,
-        error: "Submission rejected: please take a moment before submitting.",
-      };
+    // Min time check: submission faster than 2.5s is automated.
+    // Ensure elapsed is positive so slight client clock drift ahead of server does not block users.
+    if (typeof renderedAt === "number") {
+      const elapsed = Date.now() - renderedAt;
+      if (elapsed >= 0 && elapsed < 2500) {
+        return {
+          success: false,
+          error: "Submission rejected: please take a moment before submitting.",
+        };
+      }
     }
 
     await createInquiry({

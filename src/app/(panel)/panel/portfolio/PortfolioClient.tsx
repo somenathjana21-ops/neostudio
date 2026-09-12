@@ -15,16 +15,31 @@ import { Button } from "@/components/ui/Button";
 import { Barcode } from "@/components/ui/Barcode";
 import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
 
+import type { ClientRow } from "@/lib/server/clients";
+
 interface PortfolioClientProps {
   initialProjects: ProjectRow[];
+  initialClientForDraft?: ClientRow;
 }
 
-export default function PortfolioClient({ initialProjects }: PortfolioClientProps) {
+export default function PortfolioClient({
+  initialProjects,
+  initialClientForDraft,
+}: PortfolioClientProps) {
   const router = useRouter();
   const [projects, setProjects] = useState<ProjectRow[]>(initialProjects);
-  const [isCreating, setIsCreating] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newSlug, setNewSlug] = useState("");
+  const [isCreating, setIsCreating] = useState(Boolean(initialClientForDraft));
+  const [newTitle, setNewTitle] = useState(
+    initialClientForDraft ? initialClientForDraft.name : ""
+  );
+  const [newSlug, setNewSlug] = useState(() => {
+    if (!initialClientForDraft) return "";
+    return initialClientForDraft.name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  });
   const [newCategory, setNewCategory] = useState("web");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -53,6 +68,9 @@ export default function PortfolioClient({ initialProjects }: PortfolioClientProp
       fd.append("title", newTitle.trim());
       fd.append("slug", newSlug.trim());
       fd.append("category", newCategory);
+      if (initialClientForDraft?.accent_color) {
+        fd.append("accent", initialClientForDraft.accent_color);
+      }
 
       const res = await createProjectAction(fd);
       if (res.ok) {

@@ -11,7 +11,7 @@ export default async function ProjectEditorPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireMember();
+  const member = await requireMember();
   const { id } = await params;
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   if (!isUuid) {
@@ -19,7 +19,7 @@ export default async function ProjectEditorPage({
   }
 
   const project = await getProjectByIdAdmin(id);
-  if (!project) {
+  if (!project || project.team_id !== member.teamId) {
     notFound();
   }
 

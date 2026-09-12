@@ -16,23 +16,76 @@ function formatHumanAction(entry: AuditEntry): string {
 
   switch (entry.action) {
     case "client.create":
+    case "create_client":
       return `${actor} created client "${meta.name || "workspace"}"`;
     case "client.update":
+    case "update_client":
       return `${actor} updated client "${meta.name || "details"}"`;
     case "client.archive":
+    case "archive_client":
       return `${actor} archived a client workspace`;
     case "client.hard_delete":
+    case "hard_delete_client":
       return `${actor} permanently deleted client "${meta.name || ""}"`;
     case "project.create":
+    case "create_project":
       return `${actor} drafted project "${meta.title || "new project"}"`;
     case "project.publish":
+    case "publish_project":
       return `${actor} published project "${meta.title || ""}"`;
+    case "project.unpublish":
+    case "unpublish_project":
+      return `${actor} unpublished project "${meta.title || ""}"`;
+    case "project.update":
+    case "update_project":
+      return `${actor} updated project "${meta.title || ""}"`;
+    case "project.delete":
+    case "delete_project":
+      return `${actor} deleted a project`;
+    case "reorder_projects":
+      return `${actor} reordered portfolio projects index`;
+    case "upload_project_media":
+      return `${actor} uploaded deliverable media`;
+    case "update_project_media":
+      return `${actor} updated media details`;
+    case "reorder_project_media":
+      return `${actor} reordered deliverable gallery`;
+    case "delete_project_media":
+      return `${actor} removed a media item`;
+    case "send_vault_message":
+      return `${actor} posted in client vault`;
+    case "edit_vault_message":
+      return `${actor} edited a vault directive`;
+    case "delete_vault_message":
+      return `${actor} removed a vault message`;
+    case "pin_vault_message":
+      return `${actor} pinned a directive in vault`;
+    case "unpin_vault_message":
+      return `${actor} unpinned a directive in vault`;
+    case "generate_member_code":
+      return `${actor} issued access credentials for ${meta.display_name || "a member"}`;
+    case "regenerate_member_code":
+      return `${actor} rotated credentials for prefix ${meta.new_code_prefix || ""}`;
+    case "activate_member":
+      return `${actor} activated member account`;
+    case "deactivate_member":
+      return `${actor} deactivated member access`;
+    case "promote_member":
+      return `${actor} promoted member to admin role`;
+    case "demote_member":
+      return `${actor} updated member permissions`;
+    case "update_member_profile":
+      return `${actor} updated public collective dossier`;
+    case "update_site_content":
+      return `${actor} updated site copy (${meta.key || "editorial"})`;
+    case "reset_site_content":
+      return `${actor} restored canonical defaults for ${meta.key || "copy"}`;
     case "system.bootstrap":
       return `Collective workspace initialized by ${actor}`;
     case "auth.logout":
       return `${actor} signed out`;
     default:
-      return `${actor} executed ${entry.action.replace(".", " ")}`;
+      return `${actor} executed ${entry.action.replace(/[._]/g, " ")}`;
   }
 }
 
@@ -181,7 +234,17 @@ export default async function DashboardPage() {
               >
                 <div className="flex items-center gap-3">
                   <span className="px-2 py-0.5 bg-[var(--ink)] text-[var(--paper)] font-bold text-[10px] uppercase">
-                    {entry.action.split(".")[0]}
+                    {entry.action.includes("client")
+                      ? "CLIENT"
+                      : entry.action.includes("project")
+                      ? "PROJECT"
+                      : entry.action.includes("vault") || entry.action.includes("message")
+                      ? "VAULT"
+                      : entry.action.includes("member")
+                      ? "MEMBER"
+                      : entry.action.includes("content")
+                      ? "CONTENT"
+                      : entry.action.split(".")[0].toUpperCase()}
                   </span>
                   <span className="font-bold text-sm text-[var(--ink)]">
                     {formatHumanAction(entry)}

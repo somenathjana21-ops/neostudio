@@ -1,4 +1,5 @@
 import { type ButtonHTMLAttributes, type ReactNode, forwardRef } from "react";
+import Link from "next/link";
 import { type SurfaceKey, SURFACES } from "@/lib/shared/palette";
 
 export type ButtonVariant = "solid" | "outline" | "ghost";
@@ -9,6 +10,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   surface?: SurfaceKey;
   children: ReactNode;
+  href?: string;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -18,6 +20,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     surface = "acid",
     children,
     disabled = false,
+    href,
+    className = "",
+    style,
     ...props
   },
   ref
@@ -39,6 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         boxShadow: "none",
         cursor: "not-allowed",
         opacity: 0.7,
+        ...style,
       };
     }
 
@@ -47,6 +53,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         backgroundColor: s.bg,
         color: s.fg,
         border: "var(--border)",
+        ...style,
       };
     }
 
@@ -55,6 +62,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         backgroundColor: "transparent",
         color: "var(--ink)",
         border: "var(--border)",
+        ...style,
       };
     }
 
@@ -64,19 +72,33 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       color: "var(--ink)",
       border: "3px solid transparent",
       boxShadow: "none",
+      ...style,
     };
   };
 
   const isInteractive = !disabled && variant !== "ghost";
+  const combinedClasses = `inline-flex items-center justify-center font-mono uppercase font-bold tracking-wider select-none cursor-pointer ${
+    isInteractive ? "shadow-travel" : ""
+  } ${sizeStyles} transition-colors ${className}`.trim();
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        style={getVariantStyles()}
+        className={combinedClasses}
+      >
+        {children}
+      </Link>
+    );
+  }
 
   return (
     <button
       ref={ref}
       disabled={disabled}
       style={getVariantStyles()}
-      className={`inline-flex items-center justify-center font-mono uppercase font-bold tracking-wider select-none cursor-pointer ${
-        isInteractive ? "shadow-travel" : ""
-      } ${sizeStyles} transition-colors`}
+      className={combinedClasses}
       {...props}
     >
       {children}

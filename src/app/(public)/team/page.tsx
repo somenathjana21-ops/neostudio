@@ -128,17 +128,25 @@ export default async function TeamPage() {
                       <div className="flex items-center gap-3">
                         {member.socials &&
                           Object.entries(member.socials).map(([platform, handle]) => {
-                            if (!handle) return null;
-                            const isUrl = handle.startsWith("http");
-                            const url = isUrl
-                              ? handle
-                              : platform === "github"
-                              ? `https://github.com/${handle}`
-                              : platform === "twitter"
-                              ? `https://x.com/${handle}`
-                              : platform === "telegram"
-                              ? `https://t.me/${handle.replace("@", "")}`
-                              : `mailto:${handle}`;
+                            if (!handle || typeof handle !== "string") return null;
+                            const trimmed = handle.trim();
+                            const isHttpUrl = /^https?:\/\//i.test(trimmed);
+                            const sanitizedHandle = trimmed.replace(/[^a-zA-Z0-9_.-]/g, "");
+
+                            let url = "";
+                            if (isHttpUrl) {
+                              url = trimmed;
+                            } else if (platform === "github") {
+                              url = `https://github.com/${sanitizedHandle}`;
+                            } else if (platform === "twitter") {
+                              url = `https://x.com/${sanitizedHandle}`;
+                            } else if (platform === "telegram") {
+                              url = `https://t.me/${sanitizedHandle}`;
+                            } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+                              url = `mailto:${trimmed}`;
+                            }
+
+                            if (!url || !/^(https?:\/\/|mailto:)/i.test(url)) return null;
 
                             return (
                               <a

@@ -352,15 +352,14 @@ export default async function HomePage() {
             WE ARCHITECT DIGITAL FLAGSHIPS THAT COMMAND ATTENTION.
           </p>
           <div className="mt-10">
-            <Link href="/contact">
-              <Button
-                surface="acid"
-                size="lg"
-                className="text-base sm:text-xl px-8 py-4 shadow-[6px_6px_0_0_var(--color-ink)]"
-              >
-                START A PROJECT →
-              </Button>
-            </Link>
+            <Button
+              href="/contact"
+              surface="acid"
+              size="lg"
+              className="text-base sm:text-xl px-8 py-4 shadow-[6px_6px_0_0_var(--color-ink)]"
+            >
+              START A PROJECT →
+            </Button>
           </div>
         </div>
       </section>

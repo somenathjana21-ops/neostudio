@@ -19,7 +19,7 @@ export default async function ClientVaultPage({
   }
 
   const client = await getClientById(id);
-  if (!client) {
+  if (!client || client.team_id !== currentMember.teamId) {
     notFound();
   }
 
