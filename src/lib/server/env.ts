@@ -17,7 +17,18 @@ const envSchema = z.object({
     .min(32, "BOOTSTRAP_SECRET must be at least 32 characters"),
   NEXT_PUBLIC_SITE_URL: z
     .string()
-    .url("NEXT_PUBLIC_SITE_URL must be a valid URL"),
+    .optional()
+    .transform((val) => {
+      const candidate =
+        val?.trim() ||
+        (process.env.VERCEL_PROJECT_PRODUCTION_URL
+          ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+          : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "https://neostudio-five.vercel.app");
+      return candidate.startsWith("http") ? candidate : `https://${candidate}`;
+    })
+    .pipe(z.string().url("NEXT_PUBLIC_SITE_URL must be a valid URL")),
 });
 
 const parsed = envSchema.safeParse(process.env);

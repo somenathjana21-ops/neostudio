@@ -2,7 +2,14 @@ import type { MetadataRoute } from "next";
 import { listPublishedProjects } from "@/lib/server/projects";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://neostudio.dev";
+  const rawUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "https://neostudio-five.vercel.app");
+  const baseUrl = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
   const published = await listPublishedProjects();
 
   const staticRoutes: MetadataRoute.Sitemap = [
