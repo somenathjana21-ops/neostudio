@@ -96,12 +96,22 @@ export async function updateProjectAction(
   formData: FormData
 ): Promise<ActionResponse<ProjectRow>> {
   try {
+    console.log("[DEBUG] updateProjectAction START:", { projectId });
     const member = await requireMember();
 
     const existing = await getProjectByIdAdmin(projectId);
     if (!existing || existing.team_id !== member.teamId) {
+      console.log("[DEBUG] updateProjectAction: Project not found or access denied", { projectId, memberTeamId: member.teamId, projectTeamId: existing?.team_id });
       return { ok: false, error: "Project not found." };
     }
+
+    console.log("[DEBUG] updateProjectAction: Existing project state:", { 
+      id: existing.id, 
+      title: existing.title, 
+      is_published: existing.is_published, 
+      is_featured: existing.is_featured,
+      slug: existing.slug
+    });
 
     const title = formData.get("title") as string;
     const slug = (formData.get("slug") as string)?.toLowerCase().trim();
@@ -124,6 +134,10 @@ export async function updateProjectAction(
     const isPublished = formData.get("isPublished") === "true";
     const isFeatured = formData.get("isFeatured") === "true";
 
+    console.log("[DEBUG] updateProjectAction: Form data received:", { 
+      title, slug, isPublished, isFeatured, accent, category, year, clientName 
+    });
+
     const parsed = projectSchema.safeParse({
       title,
       slug,
@@ -144,6 +158,7 @@ export async function updateProjectAction(
     });
 
     if (!parsed.success) {
+      console.log("[DEBUG] updateProjectAction: Validation failed", parsed.error.issues);
       const issue = parsed.error.issues[0]?.message || "Validation failed";
       return { ok: false, error: issue };
     }
@@ -152,6 +167,7 @@ export async function updateProjectAction(
     if (slug !== existing.slug) {
       const taken = await isProjectSlugTaken(slug, projectId);
       if (taken) {
+        console.log("[DEBUG] updateProjectAction: Slug taken", { slug });
         return { ok: false, error: `Slug "${slug}" is already in use by another project.` };
       }
     }
@@ -175,6 +191,14 @@ export async function updateProjectAction(
       updated_at: new Date().toISOString(),
     });
 
+    console.log("[DEBUG] updateProjectAction: Updated project:", { 
+      id: updated.id, 
+      title: updated.title, 
+      is_published: updated.is_published, 
+      is_featured: updated.is_featured,
+      slug: updated.slug
+    });
+
     await recordAuditLog({
       memberId: member.id,
       action: "update_project",
@@ -183,6 +207,7 @@ export async function updateProjectAction(
       meta: { title: updated.title, is_published: updated.is_published },
     });
 
+    console.log("[DEBUG] updateProjectAction: Revalidating paths");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath(`/panel/portfolio/${projectId}`);
@@ -192,11 +217,13 @@ export async function updateProjectAction(
       revalidatePath(`/work/${existing.slug}`);
     }
     revalidatePath("/");
+    console.log("[DEBUG] updateProjectAction: Revalidation complete");
 
     return { ok: true, data: updated };
   } catch (err) {
     if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to update project";
+    console.error("[DEBUG] updateProjectAction ERROR:", message);
     return { ok: false, error: message };
   }
 }
@@ -206,16 +233,32 @@ export async function togglePublishProjectAction(
   isPublished: boolean
 ): Promise<ActionResponse<void>> {
   try {
+    console.log("[DEBUG] togglePublishProjectAction START:", { projectId, isPublished });
     const member = await requireMember();
 
     const existing = await getProjectByIdAdmin(projectId);
     if (!existing || existing.team_id !== member.teamId) {
+      console.log("[DEBUG] togglePublishProjectAction: Project not found or access denied", { projectId, memberTeamId: member.teamId, projectTeamId: existing?.team_id });
       return { ok: false, error: "Project not found." };
     }
+
+    console.log("[DEBUG] togglePublishProjectAction: Existing project state:", { 
+      id: existing.id, 
+      title: existing.title, 
+      is_published: existing.is_published, 
+      is_featured: existing.is_featured 
+    });
 
     const updated = await updateProject(projectId, {
       is_published: isPublished,
       updated_at: new Date().toISOString(),
+    });
+
+    console.log("[DEBUG] togglePublishProjectAction: Updated project:", { 
+      id: updated.id, 
+      title: updated.title, 
+      is_published: updated.is_published, 
+      is_featured: updated.is_featured 
     });
 
     await recordAuditLog({
@@ -226,17 +269,20 @@ export async function togglePublishProjectAction(
       meta: { is_published: isPublished },
     });
 
+    console.log("[DEBUG] togglePublishProjectAction: Revalidating paths");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath("/work");
     revalidatePath(`/work/${updated.slug}`);
     revalidatePath("/");
+    console.log("[DEBUG] togglePublishProjectAction: Revalidation complete");
 
     return { ok: true, data: undefined };
   } catch (err) {
     if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to toggle publication status";
+    console.error("[DEBUG] togglePublishProjectAction ERROR:", message);
     return { ok: false, error: message };
   }
 }
@@ -246,21 +292,38 @@ export async function toggleFeaturedProjectAction(
   isFeatured: boolean
 ): Promise<ActionResponse<void>> {
   try {
+    console.log("[DEBUG] toggleFeaturedProjectAction START:", { projectId, isFeatured });
     const member = await requireMember();
 
     const parsed = toggleProjectFeaturedSchema.safeParse({ projectId, isFeatured });
     if (!parsed.success) {
+      console.log("[DEBUG] toggleFeaturedProjectAction: Validation failed", parsed.error.issues);
       return { ok: false, error: parsed.error.issues[0]?.message || "Invalid input" };
     }
 
     const existing = await getProjectByIdAdmin(projectId);
     if (!existing || existing.team_id !== member.teamId) {
+      console.log("[DEBUG] toggleFeaturedProjectAction: Project not found or access denied", { projectId, memberTeamId: member.teamId, projectTeamId: existing?.team_id });
       return { ok: false, error: "Project not found." };
     }
+
+    console.log("[DEBUG] toggleFeaturedProjectAction: Existing project state:", { 
+      id: existing.id, 
+      title: existing.title, 
+      is_published: existing.is_published, 
+      is_featured: existing.is_featured 
+    });
 
     const updated = await updateProject(projectId, {
       is_featured: isFeatured,
       updated_at: new Date().toISOString(),
+    });
+
+    console.log("[DEBUG] toggleFeaturedProjectAction: Updated project:", { 
+      id: updated.id, 
+      title: updated.title, 
+      is_published: updated.is_published, 
+      is_featured: updated.is_featured 
     });
 
     await recordAuditLog({
@@ -271,17 +334,20 @@ export async function toggleFeaturedProjectAction(
       meta: { is_featured: isFeatured, title: existing.title },
     });
 
+    console.log("[DEBUG] toggleFeaturedProjectAction: Revalidating paths");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath("/work");
     revalidatePath(`/work/${updated.slug}`);
     revalidatePath("/");
+    console.log("[DEBUG] toggleFeaturedProjectAction: Revalidation complete");
 
     return { ok: true, data: undefined };
   } catch (err) {
     if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to toggle featured status";
+    console.error("[DEBUG] toggleFeaturedProjectAction ERROR:", message);
     return { ok: false, error: message };
   }
 }

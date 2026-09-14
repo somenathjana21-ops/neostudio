@@ -16,6 +16,7 @@ import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  console.log("[DEBUG] HomePage: Fetching featured projects");
   const [heroContent, introContent, featuredProjects, teamProfiles] =
     await Promise.all([
       getSiteContent("home.hero"),
@@ -23,6 +24,11 @@ export default async function HomePage() {
       getFeaturedProjects(6),
       getPublicTeamProfiles(),
     ]);
+
+  console.log("[DEBUG] HomePage: Featured projects fetched:", {
+    count: featuredProjects.length,
+    projects: featuredProjects.map(p => ({ id: p.id, title: p.title, slug: p.slug, is_published: p.is_published, is_featured: p.is_featured, accent: p.accent }))
+  });
 
   return (
     <div className="flex flex-col">
