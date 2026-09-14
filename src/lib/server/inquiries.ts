@@ -1,7 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "./supabase";
 import type { Database } from "@/lib/shared/database.types";
-import { createClient } from "./clients";
 
 export type InquiryRow = Database["public"]["Tables"]["inquiries"]["Row"];
 export type InquiryInsert = Database["public"]["Tables"]["inquiries"]["Insert"];
@@ -38,40 +37,36 @@ export async function convertInquiryToClient(
   teamId: string,
   memberId: string
 ) {
-  const { data: inquiry, error: findError } = await supabaseAdmin
-    .from("inquiries")
-    .select("id, name, email, company, budget, message, converted_client_id")
-    .eq("id", inquiryId)
-    .single();
-
-  if (findError || !inquiry) {
-    throw new Error("Inquiry not found");
-  }
-
-  if (inquiry.converted_client_id) {
-    throw new Error("This inquiry has already been converted to a client");
-  }
-
-  // Create client record
-  const newClient = await createClient({
-    team_id: teamId,
-    name: inquiry.name,
-    company: inquiry.company ?? null,
-    contact_email: inquiry.email,
-    status: "lead",
-    accent_color: "acid",
-    notes: `Converted from inquiry.\nBudget: ${inquiry.budget || "N/A"}\nMessage: ${inquiry.message}`,
-    created_by: memberId,
+  const { data: clientId, error } = await supabaseAdmin.rpc("convert_inquiry", {
+    p_inquiry_id: inquiryId,
+    p_team_id: teamId,
+    p_member_id: memberId,
   });
 
-  // Link back to inquiry
-  const { error: updateError } = await supabaseAdmin
-    .from("inquiries")
-    .update({ converted_client_id: newClient.id })
-    .eq("id", inquiryId);
+  if (error) {
+    const message = error.message || "Failed to convert inquiry";
+    if (message.includes("already been converted")) {
+      throw new Error("This inquiry has already been converted to a client");
+    }
+    if (message.includes("Inquiry not found")) {
+      throw new Error("Inquiry not found");
+    }
+    throw new Error(message);
+  }
 
-  if (updateError) {
-    throw new Error(`Failed to link client to inquiry: ${updateError.message}`);
+  if (!clientId) {
+    throw new Error("Conversion succeeded but no client ID returned");
+  }
+
+  // Fetch the created client to return full row
+  const { data: newClient, error: fetchError } = await supabaseAdmin
+    .from("clients")
+    .select("id, team_id, name, company, contact_email, status, accent_color, notes, created_by, created_at, updated_at")
+    .eq("id", clientId)
+    .single();
+
+  if (fetchError || !newClient) {
+    throw new Error(`Failed to fetch created client: ${fetchError?.message}`);
   }
 
   return newClient;

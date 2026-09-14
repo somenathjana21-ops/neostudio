@@ -112,6 +112,11 @@ export const reorderProjectsSchema = z.object({
   projectIds: z.array(z.string().uuid()).min(1),
 });
 
+export const toggleProjectFeaturedSchema = z.object({
+  projectId: z.string().uuid(),
+  isFeatured: z.boolean(),
+});
+
 // ---------------------------------------------------------------- Project Media
 export const projectMediaSchema = z.object({
   projectId: z.string().uuid(),

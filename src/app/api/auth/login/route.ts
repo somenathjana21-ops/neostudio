@@ -11,8 +11,10 @@ import { getMemberByPrefix, updateLastLogin } from "@/lib/server/members";
 import {
   mintSessionToken,
   setSessionCookie,
-  DUMMY_HASH,
 } from "@/lib/server/auth";
+
+// Local dummy hash for constant-time comparison on malformed shapes
+const DUMMY_HASH = "$2a$12$e8Y1J41fPz4FwWw4/gH8Uer4QyY0W06P31q8O7gK.vYnS4l8y.9xW";
 
 export async function POST(req: NextRequest) {
   // 1. Parse client IP and compute salted sha256 hash.
@@ -24,6 +26,13 @@ export async function POST(req: NextRequest) {
   // The risk of forgeable client IPs is not only evasion: a forgeable IP lets an attacker
   // deliberately spoof a specific teammate's IP address, burn their five attempts with invalid codes,
   // and lock them out of the studio panel (denial-of-service lockout).
+  //
+  // TRUST BOUNDARY ASSUMPTION: This logic assumes deployment on Vercel (or a proxy that sets
+  // x-real-ip from the actual TCP peer). If deployed behind a different proxy/CDN without
+  // x-real-ip set correctly, the IP extraction will fall back to x-forwarded-for which IS
+  // spoofable by clients. In that case, rate limiting can be bypassed or teammates can be
+  // locked out via IP spoofing. For non-Vercel deployments, configure the edge to set
+  // x-real-ip from the true client IP before this middleware runs.
   const realIp = req.headers.get("x-real-ip");
   const forwardedFor = req.headers.get("x-forwarded-for");
   const candidateIp = realIp
@@ -92,7 +101,7 @@ export async function POST(req: NextRequest) {
   await recordLoginAttempt(ipHash, prefix, true);
   await updateLastLogin(member.id);
   // Asynchronous cleanup of old attempts
-  pruneOldLoginAttempts(24).catch(() => {});
+  pruneOldLoginAttempts(24).catch((err) => console.error("pruneOldLoginAttempts failed", err));
 
   const token = await mintSessionToken(member);
   await setSessionCookie(token);

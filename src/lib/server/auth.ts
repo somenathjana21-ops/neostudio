@@ -11,9 +11,6 @@ const CROCKFORD_CHARS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const SESSION_COOKIE_NAME = "neo_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-// Fixed dummy hash for constant-time comparison on malformed shapes
-export const DUMMY_HASH = "$2a$12$e8Y1J41fPz4FwWw4/gH8Uer4QyY0W06P31q8O7gK.vYnS4l8y.9xW";
-
 export interface SessionPayload {
   sub: string;
   tid: string;
@@ -142,6 +139,8 @@ export async function requireMember(): Promise<SessionUser> {
 
 /**
  * Verifies member session and asserts role === 'admin'.
+ * @throws {Error} If session is invalid, member not found, or member role is not 'admin'.
+ * Callers should use isRedirectError() to catch Next.js redirects from requireMember().
  */
 export async function requireAdmin(): Promise<SessionUser> {
   const session = await requireMember();

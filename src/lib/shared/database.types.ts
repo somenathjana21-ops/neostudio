@@ -492,7 +492,10 @@ export interface Database {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      convert_inquiry: {
+        Args: { p_inquiry_id: string; p_team_id: string; p_member_id: string };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

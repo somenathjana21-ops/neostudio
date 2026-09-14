@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jwtVerify } from "jose";
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -12,20 +11,9 @@ export async function proxy(req: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    const secret = process.env.SESSION_SECRET;
-    if (!secret) {
-      const loginUrl = new URL("/login", req.url);
-      return NextResponse.redirect(loginUrl);
-    }
-
-    try {
-      const key = new TextEncoder().encode(secret);
-      await jwtVerify(sessionCookie, key, { algorithms: ["HS256"] });
-      return NextResponse.next();
-    } catch {
-      const loginUrl = new URL("/login", req.url);
-      return NextResponse.redirect(loginUrl);
-    }
+    // Cookie present; Server Components/Actions will enforce via requireMember()
+    // which re-reads is_active and role from DB on every call.
+    return NextResponse.next();
   }
 
   return NextResponse.next();

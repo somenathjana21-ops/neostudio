@@ -27,6 +27,7 @@ import {
   projectSchema,
   reorderProjectsSchema,
   reorderProjectMediaSchema,
+  toggleProjectFeaturedSchema,
 } from "@/lib/shared/schemas";
 
 export type ActionResponse<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -236,6 +237,51 @@ export async function togglePublishProjectAction(
   } catch (err) {
     if (isRedirectError(err)) throw err;
     const message = err instanceof Error ? err.message : "Failed to toggle publication status";
+    return { ok: false, error: message };
+  }
+}
+
+export async function toggleFeaturedProjectAction(
+  projectId: string,
+  isFeatured: boolean
+): Promise<ActionResponse<void>> {
+  try {
+    const member = await requireMember();
+
+    const parsed = toggleProjectFeaturedSchema.safeParse({ projectId, isFeatured });
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid input" };
+    }
+
+    const existing = await getProjectByIdAdmin(projectId);
+    if (!existing || existing.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
+
+    const updated = await updateProject(projectId, {
+      is_featured: isFeatured,
+      updated_at: new Date().toISOString(),
+    });
+
+    await recordAuditLog({
+      memberId: member.id,
+      action: isFeatured ? "feature_project" : "unfeature_project",
+      entity: "projects",
+      entityId: projectId,
+      meta: { is_featured: isFeatured, title: existing.title },
+    });
+
+    revalidatePath("/panel");
+    revalidatePath("/panel/portfolio");
+    revalidatePath(`/panel/portfolio/${projectId}`);
+    revalidatePath("/work");
+    revalidatePath(`/work/${updated.slug}`);
+    revalidatePath("/");
+
+    return { ok: true, data: undefined };
+  } catch (err) {
+    if (isRedirectError(err)) throw err;
+    const message = err instanceof Error ? err.message : "Failed to toggle featured status";
     return { ok: false, error: message };
   }
 }

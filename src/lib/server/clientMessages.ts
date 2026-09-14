@@ -240,7 +240,7 @@ export async function softDeleteMessage(messageId: string, memberId: string): Pr
 export async function getClientMessageById(messageId: string): Promise<MessageRow | null> {
   const { data, error } = await supabaseAdmin
     .from("client_messages")
-    .select("*")
+    .select("id, client_id, member_id, kind, body, attachment_path, attachment_name, attachment_mime, attachment_size, is_pinned, created_at, edited_at, deleted_at")
     .eq("id", messageId)
     .maybeSingle();
 

@@ -86,7 +86,6 @@ export default function LightboxModal({
 
   return (
     <div
-      role="presentation"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4 backdrop-blur-xs"
       onClick={onClose}
     >

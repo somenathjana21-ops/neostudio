@@ -242,7 +242,7 @@ Here you set the basic information shown on project cards and the case study hea
 - **CLIENT NAME** and **EXTERNAL LIVE LINK**.
 - **TAGS (COMMA SEPARATED)**: Words like `Protocol, Rust, Design System`.
 - **COVER IMAGE URL**: The image that appears on the public work grid.
-- **FEATURE ON HOMEPAGE HERO STRIP**: Check this box if you want this project highlighted directly on the homepage poster.
+- **FEATURE ON HOMEPAGE HERO STRIP & SHOWCASE**: Check this box (or click the **★ FEATURED** button in the header bar or directory list) to highlight this project directly on the homepage hero marquee ticker strip and in the featured commissions showcase. (Note: The project must also be published to be visible to public visitors on the homepage.)
 - Click **SAVE METADATA CHANGES →**.
 
 #### Tab 2: 2. CASE STUDY (MARKDOWN)

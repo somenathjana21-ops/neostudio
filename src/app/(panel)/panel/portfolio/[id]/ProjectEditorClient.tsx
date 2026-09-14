@@ -7,6 +7,7 @@ import type { MediaRow } from "@/lib/server/projectMedia";
 import {
   updateProjectAction,
   togglePublishProjectAction,
+  toggleFeaturedProjectAction,
   uploadProjectMediaAction,
   updateProjectMediaAction,
   reorderProjectMediaAction,
@@ -123,6 +124,29 @@ export default function ProjectEditorClient({
     } catch {
       setErrorMessage("Failed to toggle publish status.");
       setFormData((prev) => ({ ...prev, isPublished: !nextState }));
+    }
+  }
+
+  async function handleToggleFeatured(nextState?: boolean) {
+    const targetState = typeof nextState === "boolean" ? nextState : !formData.isFeatured;
+    setFormData((prev) => ({ ...prev, isFeatured: targetState }));
+    setSuccessMessage(null);
+    setErrorMessage(null);
+    try {
+      const res = await toggleFeaturedProjectAction(project.id, targetState);
+      if (!res.ok) {
+        setErrorMessage(res.error);
+        setFormData((prev) => ({ ...prev, isFeatured: !targetState }));
+      } else {
+        setSuccessMessage(
+          targetState
+            ? "Project is now FEATURED on the homepage hero strip and showcase."
+            : "Project removed from homepage featured showcase."
+        );
+      }
+    } catch {
+      setErrorMessage("Failed to toggle featured status.");
+      setFormData((prev) => ({ ...prev, isFeatured: !targetState }));
     }
   }
 
@@ -251,6 +275,19 @@ export default function ProjectEditorClient({
             className="font-mono text-xs font-bold"
           >
             {formData.isPublished ? "UNPUBLISH" : "PUBLISH NOW"}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => handleToggleFeatured()}
+            className={`font-mono text-xs font-bold ${
+              formData.isFeatured ? "bg-acid text-ink shadow-[2px_2px_0_0_var(--color-ink)]" : ""
+            }`}
+            title="Feature on homepage hero strip and commissions showcase"
+          >
+            {formData.isFeatured ? "★ FEATURED" : "☆ FEATURE"}
           </Button>
 
           <Link
@@ -521,17 +558,32 @@ export default function ProjectEditorClient({
             />
           </div>
 
-          <div className="flex items-center gap-3 border-2 border-ink bg-paper-dark p-3">
-            <input
-              type="checkbox"
-              id="is-featured-checkbox"
-              checked={formData.isFeatured}
-              onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-              className="h-4 w-4 border-2 border-ink"
-            />
-            <label htmlFor="is-featured-checkbox" className="font-mono text-xs font-bold uppercase text-ink cursor-pointer">
-              FEATURE ON HOMEPAGE HERO STRIP (`is_featured = true`)
-            </label>
+          <div className="space-y-2 border-2 border-ink bg-paper-dark p-3">
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="is-featured-checkbox"
+                checked={formData.isFeatured}
+                onChange={(e) => handleToggleFeatured(e.target.checked)}
+                className="h-4 w-4 border-2 border-ink cursor-pointer"
+              />
+              <label
+                htmlFor="is-featured-checkbox"
+                className="font-mono text-xs font-bold uppercase text-ink cursor-pointer flex items-center gap-2"
+              >
+                <span>FEATURE ON HOMEPAGE HERO STRIP &amp; SHOWCASE (`is_featured = true`)</span>
+                {formData.isFeatured && (
+                  <span className="border border-ink bg-acid px-1.5 py-0.2 font-mono text-[9px] font-bold text-ink uppercase shadow-[1px_1px_0_0_var(--color-ink)]">
+                    ★ ACTIVE
+                  </span>
+                )}
+              </label>
+            </div>
+            {!formData.isPublished && (
+              <p className="font-mono text-[11px] text-muted pl-7">
+                ⚠ Notice: This project is currently a DRAFT. Publish it using the button above to make it visible to public visitors on the homepage hero strip and featured commissions.
+              </p>
+            )}
           </div>
 
           <Button type="submit" variant="solid" size="md" disabled={isSaving}>

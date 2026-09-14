@@ -48,6 +48,21 @@
 | Auth: Last Admin Guard | `assert_admin_remains` trigger | PASS | Demoting or deactivating the last active admin is rejected by Postgres trigger |
 | Visual QA: Look Test | 8 design law questions | PASS | Passed across all routes with neo-brutalist motifs and full viewport responsiveness |
 
+## Audit Fixes (2026-09-15)
+
+| Issue | File | Severity | Fix Applied |
+|---|---|---|---|
+| `select("*")` on client_messages | `src/lib/server/clientMessages.ts:243` | Critical | Replaced with explicit column list matching `MessageRow` |
+| Middleware JWT verification bypasses DB revocation check | `src/proxy.ts` | Critical | Removed `jwtVerify`; middleware now only checks cookie presence; `requireMember()` enforces live DB check |
+| Silent catch on `pruneOldLoginAttempts` | `src/app/api/auth/login/route.ts:95` | High | Added error logging to catch block |
+| `DUMMY_HASH` exported from auth module | `src/lib/server/auth.ts:15` | Medium | Made module-private; login route uses local constant |
+| Missing docs for Vercel `x-real-ip` trust boundary | `src/app/api/auth/login/route.ts` | Medium | Added JSDoc explaining proxy trust assumption |
+| `requireAdmin()` throws undocumented | `src/lib/server/auth.ts:146-152` | Medium | Added `@throws` JSDoc |
+| Inquiry conversion not atomic (race condition) | `src/lib/server/inquiries.ts` | High | Created Postgres RPC `convert_inquiry` (migration `0003_convert_inquiry_rpc.sql`); updated code to call RPC |
+| LightboxModal ARIA `role="presentation"` on wrapper | `src/app/(panel)/panel/clients/[id]/LightboxModal.tsx:89` | Low | Removed `role="presentation"` from outer wrapper |
+| Missing `images.remotePatterns` for Supabase Storage | `next.config.ts` | Low | Added patterns for `portfolio/**` and `client-vault/**` buckets |
+| Toast surface key runtime validation missing | `src/components/ui/Toast.tsx:22` | Low | Added assertion throwing if unknown surface key |
+
 ## Open questions for the user
 None. Build is complete across all 13 phases (Phases 0 through 12).
 

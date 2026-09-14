@@ -7,6 +7,7 @@ import type { ProjectRow } from "@/lib/server/projects";
 import {
   createProjectAction,
   togglePublishProjectAction,
+  toggleFeaturedProjectAction,
   reorderProjectsAction,
   deleteProjectAction,
 } from "@/lib/server/actions/portfolio";
@@ -107,6 +108,29 @@ export default function PortfolioClient({
       }
     } catch {
       setErrorMessage("Failed to update publication status.");
+    } finally {
+      setActionLoadingId(null);
+    }
+  }
+
+  async function handleToggleFeatured(project: ProjectRow) {
+    const nextState = !project.is_featured;
+    setActionLoadingId(project.id);
+    setErrorMessage(null);
+
+    try {
+      const res = await toggleFeaturedProjectAction(project.id, nextState);
+      if (res.ok) {
+        setProjects((prev) =>
+          prev.map((p) =>
+            p.id === project.id ? { ...p, is_featured: nextState } : p
+          )
+        );
+      } else {
+        setErrorMessage(res.error);
+      }
+    } catch {
+      setErrorMessage("Failed to update featured status.");
     } finally {
       setActionLoadingId(null);
     }
@@ -321,8 +345,8 @@ export default function PortfolioClient({
                     </div>
                   </div>
 
-                  {/* Middle: Publication Status */}
-                  <div className="flex items-center gap-3">
+                  {/* Middle: Publication & Featured Status */}
+                  <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                     <Tag
                       surface={project.is_published ? "acid" : "paper"}
                       size="sm"
@@ -339,6 +363,26 @@ export default function PortfolioClient({
                       className="font-mono text-xs font-bold"
                     >
                       {project.is_published ? "UNPUBLISH" : "PUBLISH NOW"}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleToggleFeatured(project)}
+                      disabled={isLoading}
+                      className={`font-mono text-xs font-bold ${
+                        project.is_featured
+                          ? "bg-acid text-ink shadow-[2px_2px_0_0_var(--color-ink)]"
+                          : ""
+                      }`}
+                      title={
+                        project.is_featured
+                          ? "Featured on homepage hero strip and showcase (click to remove)"
+                          : "Feature on homepage hero strip and showcase (click to feature)"
+                      }
+                    >
+                      {project.is_featured ? "★ FEATURED" : "☆ FEATURE"}
                     </Button>
                   </div>
 

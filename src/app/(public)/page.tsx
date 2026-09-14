@@ -93,11 +93,12 @@ export default async function HomePage() {
       </section>
 
       {/* =========================================================================
-          MARQUEE SERVICE TICKER (Flush colour block transition to Acid)
+          MARQUEE SERVICE TICKER & HERO STRIP (Dynamic Featured Commissions)
           ========================================================================= */}
       <section className="bg-acid py-3 text-ink border-b-3 border-ink overflow-hidden">
         <Marquee
           items={[
+            ...featuredProjects.map((p) => `★ FEATURED: ${p.title.toUpperCase()}`),
             "WEB ARCHITECTURE",
             "BRAND IDENTITY",
             "PROTOCOL DESIGN",

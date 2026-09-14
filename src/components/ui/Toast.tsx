@@ -19,7 +19,10 @@ export function Toast({
 }: ToastProps) {
   const resolvedSurface: SurfaceKey =
     surface ?? (kind === "error" ? "flare" : kind === "success" ? "acid" : "paper");
-  const s = SURFACES[resolvedSurface] ?? SURFACES.paper;
+  const s = SURFACES[resolvedSurface];
+  if (!s) {
+    throw new Error(`Toast: unknown surface key "${resolvedSurface}"`);
+  }
 
   return (
     <div
