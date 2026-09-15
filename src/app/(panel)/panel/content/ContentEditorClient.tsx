@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { Barcode } from "@/components/ui/Barcode";
+import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
 
 interface ContentEditorClientProps {
   initialContent: typeof DEFAULT_SITE_CONTENT;
@@ -21,7 +22,7 @@ export default function ContentEditorClient({
   initialContent,
 }: ContentEditorClientProps) {
   const [content, setContent] = useState(initialContent);
-  const [activeGroup, setActiveGroup] = useState<"home" | "about" | "contact" | "footer">("home");
+  const [activeGroup, setActiveGroup] = useState<"home" | "about" | "contact" | "footer" | "testimonials">("home");
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -151,6 +152,15 @@ export default function ContentEditorClient({
           }`}
         >
           4. GLOBAL FOOTER (`footer.*`)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveGroup("testimonials")}
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
+            activeGroup === "testimonials" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
+          }`}
+        >
+          5. TESTIMONIALS (`home.testimonials`)
         </button>
       </div>
 
@@ -653,6 +663,315 @@ export default function ContentEditorClient({
               className="font-mono text-xs font-bold"
             >
               {savingKey === "footer.cta" ? "SAVING..." : "SAVE FOOTER CTA →"}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* ------------------------------------------------------------- TESTIMONIALS */}
+      {activeGroup === "testimonials" && (
+        <div className="space-y-8 max-w-4xl">
+          <div className="border-3 border-ink bg-paper p-5 shadow-[4px_4px_0_0_var(--color-ink)] space-y-6">
+            <div className="flex flex-wrap items-center justify-between border-b-2 border-ink pb-2 gap-2">
+              <div>
+                <span className="font-mono text-xs font-bold uppercase text-ink">
+                  CLIENT ENDORSEMENTS &amp; TESTIMONIALS (`home.testimonials`)
+                </span>
+                <span className="block font-mono text-[10px] text-muted">
+                  Displays on the homepage as a high-voltage client dossier.
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleResetKey("home.testimonials")}
+                disabled={savingKey === "home.testimonials"}
+              >
+                RESET TO DEFAULT
+              </Button>
+            </div>
+
+            {/* Section Tag & Headline */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="testimonials-section-tag" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                  SECTION TAG
+                </label>
+                <input
+                  id="testimonials-section-tag"
+                  type="text"
+                  value={content["home.testimonials"].sectionTag}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      "home.testimonials": {
+                        ...content["home.testimonials"],
+                        sectionTag: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="testimonials-headline" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                  SECTION HEADLINE
+                </label>
+                <input
+                  id="testimonials-headline"
+                  type="text"
+                  value={content["home.testimonials"].headline}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      "home.testimonials": {
+                        ...content["home.testimonials"],
+                        headline: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-display text-sm uppercase text-ink"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="testimonials-subheading" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                SUBHEADING
+              </label>
+              <input
+                id="testimonials-subheading"
+                type="text"
+                value={content["home.testimonials"].subheading}
+                onChange={(e) =>
+                  setContent({
+                    ...content,
+                    "home.testimonials": {
+                      ...content["home.testimonials"],
+                      subheading: e.target.value,
+                    },
+                  })
+                }
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-sans text-xs text-ink"
+              />
+            </div>
+
+            {/* Testimonials List */}
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between border-b border-ink pb-1">
+                <span className="font-mono text-xs font-bold uppercase text-ink">
+                  TESTIMONIAL CARDS ({content["home.testimonials"].items.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newItem = {
+                      id: `t_${Date.now()}`,
+                      quote: "Outstanding design leadership and uncompromising engineering rigor.",
+                      author: "NEW CLIENT",
+                      role: "FOUNDER",
+                      company: "VENTURE CORP",
+                      accent: "acid" as SurfaceKey,
+                      rating: "5.0",
+                    };
+                    setContent({
+                      ...content,
+                      "home.testimonials": {
+                        ...content["home.testimonials"],
+                        items: [...content["home.testimonials"].items, newItem],
+                      },
+                    });
+                  }}
+                  className="border border-ink bg-acid px-3 py-1 font-mono text-xs font-bold uppercase text-ink shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper cursor-pointer min-h-[36px]"
+                >
+                  + ADD TESTIMONIAL
+                </button>
+              </div>
+
+              {content["home.testimonials"].items.map((item, idx) => (
+                <div
+                  key={item.id || idx}
+                  className="border-2 border-ink bg-paper-dark p-4 space-y-3 shadow-[2px_2px_0_0_var(--color-ink)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold uppercase text-ink">
+                      #{idx + 1} — {item.company || "CONFIDENTIAL"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setContent({
+                          ...content,
+                          "home.testimonials": {
+                            ...content["home.testimonials"],
+                            items: content["home.testimonials"].items.filter((_, i) => i !== idx),
+                          },
+                        });
+                      }}
+                      className="font-mono text-xs font-bold text-danger uppercase hover:underline cursor-pointer min-h-[32px] px-2"
+                    >
+                      DELETE ✕
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase text-muted mb-1">
+                      QUOTE BODY
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={item.quote}
+                      onChange={(e) => {
+                        const updated = [...content["home.testimonials"].items];
+                        updated[idx] = { ...updated[idx], quote: e.target.value };
+                        setContent({
+                          ...content,
+                          "home.testimonials": {
+                            ...content["home.testimonials"],
+                            items: updated,
+                          },
+                        });
+                      }}
+                      className="w-full border border-ink bg-paper p-2 font-sans text-xs text-ink"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold uppercase text-muted mb-1">
+                        AUTHOR
+                      </label>
+                      <input
+                        type="text"
+                        value={item.author}
+                        onChange={(e) => {
+                          const updated = [...content["home.testimonials"].items];
+                          updated[idx] = { ...updated[idx], author: e.target.value };
+                          setContent({
+                            ...content,
+                            "home.testimonials": {
+                              ...content["home.testimonials"],
+                              items: updated,
+                            },
+                          });
+                        }}
+                        className="w-full min-h-[36px] border border-ink bg-paper p-1.5 font-mono text-xs text-ink"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold uppercase text-muted mb-1">
+                        ROLE
+                      </label>
+                      <input
+                        type="text"
+                        value={item.role}
+                        onChange={(e) => {
+                          const updated = [...content["home.testimonials"].items];
+                          updated[idx] = { ...updated[idx], role: e.target.value };
+                          setContent({
+                            ...content,
+                            "home.testimonials": {
+                              ...content["home.testimonials"],
+                              items: updated,
+                            },
+                          });
+                        }}
+                        className="w-full min-h-[36px] border border-ink bg-paper p-1.5 font-mono text-xs text-ink"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold uppercase text-muted mb-1">
+                        COMPANY
+                      </label>
+                      <input
+                        type="text"
+                        value={item.company}
+                        onChange={(e) => {
+                          const updated = [...content["home.testimonials"].items];
+                          updated[idx] = { ...updated[idx], company: e.target.value };
+                          setContent({
+                            ...content,
+                            "home.testimonials": {
+                              ...content["home.testimonials"],
+                              items: updated,
+                            },
+                          });
+                        }}
+                        className="w-full min-h-[36px] border border-ink bg-paper p-1.5 font-mono text-xs text-ink"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold uppercase text-muted mb-1">
+                        ACCENT SURFACE
+                      </label>
+                      <select
+                        value={item.accent}
+                        onChange={(e) => {
+                          const updated = [...content["home.testimonials"].items];
+                          updated[idx] = {
+                            ...updated[idx],
+                            accent: e.target.value as SurfaceKey,
+                          };
+                          setContent({
+                            ...content,
+                            "home.testimonials": {
+                              ...content["home.testimonials"],
+                              items: updated,
+                            },
+                          });
+                        }}
+                        className="w-full min-h-[36px] border border-ink bg-paper p-1.5 font-mono text-xs text-ink"
+                      >
+                        {Object.keys(SURFACES).map((key) => (
+                          <option key={key} value={key}>
+                            {key.toUpperCase()}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold uppercase text-muted mb-1">
+                        RATING
+                      </label>
+                      <input
+                        type="text"
+                        value={item.rating || "5.0"}
+                        onChange={(e) => {
+                          const updated = [...content["home.testimonials"].items];
+                          updated[idx] = { ...updated[idx], rating: e.target.value };
+                          setContent({
+                            ...content,
+                            "home.testimonials": {
+                              ...content["home.testimonials"],
+                              items: updated,
+                            },
+                          });
+                        }}
+                        className="w-full min-h-[36px] border border-ink bg-paper p-1.5 font-mono text-xs text-ink"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <Button
+              type="button"
+              variant="solid"
+              size="sm"
+              onClick={() => handleSaveKey("home.testimonials", content["home.testimonials"])}
+              disabled={savingKey === "home.testimonials"}
+              className="font-mono text-xs font-bold"
+            >
+              {savingKey === "home.testimonials" ? "SAVING..." : "SAVE TESTIMONIALS →"}
             </Button>
           </div>
         </div>

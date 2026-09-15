@@ -86,6 +86,11 @@ export async function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/testimonials" className="hover:text-acid transition-colors">
+                  TESTIMONIALS
+                </Link>
+              </li>
+              <li>
                 <Link href="/team" className="hover:text-acid transition-colors">
                   COLLECTIVE ROSTER
                 </Link>

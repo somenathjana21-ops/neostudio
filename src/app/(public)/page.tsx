@@ -11,16 +11,18 @@ import { Avatar } from "@/components/ui/Avatar";
 import { TapeStrip } from "@/components/ui/TapeStrip";
 import { NoiseOverlay } from "@/components/ui/NoiseOverlay";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { FloatingShapes } from "@/components/public/FloatingShapes";
 import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   console.log("[DEBUG] HomePage: Fetching featured projects");
-  const [heroContent, introContent, featuredProjects, teamProfiles] =
+  const [heroContent, introContent, testimonialsContent, featuredProjects, teamProfiles] =
     await Promise.all([
       getSiteContent("home.hero"),
       getSiteContent("home.intro"),
+      getSiteContent("home.testimonials"),
       getFeaturedProjects(6),
       getPublicTeamProfiles(),
     ]);
@@ -45,11 +47,8 @@ export default async function HomePage() {
             </Sticker>
           </div>
 
-          {/* Background Decorative Graphic Overlap */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 top-16 h-80 w-80 sm:h-[480px] sm:w-[480px] rounded-full border-3 border-ink opacity-15 [background:radial-gradient(circle_at_center,var(--color-acid)_0%,transparent_70%)]"
-          />
+          {/* Background Decorative Floating & Rotating Shapes */}
+          <FloatingShapes />
 
           {/* Hero Typography Poster */}
           <div className="relative z-10 pt-8 sm:pt-12">
@@ -180,21 +179,16 @@ export default async function HomePage() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {featuredProjects.map((project, index) => {
-                // Determine layout span based on index for deliberate asymmetry
-                // Project 0: Large (cols 1-7, 4:3)
-                // Project 1: Tall (cols 8-12, 3:4)
-                // Project 2: Split (cols 1-5)
-                // Project 3: Split (cols 6-12)
-                const isFirst = index === 0;
-                const isSecond = index === 1;
-                const isThird = index === 2;
-                const isFourth = index === 3;
-
+                // Determine layout span based on index for deliberate asymmetry across 6 projects
+                // Row 1: Project 0 (cols 1-7), Project 1 (cols 8-12)
+                // Row 2: Project 2 (cols 1-5), Project 3 (cols 6-12)
+                // Row 3: Project 4 (cols 1-7), Project 5 (cols 8-12)
+                const mod = index % 4;
                 let colClass = "lg:col-span-6";
-                if (isFirst) colClass = "lg:col-span-7";
-                else if (isSecond) colClass = "lg:col-span-5";
-                else if (isThird) colClass = "lg:col-span-5";
-                else if (isFourth) colClass = "lg:col-span-7";
+                if (mod === 0) colClass = "lg:col-span-7";
+                else if (mod === 1) colClass = "lg:col-span-5";
+                else if (mod === 2) colClass = "lg:col-span-5";
+                else if (mod === 3) colClass = "lg:col-span-7";
 
                 const accentKey = (project.accent in SURFACES
                   ? project.accent
@@ -293,6 +287,96 @@ export default async function HomePage() {
       </section>
 
       {/* =========================================================================
+          CLIENT TESTIMONIALS (Neo-Brutalist Endorsement Dossier)
+          ========================================================================= */}
+      {testimonialsContent && testimonialsContent.items && testimonialsContent.items.length > 0 && (
+        <section className="bg-paper px-4 py-20 sm:px-8 sm:py-28 border-b-3 border-ink relative overflow-hidden">
+          <div className="mx-auto max-w-[1440px]">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-12 border-b-3 border-ink pb-6">
+              <div>
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block">
+                  {testimonialsContent.sectionTag || "// 03 CLIENT ENDORSEMENTS"}
+                </span>
+                <h2 className="font-display text-4xl sm:text-6xl font-black uppercase tracking-tight text-ink mt-2">
+                  {testimonialsContent.headline || "DISPATCHES FROM THE FRONTLINE"}
+                </h2>
+              </div>
+              {testimonialsContent.subheading && (
+                <p className="font-mono text-xs font-bold text-muted uppercase max-w-md">
+                  {testimonialsContent.subheading}
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              {testimonialsContent.items.map((testimonial, index) => {
+                let colClass = "lg:col-span-6";
+                if (testimonialsContent.items.length === 3) {
+                  if (index === 0) colClass = "lg:col-span-7";
+                  else if (index === 1) colClass = "lg:col-span-5";
+                  else colClass = "lg:col-span-12";
+                } else {
+                  const mod = index % 3;
+                  if (mod === 0) colClass = "lg:col-span-7";
+                  else if (mod === 1) colClass = "lg:col-span-5";
+                  else colClass = "lg:col-span-12";
+                }
+
+                const accentKey = (testimonial.accent in SURFACES
+                  ? testimonial.accent
+                  : "acid") as SurfaceKey;
+                const accentDef = SURFACES[accentKey];
+
+                return (
+                  <div key={testimonial.id || index} className={`${colClass} flex flex-col`}>
+                    <ScrollReveal staggerIndex={index} className="flex-1 flex flex-col">
+                      <div className="group relative flex flex-1 flex-col border-3 border-ink bg-paper shadow-[8px_8px_0_0_var(--color-ink)] hover:translate-x-1.5 hover:translate-y-1.5 hover:shadow-[2px_2px_0_0_var(--color-ink)] transition-all overflow-hidden p-6 sm:p-8">
+                        {/* Accent Header Bar */}
+                        <div
+                          className="h-3.5 w-full border-b-2 border-ink -mt-6 -mx-6 mb-6 sm:-mt-8 sm:-mx-8 sm:mb-8"
+                          style={{ backgroundColor: accentDef.bg, width: "calc(100% + 4rem)" }}
+                        />
+
+                        {/* Top Meta Line: Tag and Rating */}
+                        <div className="flex items-center justify-between gap-2 mb-6">
+                          <Tag surface={accentKey} size="sm">
+                            {testimonial.company || "CLIENT DOSSIER"}
+                          </Tag>
+                          <span className="font-mono text-xs font-bold tracking-wider text-ink">
+                            ★ {testimonial.rating || "5.0"} <span className="text-muted hidden sm:inline">VERIFIED</span>
+                          </span>
+                        </div>
+
+                        {/* Large Quote */}
+                        <blockquote className="flex-1">
+                          <p className="font-display text-xl sm:text-2xl lg:text-3xl font-black uppercase text-ink leading-[1.25] tracking-tight group-hover:text-electric transition-colors">
+                            &ldquo;{testimonial.quote}&rdquo;
+                          </p>
+                        </blockquote>
+
+                        {/* Bottom Author & Barcode Info */}
+                        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-4 font-mono text-xs">
+                          <div>
+                            <div className="font-bold text-ink uppercase tracking-wider">
+                              {testimonial.author}
+                            </div>
+                            <div className="text-[11px] text-muted uppercase mt-0.5">
+                              {testimonial.role} {"//"} {testimonial.company}
+                            </div>
+                          </div>
+                          <Barcode height={22} width={100} />
+                        </div>
+                      </div>
+                    </ScrollReveal>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* =========================================================================
           TEAM STRIP (Flush on Ink)
           ========================================================================= */}
       <section className="bg-ink text-paper px-4 py-16 sm:px-8 sm:py-24 border-b-3 border-ink overflow-hidden">
@@ -300,7 +384,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4 mb-10 border-b-2 border-paper/20 pb-4">
             <div>
               <span className="font-mono text-xs font-bold uppercase tracking-widest text-acid block">
-                {"//"} 03 TALENT ROSTER
+                {"//"} 04 TALENT ROSTER
               </span>
               <h2 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-paper mt-1">
                 THE COLLECTIVE

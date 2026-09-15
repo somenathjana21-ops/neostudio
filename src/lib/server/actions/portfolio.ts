@@ -314,10 +314,16 @@ export async function toggleFeaturedProjectAction(
       is_featured: existing.is_featured 
     });
 
-    const updated = await updateProject(projectId, {
+    const shouldAutoPublish = isFeatured && !existing.is_published;
+    const updatePayload: { is_featured: boolean; is_published?: boolean; updated_at: string } = {
       is_featured: isFeatured,
       updated_at: new Date().toISOString(),
-    });
+    };
+    if (shouldAutoPublish) {
+      updatePayload.is_published = true;
+    }
+
+    const updated = await updateProject(projectId, updatePayload);
 
     console.log("[DEBUG] toggleFeaturedProjectAction: Updated project:", { 
       id: updated.id, 
@@ -331,7 +337,7 @@ export async function toggleFeaturedProjectAction(
       action: isFeatured ? "feature_project" : "unfeature_project",
       entity: "projects",
       entityId: projectId,
-      meta: { is_featured: isFeatured, title: existing.title },
+      meta: { is_featured: isFeatured, is_published: updated.is_published, title: existing.title },
     });
 
     console.log("[DEBUG] toggleFeaturedProjectAction: Revalidating paths");

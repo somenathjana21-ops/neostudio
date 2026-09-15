@@ -45,9 +45,62 @@ export const footerCtaContentSchema = z.object({
   year: z.string().default("2026"),
 });
 
+export const testimonialItemSchema = z.object({
+  id: z.string(),
+  quote: z.string(),
+  author: z.string(),
+  role: z.string(),
+  company: z.string(),
+  accent: z
+    .enum(["acid", "bubble", "aqua", "lemon", "flare", "electric", "violet", "ink", "paper"])
+    .default("acid"),
+  rating: z.string().default("5.0"),
+});
+
+export const testimonialsContentSchema = z.object({
+  sectionTag: z.string().default("// 03 CLIENT ENDORSEMENTS"),
+  headline: z.string().default("DISPATCHES FROM THE FRONTLINE"),
+  subheading: z
+    .string()
+    .default("VERIFIED TESTIMONIALS FROM VENTURE PARTNERS AND ENGINEERING FOUNDERS WHO REJECT THE ORDINARY."),
+  items: z.array(testimonialItemSchema).default([
+    {
+      id: "t1",
+      quote:
+        "NEOSTUDIO tore down our legacy corporate facade and built a visual weapon that converted 340% higher on launch day. Uncompromising craft and brutal execution.",
+      author: "DR. ELENA ROSTOVA",
+      role: "VP OF PROTOCOL",
+      company: "HYPERLEDGER FOUNDATION",
+      accent: "electric",
+      rating: "5.0",
+    },
+    {
+      id: "t2",
+      quote:
+        "Most agencies give you safe, sterile templates that fade into wallpaper. NEOSTUDIO engineered an identity that commanded the attention of every tier-1 venture fund.",
+      author: "MARCUS CHEN",
+      role: "FOUNDER & CEO",
+      company: "SYNTH KINETICS",
+      accent: "acid",
+      rating: "5.0",
+    },
+    {
+      id: "t3",
+      quote:
+        "Terrifying engineering velocity and absolute typographic mastery. Delivered our flagship 3 weeks ahead of schedule without a single pixel out of place.",
+      author: "SARAH LINDBERG",
+      role: "MANAGING DIRECTOR",
+      company: "FIRESENSE TECHNOLOGIES",
+      accent: "flare",
+      rating: "5.0",
+    },
+  ]),
+});
+
 export const CONTENT_SCHEMAS = {
   "home.hero": heroContentSchema,
   "home.intro": introContentSchema,
+  "home.testimonials": testimonialsContentSchema,
   "about.manifesto": manifestoContentSchema,
   "contact.blurb": contactBlurbContentSchema,
   "footer.cta": footerCtaContentSchema,
@@ -62,7 +115,9 @@ export type SiteContentMap = {
 export const DEFAULT_SITE_CONTENT: SiteContentMap = {
   "home.hero": heroContentSchema.parse({}),
   "home.intro": introContentSchema.parse({}),
+  "home.testimonials": testimonialsContentSchema.parse({}),
   "about.manifesto": manifestoContentSchema.parse({}),
   "contact.blurb": contactBlurbContentSchema.parse({}),
   "footer.cta": footerCtaContentSchema.parse({}),
 };
+

@@ -129,24 +129,28 @@ export default function ProjectEditorClient({
 
   async function handleToggleFeatured(nextState?: boolean) {
     const targetState = typeof nextState === "boolean" ? nextState : !formData.isFeatured;
-    setFormData((prev) => ({ ...prev, isFeatured: targetState }));
+    setFormData((prev) => ({
+      ...prev,
+      isFeatured: targetState,
+      isPublished: targetState ? true : prev.isPublished,
+    }));
     setSuccessMessage(null);
     setErrorMessage(null);
     try {
       const res = await toggleFeaturedProjectAction(project.id, targetState);
       if (!res.ok) {
         setErrorMessage(res.error);
-        setFormData((prev) => ({ ...prev, isFeatured: !targetState }));
+        setFormData((prev) => ({ ...prev, isFeatured: !targetState, isPublished: project.is_published }));
       } else {
         setSuccessMessage(
           targetState
-            ? "Project is now FEATURED on the homepage hero strip and showcase."
+            ? "Project is now PUBLISHED & FEATURED on the homepage hero strip and showcase."
             : "Project removed from homepage featured showcase."
         );
       }
     } catch {
       setErrorMessage("Failed to toggle featured status.");
-      setFormData((prev) => ({ ...prev, isFeatured: !targetState }));
+      setFormData((prev) => ({ ...prev, isFeatured: !targetState, isPublished: project.is_published }));
     }
   }
 

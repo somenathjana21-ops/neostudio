@@ -123,7 +123,13 @@ export default function PortfolioClient({
       if (res.ok) {
         setProjects((prev) =>
           prev.map((p) =>
-            p.id === project.id ? { ...p, is_featured: nextState } : p
+            p.id === project.id
+              ? {
+                  ...p,
+                  is_featured: nextState,
+                  is_published: nextState ? true : p.is_published,
+                }
+              : p
           )
         );
       } else {
