@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ProjectRow } from "@/lib/server/projects";
 import type { MediaRow } from "@/lib/server/projectMedia";
 import {
@@ -38,6 +39,7 @@ export default function ProjectEditorClient({
   project,
   initialMedia,
 }: ProjectEditorProps) {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     title: project.title,
     slug: project.slug,
@@ -98,6 +100,7 @@ export default function ProjectEditorClient({
       const res = await updateProjectAction(project.id, fd);
       if (res.ok) {
         setSuccessMessage("Project saved successfully.");
+        router.refresh();
       } else {
         setErrorMessage(res.error);
       }
@@ -120,6 +123,7 @@ export default function ProjectEditorClient({
         setSuccessMessage(
           nextState ? "Project is now PUBLISHED." : "Project is now UNPUBLISHED."
         );
+        router.refresh();
       }
     } catch {
       setErrorMessage("Failed to toggle publish status.");
@@ -147,6 +151,7 @@ export default function ProjectEditorClient({
             ? "Project is now PUBLISHED & FEATURED on the homepage hero strip and showcase."
             : "Project removed from homepage featured showcase."
         );
+        router.refresh();
       }
     } catch {
       setErrorMessage("Failed to toggle featured status.");

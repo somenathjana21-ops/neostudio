@@ -37,6 +37,7 @@ export async function getFeaturedProjects(limit = 6): Promise<ProjectRow[]> {
     .eq("is_published", true)
     .eq("is_featured", true)
     .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false })
     .limit(limit);
 
   if (error) {

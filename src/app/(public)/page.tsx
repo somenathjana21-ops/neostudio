@@ -15,6 +15,7 @@ import { FloatingShapes } from "@/components/public/FloatingShapes";
 import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function HomePage() {
   console.log("[DEBUG] HomePage: Fetching featured projects");

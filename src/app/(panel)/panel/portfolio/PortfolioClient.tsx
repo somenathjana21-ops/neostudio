@@ -103,6 +103,7 @@ export default function PortfolioClient({
             p.id === project.id ? { ...p, is_published: nextState } : p
           )
         );
+        router.refresh();
       } else {
         setErrorMessage(res.error);
       }
@@ -132,6 +133,7 @@ export default function PortfolioClient({
               : p
           )
         );
+        router.refresh();
       } else {
         setErrorMessage(res.error);
       }
@@ -158,6 +160,8 @@ export default function PortfolioClient({
       const res = await reorderProjectsAction(projectIds);
       if (!res.ok) {
         setErrorMessage(res.error);
+      } else {
+        router.refresh();
       }
     } catch {
       setErrorMessage("Failed to persist project reordering.");
@@ -177,6 +181,7 @@ export default function PortfolioClient({
       const res = await deleteProjectAction(project.id);
       if (res.ok) {
         setProjects((prev) => prev.filter((p) => p.id !== project.id));
+        router.refresh();
       } else {
         setErrorMessage(res.error);
       }

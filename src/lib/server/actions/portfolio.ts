@@ -82,7 +82,10 @@ export async function createProjectAction(
 
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
+    revalidatePath("/panel", "layout");
     revalidatePath("/work");
+    revalidatePath("/");
+    revalidatePath("/", "layout");
     return { ok: true, data: newProject };
   } catch (err) {
     if (isRedirectError(err)) throw err;
@@ -152,7 +155,7 @@ export async function updateProjectAction(
       year: year || undefined,
       role,
       externalUrl: externalUrl || undefined,
-      isPublished,
+      isPublished: isFeatured ? true : isPublished,
       isFeatured,
       sortOrder: existing.sort_order,
     });
@@ -210,6 +213,7 @@ export async function updateProjectAction(
     console.log("[DEBUG] updateProjectAction: Revalidating paths");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
+    revalidatePath("/panel", "layout");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath("/work");
     revalidatePath(`/work/${updated.slug}`);
@@ -217,6 +221,7 @@ export async function updateProjectAction(
       revalidatePath(`/work/${existing.slug}`);
     }
     revalidatePath("/");
+    revalidatePath("/", "layout");
     console.log("[DEBUG] updateProjectAction: Revalidation complete");
 
     return { ok: true, data: updated };
@@ -272,10 +277,12 @@ export async function togglePublishProjectAction(
     console.log("[DEBUG] togglePublishProjectAction: Revalidating paths");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
+    revalidatePath("/panel", "layout");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath("/work");
     revalidatePath(`/work/${updated.slug}`);
     revalidatePath("/");
+    revalidatePath("/", "layout");
     console.log("[DEBUG] togglePublishProjectAction: Revalidation complete");
 
     return { ok: true, data: undefined };
@@ -343,10 +350,12 @@ export async function toggleFeaturedProjectAction(
     console.log("[DEBUG] toggleFeaturedProjectAction: Revalidating paths");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
+    revalidatePath("/panel", "layout");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath("/work");
     revalidatePath(`/work/${updated.slug}`);
     revalidatePath("/");
+    revalidatePath("/", "layout");
     console.log("[DEBUG] toggleFeaturedProjectAction: Revalidation complete");
 
     return { ok: true, data: undefined };
@@ -379,9 +388,12 @@ export async function reorderProjectsAction(
       meta: { count: projectIds.length },
     });
 
+    revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
+    revalidatePath("/panel", "layout");
     revalidatePath("/work");
     revalidatePath("/");
+    revalidatePath("/", "layout");
 
     return { ok: true, data: undefined };
   } catch (err) {
@@ -414,9 +426,11 @@ export async function deleteProjectAction(
 
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
+    revalidatePath("/panel", "layout");
     revalidatePath("/work");
     revalidatePath(`/work/${existing.slug}`);
     revalidatePath("/");
+    revalidatePath("/", "layout");
 
     return { ok: true, data: undefined };
   } catch (err) {
