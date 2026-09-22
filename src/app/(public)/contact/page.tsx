@@ -62,7 +62,7 @@ export default async function ContactPage() {
                 <div className="space-y-4 font-mono text-xs">
                   <div className="border-b border-ink/20 pb-3">
                     <span className="text-muted block text-[10px] uppercase">
-                      DIRECT DISPATCH EMAIL
+                      PRIMARY DISPATCH EMAIL
                     </span>
                     <a
                       href={`mailto:${blurb.email}`}
@@ -71,6 +71,20 @@ export default async function ContactPage() {
                       {blurb.email}
                     </a>
                   </div>
+
+                  {blurb.secondaryEmail && (
+                    <div className="border-b border-ink/20 pb-3">
+                      <span className="text-muted block text-[10px] uppercase">
+                        SECONDARY DISPATCH EMAIL
+                      </span>
+                      <a
+                        href={`mailto:${blurb.secondaryEmail}`}
+                        className="font-bold text-electric hover:underline text-sm break-all"
+                      >
+                        {blurb.secondaryEmail}
+                      </a>
+                    </div>
+                  )}
 
                   <div className="border-b border-ink/20 pb-3">
                     <span className="text-muted block text-[10px] uppercase">

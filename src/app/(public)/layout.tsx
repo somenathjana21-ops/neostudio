@@ -2,12 +2,15 @@ import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { CursorBlob } from "@/components/ui/CursorBlob";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { getSiteContent } from "@/lib/server/siteContent";
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const headerContent = await getSiteContent("site.header");
+
   return (
     <div className="min-h-screen flex flex-col bg-paper text-ink selection:bg-acid selection:text-ink">
       <a
@@ -17,7 +20,7 @@ export default function PublicLayout({
         SKIP TO MAIN CONTENT ↓
       </a>
       <CursorBlob />
-      <Header />
+      <Header badgeText={headerContent.badgeText} />
       <PageTransition>
         <main id="main-content" className="flex-1">
           {children}

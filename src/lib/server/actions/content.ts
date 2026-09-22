@@ -41,10 +41,12 @@ export async function updateSiteContentAction<K extends ContentKey>(
     });
 
     revalidatePath("/panel/content");
+    revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/work");
     revalidatePath("/team");
     revalidatePath("/contact");
+    revalidatePath("/testimonials");
 
     return { ok: true, data: undefined };
   } catch (err) {
@@ -76,10 +78,12 @@ export async function resetSiteContentAction<K extends ContentKey>(
     });
 
     revalidatePath("/panel/content");
+    revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/work");
     revalidatePath("/team");
     revalidatePath("/contact");
+    revalidatePath("/testimonials");
 
     return { ok: true, data: defaultValue };
   } catch (err) {

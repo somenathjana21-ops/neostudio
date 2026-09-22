@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export const headerContentSchema = z.object({
+  badgeText: z.string().default("AVAILABLE FOR Q3/Q4"),
+});
+
 export const heroContentSchema = z.object({
   line1: z.string().default("NEO"),
   line2: z.string().default("STUDIO"),
@@ -29,7 +33,16 @@ export const manifestoContentSchema = z.object({
 });
 
 export const contactBlurbContentSchema = z.object({
-  email: z.string().email().default("hello@neostudio.dev"),
+  email: z.string().email("Primary email must be a valid email").default("hello@neostudio.dev"),
+  secondaryEmail: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((val) => val ?? "")
+    .refine((val) => val === "" || z.string().email().safeParse(val).success, {
+      message: "Secondary email must be a valid email address or empty",
+    })
+    .default("commissions@neostudio.dev"),
   location: z.string().default("Berlin / Tokyo / Remote"),
   telegram: z.string().default("@neostudio"),
   twitter: z.string().default("@neostudio"),
@@ -98,6 +111,7 @@ export const testimonialsContentSchema = z.object({
 });
 
 export const CONTENT_SCHEMAS = {
+  "site.header": headerContentSchema,
   "home.hero": heroContentSchema,
   "home.intro": introContentSchema,
   "home.testimonials": testimonialsContentSchema,
@@ -113,6 +127,7 @@ export type SiteContentMap = {
 };
 
 export const DEFAULT_SITE_CONTENT: SiteContentMap = {
+  "site.header": headerContentSchema.parse({}),
   "home.hero": heroContentSchema.parse({}),
   "home.intro": introContentSchema.parse({}),
   "home.testimonials": testimonialsContentSchema.parse({}),

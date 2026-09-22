@@ -6,6 +6,14 @@ export type MediaRow = Database["public"]["Tables"]["project_media"]["Row"];
 export type MediaInsert = Database["public"]["Tables"]["project_media"]["Insert"];
 export type MediaUpdate = Database["public"]["Tables"]["project_media"]["Update"];
 
+export function ensureMediaPublicUrl(item: MediaRow): MediaRow {
+  if (!item.public_url && item.storage_path) {
+    const { data } = supabaseAdmin.storage.from("portfolio").getPublicUrl(item.storage_path);
+    return { ...item, public_url: data.publicUrl };
+  }
+  return item;
+}
+
 export async function listMediaForProject(projectId: string): Promise<MediaRow[]> {
   const { data, error } = await supabaseAdmin
     .from("project_media")
@@ -18,7 +26,7 @@ export async function listMediaForProject(projectId: string): Promise<MediaRow[]
     throw new Error(`Failed to list project media: ${error.message}`);
   }
 
-  return data || [];
+  return (data || []).map(ensureMediaPublicUrl);
 }
 
 export async function getMediaForProjects(projectIds: string[]): Promise<Record<string, MediaRow[]>> {
@@ -36,7 +44,8 @@ export async function getMediaForProjects(projectIds: string[]): Promise<Record<
   }
 
   const result: Record<string, MediaRow[]> = {};
-  for (const item of data || []) {
+  for (const rawItem of data || []) {
+    const item = ensureMediaPublicUrl(rawItem);
     if (!result[item.project_id]) {
       result[item.project_id] = [];
     }
@@ -57,7 +66,7 @@ export async function addProjectMedia(mediaData: MediaInsert): Promise<MediaRow>
     throw new Error(`Failed to add project media: ${error.message}`);
   }
 
-  return data;
+  return ensureMediaPublicUrl(data);
 }
 
 export async function updateProjectMedia(
@@ -75,7 +84,7 @@ export async function updateProjectMedia(
     throw new Error(`Failed to update project media: ${error.message}`);
   }
 
-  return data;
+  return ensureMediaPublicUrl(data);
 }
 
 export async function reorderProjectMedia(mediaIds: string[]): Promise<void> {
@@ -103,7 +112,7 @@ export async function deleteProjectMedia(mediaId: string): Promise<MediaRow> {
     throw new Error(`Failed to delete project media: ${error.message}`);
   }
 
-  return data;
+  return ensureMediaPublicUrl(data);
 }
 
 export async function getProjectMediaById(mediaId: string): Promise<MediaRow | null> {
@@ -117,7 +126,7 @@ export async function getProjectMediaById(mediaId: string): Promise<MediaRow | n
     throw new Error(`Failed to get project media by id: ${error.message}`);
   }
 
-  return data;
+  return data ? ensureMediaPublicUrl(data) : null;
 }
 
 export async function getNextMediaSortOrder(projectId: string): Promise<number> {

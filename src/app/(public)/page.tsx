@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSiteContent } from "@/lib/server/siteContent";
 import { getFeaturedProjects } from "@/lib/server/projects";
+import { getMediaForProjects } from "@/lib/server/projectMedia";
 import { getPublicTeamProfiles } from "@/lib/server/memberProfiles";
 import { Sticker } from "@/components/ui/Sticker";
 import { Marquee } from "@/components/ui/Marquee";
@@ -27,6 +28,8 @@ export default async function HomePage() {
       getFeaturedProjects(6),
       getPublicTeamProfiles(),
     ]);
+
+  const mediaMap = await getMediaForProjects(featuredProjects.map((p) => p.id));
 
   console.log("[DEBUG] HomePage: Featured projects fetched:", {
     count: featuredProjects.length,
@@ -195,6 +198,7 @@ export default async function HomePage() {
                   ? project.accent
                   : "acid") as SurfaceKey;
                 const accentDef = SURFACES[accentKey];
+                const coverUrl = project.cover_url || mediaMap[project.id]?.[0]?.public_url;
 
                 return (
                   <div key={project.id} className={`${colClass} flex flex-col`}>
@@ -216,10 +220,10 @@ export default async function HomePage() {
 
                         {/* Project Image Box */}
                         <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full border-b-3 border-ink bg-ink/5 overflow-hidden">
-                          {project.cover_url ? (
+                          {coverUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={project.cover_url}
+                              src={coverUrl}
                               alt={project.title}
                               className="h-full w-full object-cover grayscale contrast-125 group-hover:grayscale-0 transition-all duration-300"
                             />

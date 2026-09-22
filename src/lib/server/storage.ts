@@ -4,13 +4,42 @@ import { supabaseAdmin } from "./supabase";
 
 const ALLOWED_IMAGE_MIMES = new Set([
   "image/jpeg",
+  "image/jpg",
+  "image/pjpeg",
   "image/png",
+  "image/x-png",
   "image/webp",
   "image/avif",
   "image/gif",
 ]);
 
 const ALLOWED_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif", "gif"]);
+
+const EXT_TO_MIME: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  avif: "image/avif",
+  gif: "image/gif",
+};
+
+export function normalizeImageMime(mimeType: string | undefined | null, ext: string): string {
+  const cleanExt = ext.toLowerCase();
+  const cleanMime = (mimeType || "").toLowerCase().trim();
+
+  if (cleanMime && ALLOWED_IMAGE_MIMES.has(cleanMime)) {
+    if (cleanMime === "image/jpg" || cleanMime === "image/pjpeg") return "image/jpeg";
+    if (cleanMime === "image/x-png") return "image/png";
+    return cleanMime;
+  }
+
+  if (EXT_TO_MIME[cleanExt]) {
+    return EXT_TO_MIME[cleanExt];
+  }
+
+  return "image/jpeg";
+}
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_VAULT_FILE_SIZE = 25 * 1024 * 1024; // 25MB
@@ -27,7 +56,7 @@ export async function uploadPortfolioImage(
   projectId: string,
   fileBuffer: Buffer | Uint8Array,
   originalFilename: string,
-  mimeType: string
+  mimeType?: string
 ): Promise<UploadResult> {
   const ext = originalFilename.split(".").pop()?.toLowerCase() || "";
 
@@ -35,8 +64,10 @@ export async function uploadPortfolioImage(
     throw new Error(`Forbidden file extension .${ext}. Allowed: ${Array.from(ALLOWED_IMAGE_EXTENSIONS).join(", ")}`);
   }
 
-  if (!ALLOWED_IMAGE_MIMES.has(mimeType)) {
-    throw new Error(`Forbidden MIME type ${mimeType}. Allowed: ${Array.from(ALLOWED_IMAGE_MIMES).join(", ")}`);
+  const effectiveMime = normalizeImageMime(mimeType, ext);
+
+  if (!ALLOWED_IMAGE_MIMES.has(effectiveMime)) {
+    throw new Error(`Forbidden MIME type ${effectiveMime}. Allowed: ${Array.from(ALLOWED_IMAGE_MIMES).join(", ")}`);
   }
 
   if (fileBuffer.byteLength > MAX_IMAGE_SIZE) {
@@ -49,7 +80,7 @@ export async function uploadPortfolioImage(
   const { error } = await supabaseAdmin.storage
     .from("portfolio")
     .upload(storagePath, fileBuffer, {
-      contentType: mimeType,
+      contentType: effectiveMime,
       upsert: false,
     });
 
@@ -65,7 +96,7 @@ export async function uploadPortfolioImage(
     path: storagePath,
     publicUrl: publicUrlData.publicUrl,
     originalName: originalFilename,
-    mimeType,
+    mimeType: effectiveMime,
     sizeBytes: fileBuffer.byteLength,
   };
 }
@@ -74,14 +105,15 @@ export async function uploadVaultFile(
   clientId: string,
   fileBuffer: Buffer | Uint8Array,
   originalFilename: string,
-  mimeType: string
+  mimeType?: string
 ): Promise<UploadResult> {
   const ext = originalFilename.split(".").pop()?.toLowerCase() || "bin";
+  const effectiveMime = normalizeImageMime(mimeType, ext);
 
-  const isImage = mimeType.startsWith("image/") || ALLOWED_IMAGE_EXTENSIONS.has(ext);
+  const isImage = (mimeType && mimeType.startsWith("image/")) || ALLOWED_IMAGE_EXTENSIONS.has(ext);
   if (isImage) {
-    if (!ALLOWED_IMAGE_EXTENSIONS.has(ext) || !ALLOWED_IMAGE_MIMES.has(mimeType)) {
-      throw new Error(`MIME and extension mismatch for image: .${ext} with ${mimeType}`);
+    if (!ALLOWED_IMAGE_EXTENSIONS.has(ext) || !ALLOWED_IMAGE_MIMES.has(effectiveMime)) {
+      throw new Error(`MIME and extension mismatch for image: .${ext} with ${effectiveMime}`);
     }
     if (fileBuffer.byteLength > MAX_IMAGE_SIZE) {
       throw new Error(`Image exceeds 10MB limit (${(fileBuffer.byteLength / (1024 * 1024)).toFixed(1)}MB)`);
@@ -98,7 +130,7 @@ export async function uploadVaultFile(
   const { error } = await supabaseAdmin.storage
     .from("client-vault")
     .upload(storagePath, fileBuffer, {
-      contentType: mimeType,
+      contentType: effectiveMime,
       upsert: false,
     });
 
@@ -109,7 +141,7 @@ export async function uploadVaultFile(
   return {
     path: storagePath,
     originalName: originalFilename,
-    mimeType,
+    mimeType: effectiveMime,
     sizeBytes: fileBuffer.byteLength,
   };
 }

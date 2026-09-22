@@ -441,16 +441,125 @@ export async function deleteProjectAction(
 }
 
 // ------------------------------------------------------------- Project Media Actions
-export async function uploadProjectMediaAction(
+export async function uploadProjectMediaBatchAction(
   formData: FormData
-): Promise<ActionResponse<MediaRow>> {
+): Promise<ActionResponse<MediaRow[]>> {
   try {
     const member = await requireMember();
 
     const projectId = formData.get("projectId") as string;
-    const file = formData.get("file") as File | null;
-    const altText = (formData.get("altText") as string)?.trim();
+    if (!projectId) {
+      return { ok: false, error: "Missing project ID" };
+    }
+
+    const project = await getProjectByIdAdmin(projectId);
+    if (!project || project.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
+
+    // Support both multiple ("files") and single ("file")
+    let rawFiles = formData.getAll("files") as File[];
+    if (rawFiles.length === 0) {
+      rawFiles = formData.getAll("file") as File[];
+    }
+    const validFiles = rawFiles.filter((f) => f && f.size > 0);
+
+    if (validFiles.length === 0) {
+      return { ok: false, error: "Please select at least one image file to upload." };
+    }
+
+    const inputAlt = (formData.get("altText") as string)?.trim();
     const caption = (formData.get("caption") as string)?.trim() || null;
+
+    let nextSort = await getNextMediaSortOrder(projectId);
+    const uploadedRows: MediaRow[] = [];
+    let firstPublicUrl: string | null = null;
+
+    for (let i = 0; i < validFiles.length; i++) {
+      const file = validFiles[i];
+      const cleanFileName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ").trim();
+
+      // Accessible alt text: user input if provided, or generated from project title + filename
+      let altText = inputAlt || `${project.title} - ${cleanFileName || "deliverable"}`;
+      if (inputAlt && validFiles.length > 1) {
+        altText = `${inputAlt} (${i + 1}/${validFiles.length})`;
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+
+      const uploadResult = await uploadPortfolioImage(
+        projectId,
+        buffer,
+        file.name,
+        file.type
+      );
+
+      const publicUrl = uploadResult.publicUrl || null;
+      if (!firstPublicUrl && publicUrl) {
+        firstPublicUrl = publicUrl;
+      }
+
+      const inserted = await addProjectMedia({
+        project_id: projectId,
+        storage_path: uploadResult.path,
+        public_url: publicUrl,
+        alt_text: altText,
+        caption,
+        kind: "image",
+        sort_order: nextSort++,
+      });
+
+      uploadedRows.push(inserted);
+
+      await recordAuditLog({
+        memberId: member.id,
+        action: "upload_project_media",
+        entity: "project_media",
+        entityId: inserted.id,
+        meta: { project_id: projectId, alt_text: altText, file_name: file.name },
+      });
+    }
+
+    // Auto-cover: If project has no cover image yet, automatically set first uploaded image as cover
+    if (!project.cover_url && firstPublicUrl) {
+      await updateProject(projectId, { cover_url: firstPublicUrl });
+    }
+
+    revalidatePath(`/panel/portfolio/${projectId}`);
+    revalidatePath(`/panel/portfolio`);
+    revalidatePath(`/work/${project.slug}`);
+    revalidatePath("/work");
+    revalidatePath("/");
+    revalidatePath("/", "layout");
+
+    return { ok: true, data: uploadedRows };
+  } catch (err) {
+    if (isRedirectError(err)) throw err;
+    const message = err instanceof Error ? err.message : "Failed to upload images";
+    return { ok: false, error: message };
+  }
+}
+
+export async function uploadProjectMediaAction(
+  formData: FormData
+): Promise<ActionResponse<MediaRow>> {
+  const batchRes = await uploadProjectMediaBatchAction(formData);
+  if (!batchRes.ok) {
+    return { ok: false, error: batchRes.error };
+  }
+  if (!batchRes.data || batchRes.data.length === 0) {
+    return { ok: false, error: "No image was uploaded" };
+  }
+  return { ok: true, data: batchRes.data[0] };
+}
+
+export async function uploadProjectCoverAction(
+  projectId: string,
+  formData: FormData
+): Promise<ActionResponse<ProjectRow>> {
+  try {
+    const member = await requireMember();
 
     if (!projectId) {
       return { ok: false, error: "Missing project ID" };
@@ -461,13 +570,9 @@ export async function uploadProjectMediaAction(
       return { ok: false, error: "Project not found." };
     }
 
+    const file = formData.get("file") as File | null;
     if (!file || file.size === 0) {
-      return { ok: false, error: "Please select an image file to upload." };
-    }
-
-    // MANDATORY ACCESSIBILITY REQUIREMENT: alt text cannot be empty!
-    if (!altText) {
-      return { ok: false, error: "Alt text is strictly required for every image. Please provide a description." };
+      return { ok: false, error: "Please select a cover image file to upload." };
     }
 
     const arrayBuffer = await file.arrayBuffer();
@@ -477,36 +582,82 @@ export async function uploadProjectMediaAction(
       projectId,
       buffer,
       file.name,
-      file.type || "image/jpeg"
+      file.type
     );
 
-    const nextSort = await getNextMediaSortOrder(projectId);
-
-    const inserted = await addProjectMedia({
-      project_id: projectId,
-      storage_path: uploadResult.path,
-      public_url: uploadResult.publicUrl || null,
-      alt_text: altText,
-      caption: caption || null,
-      kind: "image",
-      sort_order: nextSort,
+    const coverUrl = uploadResult.publicUrl || null;
+    const updated = await updateProject(projectId, {
+      cover_url: coverUrl,
+      updated_at: new Date().toISOString(),
     });
 
     await recordAuditLog({
       memberId: member.id,
-      action: "upload_project_media",
-      entity: "project_media",
-      entityId: inserted.id,
-      meta: { project_id: projectId, alt_text: altText },
+      action: "update_project",
+      entity: "projects",
+      entityId: projectId,
+      meta: { title: updated.title, cover_url: coverUrl },
     });
 
     revalidatePath(`/panel/portfolio/${projectId}`);
-    revalidatePath(`/work/${project.slug}`);
+    revalidatePath(`/panel/portfolio`);
+    revalidatePath(`/work/${updated.slug}`);
     revalidatePath("/work");
-    return { ok: true, data: inserted };
+    revalidatePath("/");
+    revalidatePath("/", "layout");
+
+    return { ok: true, data: updated };
   } catch (err) {
     if (isRedirectError(err)) throw err;
-    const message = err instanceof Error ? err.message : "Failed to upload image";
+    const message = err instanceof Error ? err.message : "Failed to upload cover image";
+    return { ok: false, error: message };
+  }
+}
+
+export async function setProjectCoverFromMediaAction(
+  projectId: string,
+  coverUrl: string
+): Promise<ActionResponse<ProjectRow>> {
+  try {
+    const member = await requireMember();
+
+    if (!projectId) {
+      return { ok: false, error: "Missing project ID" };
+    }
+
+    const project = await getProjectByIdAdmin(projectId);
+    if (!project || project.team_id !== member.teamId) {
+      return { ok: false, error: "Project not found." };
+    }
+
+    if (!coverUrl?.trim()) {
+      return { ok: false, error: "Invalid cover URL" };
+    }
+
+    const updated = await updateProject(projectId, {
+      cover_url: coverUrl.trim(),
+      updated_at: new Date().toISOString(),
+    });
+
+    await recordAuditLog({
+      memberId: member.id,
+      action: "update_project",
+      entity: "projects",
+      entityId: projectId,
+      meta: { title: updated.title, cover_url: coverUrl },
+    });
+
+    revalidatePath(`/panel/portfolio/${projectId}`);
+    revalidatePath(`/panel/portfolio`);
+    revalidatePath(`/work/${updated.slug}`);
+    revalidatePath("/work");
+    revalidatePath("/");
+    revalidatePath("/", "layout");
+
+    return { ok: true, data: updated };
+  } catch (err) {
+    if (isRedirectError(err)) throw err;
+    const message = err instanceof Error ? err.message : "Failed to set cover image";
     return { ok: false, error: message };
   }
 }

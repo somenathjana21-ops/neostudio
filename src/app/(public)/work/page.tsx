@@ -123,7 +123,12 @@ export default async function WorkPage({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
               {projects.map((project, idx) => {
                 const projectMedia = mediaMap[project.id] || [];
-                const secondMediaUrl = projectMedia[1]?.public_url;
+                const primaryUrl = project.cover_url || projectMedia[0]?.public_url;
+                const secondMediaUrl =
+                  projectMedia[1]?.public_url ||
+                  (project.cover_url && projectMedia[0]?.public_url && projectMedia[0].public_url !== project.cover_url
+                    ? projectMedia[0].public_url
+                    : undefined);
 
                 // Asymmetric masonry layout pattern:
                 // idx % 4 === 0: 7 cols (4:3)
@@ -174,12 +179,12 @@ export default async function WorkPage({
                       <div
                         className={`relative w-full ${aspectClass} border-b-3 border-ink bg-ink/5 overflow-hidden`}
                       >
-                        {project.cover_url ? (
+                        {primaryUrl ? (
                           <>
                             {/* Primary Cover Image */}
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={project.cover_url}
+                              src={primaryUrl}
                               alt={project.title}
                               className={`h-full w-full object-cover grayscale contrast-125 transition-all duration-300 ${
                                 secondMediaUrl

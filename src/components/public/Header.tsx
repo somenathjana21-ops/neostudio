@@ -4,7 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 
-export function Header() {
+interface HeaderProps {
+  badgeText?: string;
+}
+
+export function Header({ badgeText = "AVAILABLE FOR Q3/Q4" }: HeaderProps) {
   const pathname = usePathname();
 
   const navLinks = [
@@ -31,10 +35,12 @@ export function Header() {
           </Link>
 
           {/* Availability Pill */}
-          <div className="hidden lg:flex items-center gap-2 border-2 border-ink bg-paper-dark px-3 py-1 font-mono text-[11px] font-bold text-ink shadow-[2px_2px_0_0_var(--color-ink)]">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-acid border border-ink animate-pulse" />
-            <span>AVAILABLE FOR Q3/Q4</span>
-          </div>
+          {badgeText && badgeText.trim().length > 0 && (
+            <div className="hidden lg:flex items-center gap-2 border-2 border-ink bg-paper-dark px-3 py-1 font-mono text-[11px] font-bold text-ink shadow-[2px_2px_0_0_var(--color-ink)]">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-acid border border-ink animate-pulse" />
+              <span>{badgeText}</span>
+            </div>
+          )}
         </div>
 
         {/* Navigation & CTA */}

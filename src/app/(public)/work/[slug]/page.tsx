@@ -92,6 +92,7 @@ export default async function CaseStudyPage({
     ? project.accent
     : "acid") as SurfaceKey;
   const accentDef = SURFACES[accentKey];
+  const coverUrl = project.cover_url || media[0]?.public_url;
 
   return (
     <article className="min-h-screen bg-paper text-ink">
@@ -125,10 +126,10 @@ export default async function CaseStudyPage({
 
       {/* Full-Bleed Cover at 70vh */}
       <div className="relative h-[65vh] sm:h-[70vh] w-full border-b-3 border-ink bg-ink overflow-hidden">
-        {project.cover_url ? (
+        {coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={project.cover_url}
+            src={coverUrl}
             alt={project.title}
             className="h-full w-full object-cover grayscale contrast-125"
           />

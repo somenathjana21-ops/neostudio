@@ -22,7 +22,7 @@ export default function ContentEditorClient({
   initialContent,
 }: ContentEditorClientProps) {
   const [content, setContent] = useState(initialContent);
-  const [activeGroup, setActiveGroup] = useState<"home" | "about" | "contact" | "footer" | "testimonials">("home");
+  const [activeGroup, setActiveGroup] = useState<"header" | "home" | "about" | "contact" | "footer" | "testimonials">("header");
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -119,12 +119,21 @@ export default function ContentEditorClient({
       <div className="mb-6 flex flex-wrap border-b-3 border-ink gap-2 font-mono text-xs font-bold uppercase">
         <button
           type="button"
+          onClick={() => setActiveGroup("header")}
+          className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
+            activeGroup === "header" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
+          }`}
+        >
+          1. HEADER & BADGE (`site.header`)
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveGroup("home")}
           className={`border-t-3 border-x-3 border-ink px-4 py-2 min-h-[44px] inline-flex items-center cursor-pointer ${
             activeGroup === "home" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
-          1. HOMEPAGE (`home.*`)
+          2. HOMEPAGE (`home.*`)
         </button>
         <button
           type="button"
@@ -133,7 +142,7 @@ export default function ContentEditorClient({
             activeGroup === "about" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
-          2. MANIFESTO (`about.*`)
+          3. MANIFESTO (`about.*`)
         </button>
         <button
           type="button"
@@ -142,7 +151,7 @@ export default function ContentEditorClient({
             activeGroup === "contact" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
-          3. CONTACT (`contact.*`)
+          4. CONTACT (`contact.*`)
         </button>
         <button
           type="button"
@@ -151,7 +160,7 @@ export default function ContentEditorClient({
             activeGroup === "footer" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
-          4. GLOBAL FOOTER (`footer.*`)
+          5. GLOBAL FOOTER (`footer.*`)
         </button>
         <button
           type="button"
@@ -160,9 +169,75 @@ export default function ContentEditorClient({
             activeGroup === "testimonials" ? "bg-paper -mb-[3px] z-10" : "bg-paper-dark text-muted"
           }`}
         >
-          5. TESTIMONIALS (`home.testimonials`)
+          6. TESTIMONIALS (`home.testimonials`)
         </button>
       </div>
+
+      {/* ------------------------------------------------------------- HEADER */}
+      {activeGroup === "header" && (
+        <div className="space-y-6 max-w-4xl">
+          <div className="border-3 border-ink bg-paper p-5 shadow-[4px_4px_0_0_var(--color-ink)] space-y-4">
+            <div className="flex flex-wrap items-center justify-between border-b-2 border-ink pb-2 gap-2">
+              <div>
+                <span className="font-mono text-xs font-bold uppercase text-ink">
+                  TOP NAVIGATION BADGE (`site.header`)
+                </span>
+                <span className="block font-mono text-[10px] text-muted">
+                  Displays in the sticky top header bar across all public site pages
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleResetKey("site.header")}
+                disabled={savingKey === "site.header"}
+              >
+                RESET TO DEFAULT
+              </Button>
+            </div>
+
+            <div>
+              <label htmlFor="site-header-badge" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                TOP AVAILABILITY BADGE TEXT
+              </label>
+              <input
+                id="site-header-badge"
+                type="text"
+                value={content["site.header"].badgeText}
+                onChange={(e) =>
+                  setContent({
+                    ...content,
+                    "site.header": { ...content["site.header"], badgeText: e.target.value },
+                  })
+                }
+                className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink uppercase"
+                placeholder="AVAILABLE FOR Q3/Q4"
+              />
+              <span className="block font-mono text-[10px] text-muted mt-2">
+                Header Live Preview:
+              </span>
+              <div className="mt-2 inline-flex items-center gap-2 border-2 border-ink bg-paper-dark px-3 py-1 font-mono text-[11px] font-bold text-ink shadow-[2px_2px_0_0_var(--color-ink)]">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-acid border border-ink animate-pulse" />
+                <span>{content["site.header"].badgeText || "AVAILABLE FOR Q3/Q4"}</span>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <Button
+                type="button"
+                variant="solid"
+                size="sm"
+                onClick={() => handleSaveKey("site.header", content["site.header"])}
+                disabled={savingKey === "site.header"}
+                className="font-mono text-xs font-bold"
+              >
+                {savingKey === "site.header" ? "SAVING..." : "SAVE HEADER BADGE →"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ------------------------------------------------------------- HOMEPAGE */}
       {activeGroup === "home" && (
@@ -280,6 +355,25 @@ export default function ContentEditorClient({
                   }
                   className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs uppercase text-ink"
                 />
+              </div>
+            </div>
+
+            <div className="border-t border-ink/20 pt-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-mono text-[11px] font-bold uppercase text-ink block">
+                  TOP HEADER AVAILABILITY BADGE
+                </span>
+                <span className="font-mono text-[10px] text-muted">
+                  The &ldquo;AVAILABLE FOR Q3/Q4&rdquo; badge in the top navbar can be customized under the{" "}
+                  <button
+                    type="button"
+                    onClick={() => setActiveGroup("header")}
+                    className="underline text-electric font-bold hover:text-ink cursor-pointer"
+                  >
+                    1. HEADER & BADGE TAB
+                  </button>
+                  .
+                </span>
               </div>
             </div>
 
@@ -471,7 +565,7 @@ export default function ContentEditorClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="contact-blurb-email" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
-                  OFFICIAL STUDIO EMAIL
+                  PRIMARY EMAIL (DIRECT DISPATCH)
                 </label>
                 <input
                   id="contact-blurb-email"
@@ -484,6 +578,26 @@ export default function ContentEditorClient({
                     })
                   }
                   className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                  placeholder="hello@neostudio.dev"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-blurb-secondary-email" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                  SECONDARY EMAIL (COMMISSIONS / PRESS)
+                </label>
+                <input
+                  id="contact-blurb-secondary-email"
+                  type="email"
+                  value={content["contact.blurb"].secondaryEmail ?? ""}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      "contact.blurb": { ...content["contact.blurb"], secondaryEmail: e.target.value },
+                    })
+                  }
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                  placeholder="commissions@neostudio.dev"
                 />
               </div>
 
@@ -535,6 +649,24 @@ export default function ContentEditorClient({
                     setContent({
                       ...content,
                       "contact.blurb": { ...content["contact.blurb"], twitter: e.target.value },
+                    })
+                  }
+                  className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-blurb-github" className="block font-mono text-[11px] font-bold uppercase text-ink mb-1">
+                  GITHUB HANDLE
+                </label>
+                <input
+                  id="contact-blurb-github"
+                  type="text"
+                  value={content["contact.blurb"].github}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      "contact.blurb": { ...content["contact.blurb"], github: e.target.value },
                     })
                   }
                   className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2 font-mono text-xs text-ink"

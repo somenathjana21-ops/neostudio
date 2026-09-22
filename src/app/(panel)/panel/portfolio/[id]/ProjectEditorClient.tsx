@@ -9,7 +9,9 @@ import {
   updateProjectAction,
   togglePublishProjectAction,
   toggleFeaturedProjectAction,
-  uploadProjectMediaAction,
+  uploadProjectMediaBatchAction,
+  uploadProjectCoverAction,
+  setProjectCoverFromMediaAction,
   updateProjectMediaAction,
   reorderProjectMediaAction,
   deleteProjectMediaAction,
@@ -64,11 +66,20 @@ export default function ProjectEditorClient({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Upload Media State
-  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  // Sync mediaList when initialMedia prop updates from server revalidation
+  const [prevInitialMedia, setPrevInitialMedia] = useState(initialMedia);
+  if (initialMedia !== prevInitialMedia) {
+    setPrevInitialMedia(initialMedia);
+    setMediaList(initialMedia);
+  }
+
+  // Upload Media State (supports single or multiple images)
+  const [uploadFiles, setUploadFiles] = useState<File[]>([]);
   const [uploadAltText, setUploadAltText] = useState("");
   const [uploadCaption, setUploadCaption] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [settingCoverId, setSettingCoverId] = useState<string | null>(null);
 
   // Markdown live preview mode
   const [mdPreview, setMdPreview] = useState(false);
@@ -162,38 +173,91 @@ export default function ProjectEditorClient({
   // Media Manager Actions
   async function handleUploadMedia(e: React.FormEvent) {
     e.preventDefault();
-    if (!uploadFile) return;
-
-    // MANDATORY ALT TEXT CHECK
-    if (!uploadAltText.trim()) {
-      setErrorMessage("Accessibility requirement: Alt text is required for every uploaded image.");
-      return;
-    }
+    if (uploadFiles.length === 0) return;
 
     setIsUploading(true);
     setErrorMessage(null);
+    setSuccessMessage(null);
 
     try {
       const fd = new FormData();
       fd.append("projectId", project.id);
-      fd.append("file", uploadFile);
-      fd.append("altText", uploadAltText.trim());
+      for (const file of uploadFiles) {
+        fd.append("files", file);
+      }
+      if (uploadAltText.trim()) fd.append("altText", uploadAltText.trim());
       if (uploadCaption.trim()) fd.append("caption", uploadCaption.trim());
 
-      const res = await uploadProjectMediaAction(fd);
+      const res = await uploadProjectMediaBatchAction(fd);
       if (res.ok) {
-        setMediaList((prev) => [...prev, res.data]);
-        setUploadFile(null);
+        setMediaList((prev) => [...prev, ...res.data]);
+        if (!formData.coverUrl && res.data.length > 0 && res.data[0].public_url) {
+          setFormData((prev) => ({ ...prev, coverUrl: res.data[0].public_url || "" }));
+        }
+        setUploadFiles([]);
         setUploadAltText("");
         setUploadCaption("");
-        setSuccessMessage("Media uploaded successfully.");
+        setSuccessMessage(
+          res.data.length > 1
+            ? `${res.data.length} images uploaded to gallery successfully.`
+            : "Media uploaded to gallery successfully."
+        );
+        router.refresh();
       } else {
         setErrorMessage(res.error);
       }
     } catch {
-      setErrorMessage("Failed to upload media file.");
+      setErrorMessage("Failed to upload media files.");
     } finally {
       setIsUploading(false);
+    }
+  }
+
+  async function handleSetAsCover(media: MediaRow) {
+    if (!media.public_url) return;
+    setSettingCoverId(media.id);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      const res = await setProjectCoverFromMediaAction(project.id, media.public_url);
+      if (res.ok) {
+        setFormData((prev) => ({ ...prev, coverUrl: media.public_url || "" }));
+        setSuccessMessage("Project cover image updated.");
+        router.refresh();
+      } else {
+        setErrorMessage(res.error);
+      }
+    } catch {
+      setErrorMessage("Failed to set cover image.");
+    } finally {
+      setSettingCoverId(null);
+    }
+  }
+
+  async function handleUploadCover(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!e.target.files || !e.target.files[0]) return;
+    const file = e.target.files[0];
+    setIsUploadingCover(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await uploadProjectCoverAction(project.id, fd);
+      if (res.ok) {
+        setFormData((prev) => ({ ...prev, coverUrl: res.data.cover_url || "" }));
+        setSuccessMessage("Cover image uploaded and updated successfully.");
+        router.refresh();
+      } else {
+        setErrorMessage(res.error);
+      }
+    } catch {
+      setErrorMessage("Failed to upload cover image.");
+    } finally {
+      setIsUploadingCover(false);
+      e.target.value = "";
     }
   }
 
@@ -553,18 +617,53 @@ export default function ProjectEditorClient({
             />
           </div>
 
-          <div>
-            <label htmlFor="project-cover-url" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-              COVER IMAGE URL
-            </label>
-            <input
-              id="project-cover-url"
-              type="text"
-              value={formData.coverUrl}
-              onChange={(e) => setFormData({ ...formData, coverUrl: e.target.value })}
-              className="w-full min-h-[44px] border-2 border-ink bg-paper-dark p-2.5 font-mono text-xs text-ink"
-              placeholder="Storage public URL or /cover.jpg"
-            />
+          <div className="space-y-3 border-2 border-ink bg-paper-dark p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="project-cover-url" className="block font-mono text-xs font-bold uppercase text-ink">
+                COVER IMAGE
+              </label>
+              <label className="border-2 border-ink bg-paper px-3 py-1 font-mono text-xs font-bold text-ink uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5 cursor-pointer min-h-[36px] inline-flex items-center">
+                {isUploadingCover ? "UPLOADING COVER..." : "↑ UPLOAD COVER FILE"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/jpg"
+                  onChange={handleUploadCover}
+                  disabled={isUploadingCover}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {formData.coverUrl && (
+              <div className="flex items-center gap-4">
+                <div className="relative h-24 w-36 border-2 border-ink bg-paper overflow-hidden shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={formData.coverUrl}
+                    alt={`${formData.title} cover`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="font-mono text-xs text-muted">
+                  <span className="text-ink font-bold block mb-1">ACTIVE COVER PREVIEW</span>
+                  Shown on homepage hero strip, index archives, and case study header.
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="project-cover-url" className="block font-mono text-[10px] text-muted uppercase mb-1">
+                COVER IMAGE URL (DIRECT CDN LINK OR PATH)
+              </label>
+              <input
+                id="project-cover-url"
+                type="text"
+                value={formData.coverUrl}
+                onChange={(e) => setFormData({ ...formData, coverUrl: e.target.value })}
+                className="w-full min-h-[44px] border-2 border-ink bg-paper p-2.5 font-mono text-xs text-ink"
+                placeholder="Storage public URL or /cover.jpg"
+              />
+            </div>
           </div>
 
           <div className="space-y-2 border-2 border-ink bg-paper-dark p-3">
@@ -663,35 +762,58 @@ export default function ProjectEditorClient({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="media-upload-file" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                    SELECT IMAGE (JPG, PNG, WEBP ≤ 10MB)
+                    SELECT IMAGES (MULTIPLE ALLOWED, ≤ 10MB EACH)
                   </label>
                   <input
                     id="media-upload-file"
                     type="file"
-                    required
-                    accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/jpg"
                     onChange={(e) => {
-                      if (e.target.files && e.target.files[0]) {
-                        setUploadFile(e.target.files[0]);
+                      if (e.target.files && e.target.files.length > 0) {
+                        const arr = Array.from(e.target.files);
+                        setUploadFiles(arr);
+                        if (!uploadAltText && arr.length === 1) {
+                          const suggested = arr[0].name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ");
+                          setUploadAltText(`${formData.title} - ${suggested}`);
+                        }
+                      } else {
+                        setUploadFiles([]);
                       }
                     }}
-                    className="w-full min-h-[44px] border-2 border-ink bg-paper p-2 font-mono text-xs text-ink"
+                    className="w-full min-h-[44px] border-2 border-ink bg-paper p-2 font-mono text-xs text-ink file:mr-3 file:py-1 file:px-2.5 file:border-2 file:border-ink file:bg-paper-dark file:font-mono file:text-xs file:font-bold file:uppercase file:cursor-pointer hover:file:bg-acid"
                   />
+                  {uploadFiles.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-xs">
+                      <span className="border border-ink bg-acid px-1.5 py-0.5 font-bold text-ink">
+                        {uploadFiles.length} {uploadFiles.length === 1 ? "FILE" : "FILES"} READY
+                      </span>
+                      <span className="text-muted">
+                        Total: {(uploadFiles.reduce((acc, f) => acc + f.size, 0) / (1024 * 1024)).toFixed(2)} MB
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div>
                   <label htmlFor="media-upload-alt" className="block font-mono text-xs font-bold uppercase text-ink mb-1">
-                    ACCESSIBILITY ALT TEXT <span className="text-danger">* REQUIRED</span>
+                    ACCESSIBILITY ALT TEXT {uploadFiles.length > 1 ? "(OPTIONAL BASE)" : "(AUTO-GENERATED IF BLANK)"}
                   </label>
                   <input
                     id="media-upload-alt"
                     type="text"
-                    required
-                    placeholder="Describe image content for screen readers..."
+                    placeholder={
+                      uploadFiles.length > 1
+                        ? "Shared description (auto-numbered, or leave blank to use filenames)..."
+                        : "Describe image or leave blank to auto-generate from filename..."
+                    }
                     value={uploadAltText}
                     onChange={(e) => setUploadAltText(e.target.value)}
                     className="w-full min-h-[44px] border-2 border-ink bg-paper p-2 font-sans text-xs text-ink"
                   />
+                  <p className="mt-1 font-mono text-[10px] text-muted">
+                    If left blank, an accessible description is automatically derived from the file name and project title.
+                  </p>
                 </div>
               </div>
 
@@ -709,15 +831,33 @@ export default function ProjectEditorClient({
                 />
               </div>
 
-              <Button
-                type="submit"
-                variant="solid"
-                size="sm"
-                disabled={isUploading || !uploadFile || !uploadAltText.trim()}
-                className="font-mono text-xs font-bold"
-              >
-                {isUploading ? "UPLOADING TO CDN..." : "+ UPLOAD GALLERY ITEM"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="submit"
+                  variant="solid"
+                  size="sm"
+                  disabled={isUploading || uploadFiles.length === 0}
+                  className="font-mono text-xs font-bold"
+                >
+                  {isUploading
+                    ? `UPLOADING ${uploadFiles.length} ${uploadFiles.length === 1 ? "IMAGE" : "IMAGES"} TO CDN...`
+                    : `+ UPLOAD ${uploadFiles.length > 1 ? uploadFiles.length + " GALLERY ITEMS" : "GALLERY ITEM"}`}
+                </Button>
+
+                {uploadFiles.length > 0 && !isUploading && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUploadFiles([]);
+                      const input = document.getElementById("media-upload-file") as HTMLInputElement | null;
+                      if (input) input.value = "";
+                    }}
+                    className="font-mono text-xs text-muted hover:text-ink underline min-h-[44px] inline-flex items-center px-2 cursor-pointer"
+                  >
+                    CLEAR SELECTION
+                  </button>
+                )}
+              </div>
             </form>
           </div>
 
@@ -732,83 +872,109 @@ export default function ProjectEditorClient({
                 No gallery media uploaded yet. Use the upload box above to add project imagery.
               </div>
             ) : (
-              mediaList.map((media, index) => (
-                <div
-                  key={media.id}
-                  className="flex flex-wrap items-center justify-between gap-4 border-2 border-ink bg-paper p-3 shadow-[3px_3px_0_0_var(--color-ink)]"
-                >
-                  <div className="flex items-center gap-3 min-w-[260px]">
-                    {/* Reorder Up/Down */}
-                    <div className="flex flex-col gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleMediaMove(index, "up")}
-                        disabled={index === 0}
-                        className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
-                        title="Move Up"
-                        aria-label={`Move media item ${index + 1} up`}
-                      >
-                        ▲
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleMediaMove(index, "down")}
-                        disabled={index === mediaList.length - 1}
-                        className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
-                        title="Move Down"
-                        aria-label={`Move media item ${index + 1} down`}
-                      >
-                        ▼
-                      </button>
+              mediaList.map((media, index) => {
+                const isCover = formData.coverUrl === media.public_url;
+
+                return (
+                  <div
+                    key={media.id}
+                    className="flex flex-wrap items-center justify-between gap-4 border-2 border-ink bg-paper p-3 shadow-[3px_3px_0_0_var(--color-ink)]"
+                  >
+                    <div className="flex items-center gap-3 min-w-[280px]">
+                      {/* Reorder Up/Down */}
+                      <div className="flex flex-col gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleMediaMove(index, "up")}
+                          disabled={index === 0}
+                          className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
+                          title="Move Up"
+                          aria-label={`Move media item ${index + 1} up`}
+                        >
+                          ▲
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMediaMove(index, "down")}
+                          disabled={index === mediaList.length - 1}
+                          className="border border-ink bg-paper min-h-[44px] min-w-[44px] flex items-center justify-center font-mono text-xs font-bold hover:bg-acid disabled:opacity-20 cursor-pointer"
+                          title="Move Down"
+                          aria-label={`Move media item ${index + 1} down`}
+                        >
+                          ▼
+                        </button>
+                      </div>
+
+                      {/* Thumbnail preview */}
+                      <div className="h-16 w-24 border-2 border-ink bg-paper-dark overflow-hidden shrink-0 relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={media.public_url || ""}
+                          alt={media.alt_text || "Project Media"}
+                          className="h-full w-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.opacity = "0.3";
+                          }}
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-ink truncate max-w-[240px]">
+                            {media.caption || "Untitled Media"}
+                          </span>
+                          {isCover && (
+                            <span className="border border-ink bg-acid px-1.5 py-0.2 font-mono text-[9px] font-bold text-ink uppercase shadow-[1px_1px_0_0_var(--color-ink)]">
+                              ★ CURRENT COVER
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-mono text-[10px] text-muted truncate max-w-[280px]">
+                          ALT: &ldquo;{media.alt_text || "None"}&rdquo;
+                        </div>
+                        <div>
+                          {!isCover && media.public_url && (
+                            <button
+                              type="button"
+                              onClick={() => handleSetAsCover(media)}
+                              disabled={settingCoverId === media.id}
+                              className="border border-ink bg-paper-dark px-2 py-0.5 font-mono text-[10px] font-bold uppercase hover:bg-acid active:translate-x-0.5 active:translate-y-0.5 cursor-pointer min-h-[28px] inline-flex items-center"
+                            >
+                              {settingCoverId === media.id ? "SETTING COVER..." : "★ SET AS COVER"}
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Thumbnail preview */}
-                    <div className="h-14 w-20 border-2 border-ink bg-paper-dark overflow-hidden shrink-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={media.public_url || ""}
-                        alt={media.alt_text || "Project Media"}
-                        className="h-full w-full object-cover"
+                    {/* Alt text edit */}
+                    <div className="flex items-center gap-2">
+                      <input
+                        id={`media-alt-${media.id}`}
+                        aria-label={`Edit alt text for ${media.caption || "media item"}`}
+                        type="text"
+                        defaultValue={media.alt_text || ""}
+                        onBlur={(e) => {
+                          if (e.target.value !== media.alt_text) {
+                            handleUpdateMediaAlt(media, e.target.value);
+                          }
+                        }}
+                        className="border border-ink bg-paper-dark p-2 min-h-[44px] font-sans text-xs text-ink w-48"
+                        title="Edit alt text"
                       />
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="font-mono text-xs font-bold text-ink truncate max-w-[260px]">
-                        {media.caption || "Untitled Media"}
-                      </div>
-                      <div className="font-mono text-[10px] text-muted truncate max-w-[260px]">
-                        ALT: &ldquo;{media.alt_text || "None"}&rdquo;
-                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteMedia(media)}
+                        className="font-mono text-xs font-bold text-danger hover:bg-danger hover:text-paper min-h-[44px] min-w-[44px]"
+                      >
+                        REMOVE ✕
+                      </Button>
                     </div>
                   </div>
-
-                  {/* Alt text edit */}
-                  <div className="flex items-center gap-2">
-                    <input
-                      id={`media-alt-${media.id}`}
-                      aria-label={`Edit alt text for ${media.caption || "media item"}`}
-                      type="text"
-                      defaultValue={media.alt_text || ""}
-                      onBlur={(e) => {
-                        if (e.target.value !== media.alt_text) {
-                          handleUpdateMediaAlt(media, e.target.value);
-                        }
-                      }}
-                      className="border border-ink bg-paper-dark p-2 min-h-[44px] font-sans text-xs text-ink w-48"
-                      title="Edit alt text"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDeleteMedia(media)}
-                      className="font-mono text-xs font-bold text-danger hover:bg-danger hover:text-paper min-h-[44px] min-w-[44px]"
-                    >
-                      REMOVE ✕
-                    </Button>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
