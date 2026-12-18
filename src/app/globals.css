@@ -109,6 +109,18 @@
   outline-offset: 2px;
 }
 
+/* Public editorial scope (plan §5): 2px focus, cobalt on light, acid on dark.
+   Unlayered on purpose — it must beat both the brutalist base ring and any
+   utility-class ring inside (public). Dark sections opt in via .ed-focus-dark. */
+[data-editorial] :focus-visible {
+  outline: 2px solid var(--color-ed-cobalt);
+  outline-offset: 2px;
+}
+
+[data-editorial] .ed-focus-dark :focus-visible {
+  outline-color: var(--color-ed-acid);
+}
+
 .ed-work-polarity-toggle {
   position: fixed;
   top: 4.5rem;
@@ -173,6 +185,65 @@
   .group:focus-visible .ed-hover-open {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Home hero arc (Phase 5). Plate terminal geometry lives in the component's
+   inline left/top — the composed row IS the SSR / no-JS / mobile / reduced-
+   motion state. Motion lives only in `transform` (framer-motion MotionValues,
+   compositor-only) and is neutralised below on mobile and reduced-motion, so
+   no mode state and no hydration layout flip are needed. Desktop: 200vh track
+   + sticky 100svh stage. */
+.ed-hero-track {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .ed-hero-track {
+    height: 200vh;
+  }
+
+  .ed-hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 640px;
+    overflow: clip;
+  }
+
+  .ed-hero-band {
+    position: relative;
+    height: clamp(300px, 42vh, 500px);
+  }
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .ed-hero-track {
+    height: auto !important;
+  }
+
+  .ed-hero-stage {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .ed-hero-plate-motion {
+    transform: none !important;
+  }
+}
+
+/* Perspective deck: mobile/tablet remains a readable static grid; the
+   overlapping perspective stack starts at the desktop breakpoint. */
+@media (min-width: 768px) {
+  .ed-deck-stack {
+    perspective: 1400px;
+  }
+
+  .ed-deck-card {
+    transform: translate(-50%, -50%) translateX(var(--deck-x))
+      translateZ(var(--deck-z)) rotateY(var(--deck-rotate)) scale(var(--deck-scale));
   }
 }
 

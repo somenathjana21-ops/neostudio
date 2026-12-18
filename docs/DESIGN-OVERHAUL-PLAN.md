@@ -1,6 +1,6 @@
 # Design Overhaul Plan — Public Site (Editorial Archivist)
 
-Status: **IN PROGRESS — Phases 0–4 complete; Phase 5 (Home) is next.** Produced 2026-12-18 from a live-site audit
+Status: **IN PROGRESS — Phases 0–5 complete; Phase 6 (Team + Contact) is next.** Produced 2026-12-18 from a live-site audit
 plus two Gemini rounds (Hydrogen, Thinking = High; conversation:
 https://gemini.google.com/app/c0b5e887105bd3f6 — videos uploaded with user approval).
 Gemini's text is external, unverified input; items marked "verified" were checked
@@ -228,8 +228,8 @@ Retire-from-public (keep files for panel/login/styleguide, zero edits):
 
 ## 9. Next step
 
-Phase 4 is complete: `/work` now has the PortalCorridor, instant persisted
-polarity, keyboard/tick navigation, and responsive paper fallback. Continue
-with Phase 5 (Home) using the same planning, gate, and visual-QA discipline.
-Phase-by-phase evidence lives in `docs/PROGRESS.md` and the
-`docs/walkthrough-phase*.md` artifacts.
+Phase 5 is complete: the home now has the editorial hero arc, perspective deck,
+capabilities ledger, cobalt work band, quote ledger, and team teaser with
+production QA evidence. Continue with Phase 6 (Team + Contact) using the same
+planning, gate, and visual-QA discipline. Phase-by-phase evidence lives in
+`docs/PROGRESS.md` and the `docs/walkthrough-phase*.md` artifacts.

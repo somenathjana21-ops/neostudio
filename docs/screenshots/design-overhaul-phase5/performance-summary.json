@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-18",
+  "target": "/",
+  "server": "Next.js production build",
+  "browser": "Headless Edge via Lighthouse 13.9.0",
+  "lighthouse": {
+    "desktop": {
+      "report": "docs/screenshots/design-overhaul-phase5/performance/lighthouse-desktop.json",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 240,
+      "cls": 0
+    },
+    "mobile": {
+      "report": "docs/screenshots/design-overhaul-phase5/performance/lighthouse-mobile.json",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 881,
+      "cls": 0
+    }
+  },
+  "measurement": "Lighthouse is authoritative for LCP. The CDP capture records CLS only because its former LCP observer continued reporting after scroll-driven screenshots rather than representing load performance."
+}

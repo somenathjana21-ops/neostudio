@@ -80,7 +80,7 @@ export function WorkIndexView({ projects, layout }: WorkIndexViewProps) {
               slotAspect="4 / 3"
               contained
               surface="work"
-              priority={i === 0}
+              preload={i === 0}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
             <div className="mt-4 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--work-muted)]">

@@ -10,6 +10,14 @@ export const heroContentSchema = z.object({
   line3: z.string().default("COLLECTIVE"),
   sticker: z.string().default("AVAILABLE FOR PROJECTS"),
   metaLabel: z.string().default("EST. 2026 // GLOBAL ASYNC"),
+  /**
+   * Editorial (public) hero copy — additive optional fields, plan §3.13.
+   * `*word*` markers render as italic serif focal words. The public home falls
+   * back to code defaults until these are set; panel form exposure is deferred
+   * to the panel overhaul (recorded in docs/PROGRESS.md).
+   */
+  editorialHeadline: z.string().optional(),
+  editorialSubcopy: z.string().optional(),
 });
 
 export const introContentSchema = z.object({

@@ -1,0 +1,465 @@
+{
+  "widths": {
+    "375": {
+      "overflow": 0,
+      "scrollMetrics": {
+        "cls": 0
+      },
+      "loadMetrics": {
+        "cls": 0
+      }
+    },
+    "768": {
+      "overflow": -15,
+      "scrollMetrics": {
+        "cls": 0
+      },
+      "loadMetrics": {
+        "cls": 0
+      }
+    },
+    "1440": {
+      "overflow": -15,
+      "scrollMetrics": {
+        "cls": 0
+      },
+      "loadMetrics": {
+        "cls": 0
+      }
+    }
+  },
+  "reducedMotion": {
+    "trackHeight": 943,
+    "stagePosition": "static"
+  },
+  "overlay": {
+    "cardClicked": "/work/firesense-company",
+    "overlayPresent": true,
+    "overlayText": "×01 / 05· 2025FIRESENSE WEBSITEA high-impact e-commerce website designed for Fir",
+    "overlayOpacity": "1",
+    "panelBackground": "rgb(244, 242, 236)",
+    "imageComplete": true,
+    "imageNaturalWidth": 791,
+    "imageSrc": "http://localhost:3017/_next/image?url=https%3A%2F%2Fzqjjohaubpxhaoqaiygl.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fportfolio%2Fprojects%2F30ba8e3f-181c-4790-8a54-dde6c949516a%2Fe9b3e2e6-67c3-4460-8327-a11363975d7e.webp&w=1080&q=75",
+    "overlayGone": true,
+    "focusReturned": true,
+    "focusHref": "/work/firesense-company"
+  },
+  "keyboard": {
+    "tag": "A",
+    "href": "/work/luxe-cp",
+    "outlineWidth": "2px",
+    "outlineStyle": "solid",
+    "inHeroBand": true
+  },
+  "consoleErrors": [],
+  "mediaChecks": {
+    "home-1440-hero-cluster.png": [
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ],
+    "home-1440-hero-mid.png": [
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ],
+    "home-1440-hero-row.png": [
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ],
+    "home-1440-deck.png": [
+      {
+        "complete": true,
+        "naturalWidth": 340
+      },
+      {
+        "complete": true,
+        "naturalWidth": 239
+      },
+      {
+        "complete": true,
+        "naturalWidth": 239
+      },
+      {
+        "complete": true,
+        "naturalWidth": 340
+      },
+      {
+        "complete": true,
+        "naturalWidth": 340
+      }
+    ],
+    "home-1440-capabilities.png": [
+      {
+        "complete": true,
+        "naturalWidth": 662
+      },
+      {
+        "complete": true,
+        "naturalWidth": 397
+      }
+    ],
+    "home-1440-cobalt.png": [
+      {
+        "complete": true,
+        "naturalWidth": 662
+      },
+      {
+        "complete": true,
+        "naturalWidth": 397
+      },
+      {
+        "complete": true,
+        "naturalWidth": 397
+      },
+      {
+        "complete": true,
+        "naturalWidth": 662
+      }
+    ],
+    "home-1440-quotes.png": [],
+    "home-1440-team.png": [
+      {
+        "complete": true,
+        "naturalWidth": 736
+      }
+    ],
+    "home-768-hero-cluster.png": [
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ],
+    "home-768-hero-mid.png": [
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ],
+    "home-768-hero-row.png": [
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ],
+    "home-768-deck.png": [
+      {
+        "complete": true,
+        "naturalWidth": 614
+      },
+      {
+        "complete": true,
+        "naturalWidth": 432
+      },
+      {
+        "complete": true,
+        "naturalWidth": 432
+      },
+      {
+        "complete": true,
+        "naturalWidth": 614
+      },
+      {
+        "complete": true,
+        "naturalWidth": 614
+      }
+    ],
+    "home-768-capabilities.png": [
+      {
+        "complete": true,
+        "naturalWidth": 353
+      },
+      {
+        "complete": true,
+        "naturalWidth": 353
+      },
+      {
+        "complete": true,
+        "naturalWidth": 353
+      },
+      {
+        "complete": true,
+        "naturalWidth": 353
+      }
+    ],
+    "home-768-cobalt.png": [
+      {
+        "complete": true,
+        "naturalWidth": 353
+      },
+      {
+        "complete": true,
+        "naturalWidth": 353
+      },
+      {
+        "complete": true,
+        "naturalWidth": 353
+      },
+      {
+        "complete": true,
+        "naturalWidth": 353
+      },
+      {
+        "complete": true,
+        "naturalWidth": 353
+      }
+    ],
+    "home-768-quotes.png": [],
+    "home-768-team.png": [
+      {
+        "complete": true,
+        "naturalWidth": 736
+      }
+    ],
+    "home-375-hero-cluster.png": [
+      {
+        "complete": true,
+        "naturalWidth": 270
+      },
+      {
+        "complete": true,
+        "naturalWidth": 189
+      },
+      {
+        "complete": true,
+        "naturalWidth": 189
+      },
+      {
+        "complete": true,
+        "naturalWidth": 270
+      },
+      {
+        "complete": true,
+        "naturalWidth": 270
+      }
+    ],
+    "home-375-hero-strip.png": [
+      {
+        "complete": true,
+        "naturalWidth": 270
+      },
+      {
+        "complete": true,
+        "naturalWidth": 189
+      },
+      {
+        "complete": true,
+        "naturalWidth": 189
+      },
+      {
+        "complete": true,
+        "naturalWidth": 270
+      },
+      {
+        "complete": true,
+        "naturalWidth": 270
+      },
+      {
+        "complete": true,
+        "naturalWidth": 299
+      }
+    ],
+    "home-375-deck.png": [
+      {
+        "complete": true,
+        "naturalWidth": 299
+      },
+      {
+        "complete": true,
+        "naturalWidth": 210
+      }
+    ],
+    "home-375-capabilities.png": [
+      {
+        "complete": true,
+        "naturalWidth": 375
+      }
+    ],
+    "home-375-cobalt.png": [
+      {
+        "complete": true,
+        "naturalWidth": 375
+      },
+      {
+        "complete": true,
+        "naturalWidth": 225
+      }
+    ],
+    "home-375-quotes.png": [],
+    "home-375-team.png": [
+      {
+        "complete": true,
+        "naturalWidth": 736
+      }
+    ],
+    "home-1440-reduced-motion.png": [
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 161
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ],
+    "home-1440-overlay-open.png": [
+      {
+        "complete": true,
+        "naturalWidth": 662
+      },
+      {
+        "complete": true,
+        "naturalWidth": 397
+      },
+      {
+        "complete": true,
+        "naturalWidth": 791
+      }
+    ],
+    "home-1440-overlay-closed.png": [
+      {
+        "complete": true,
+        "naturalWidth": 662
+      },
+      {
+        "complete": true,
+        "naturalWidth": 397
+      }
+    ],
+    "home-1440-keyboard-focus.png": [
+      {
+        "complete": true,
+        "naturalWidth": 218
+      },
+      {
+        "complete": true,
+        "naturalWidth": 138
+      },
+      {
+        "complete": true,
+        "naturalWidth": 138
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      },
+      {
+        "complete": true,
+        "naturalWidth": 230
+      }
+    ]
+  }
+}

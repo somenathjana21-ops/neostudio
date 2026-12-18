@@ -72,6 +72,15 @@ None. Full scope from `05-FEATURES.md` and `06-BUILD-PLAN.md` has been delivered
 ## Minor findings, unfixed
 None.
 
+## Design overhaul — Phase 5 Home (2026-12-18)
+
+- Replaced the brutalist home with the editorial home: paper serif hero, 200vh desktop cluster-to-row project arc, mobile scroll-snap strip, reduced-motion static row, manifesto + perspective deck, discipline/KPI band, cobalt selected-work band, quote ledger, and team teaser. All metrics and records use real site content and Supabase data.
+- Added optional `home.hero` editorial headline/subcopy fields without changing the panel form or existing content shape. Code fallbacks keep the public hero populated until a future panel update exposes those fields.
+- QA fixes: broken team avatars now fall back to a monogram; the mobile perspective deck became a static grid so links are not covered; the shared project overlay now mounts and unmounts deterministically; the overlay cover loads eagerly; Next.js 16's deprecated image `priority` prop was replaced with `preload`/`eager` handling.
+- QA: production-build Chromium captures at 375/768/1440 for hero stops, every home section, mobile strip, reduced motion, overlay open/close, keyboard focus, and full pages in `docs/screenshots/design-overhaul-phase5/`. Final capture: every visible image completed with non-zero natural width before each screenshot, no horizontal overflow, no console/runtime/hydration errors, overlay removed on Escape, focus returned to the exact card, and hero focus showed a computed 2px ring.
+- Performance: Lighthouse desktop 100 performance/100 accessibility, LCP 240ms, CLS 0; mobile 100/100, LCP 881ms, CLS 0. Reports and summary are in `docs/screenshots/design-overhaul-phase5/performance/`.
+- Gate: `npm run verify` exit 0; invariant checks passed with the documented pre-existing exceptions for Next.js `"use server"` directive ordering and the intentionally public inquiry action. Independent art-director re-audit: **PASS** across all 30 refreshed captures; independent gatekeeper build/invariant report reviewed. NOT VERIFIED: native Safari/Firefox, exact sustained 60fps on physical iOS hardware, physical-iOS viewport-bar jumps, and an authenticated `/panel` pixel diff. Walkthrough: `docs/walkthrough-phase5-home.md`.
+
 ## Design overhaul — Phase 4 PortalCorridor + polarity (2026-12-18)
 
 - Added the desktop `/work` Portal-Frame Z-Depth Corridor: sticky `100svh` stage, 450vh five-project track, CSS 3-D receding frames, mixed-ratio plates, lower-left HUD, tick rail, pointer hover-open pill, and discrete archive index. Plate transforms/opacity/camera drift remain MotionValues; React state updates only when the active project changes.

@@ -202,7 +202,7 @@ export default async function CaseStudyPage({
           width={coverIsMatched ? matchedCover.width : null}
           height={coverIsMatched ? matchedCover.height : null}
           slotAspect="16 / 10"
-          priority
+          preload
           sizes="(max-width: 768px) 100vw, 1440px"
         />
       </div>

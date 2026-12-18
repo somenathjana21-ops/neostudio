@@ -23,6 +23,7 @@ export default async function PublicLayout({
 
   return (
     <div
+      data-editorial
       className={`${instrumentSerif.variable} min-h-screen flex flex-col bg-ed-paper text-ed-ink font-body selection:bg-ed-cobalt selection:text-ed-paper`}
     >
       <a

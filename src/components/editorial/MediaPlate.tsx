@@ -18,7 +18,10 @@ interface MediaPlateProps {
   dark?: boolean;
   /** Use the live /work surface tokens so polarity changes need no remount. */
   surface?: "editorial" | "work";
-  priority?: boolean;
+  /** Preload when the plate is known to be above the fold. */
+  preload?: boolean;
+  /** Load immediately when the plate mounts outside the normal page flow. */
+  eager?: boolean;
   sizes?: string;
   /** Force the slot aspect (e.g. "4 / 3" grid, "16 / 10" hero) instead of natural. */
   slotAspect?: string;
@@ -36,7 +39,8 @@ export function MediaPlate({
   contained = false,
   dark = false,
   surface = "editorial",
-  priority = false,
+  preload = false,
+  eager = false,
   sizes = "(max-width: 768px) 100vw, 50vw",
   slotAspect,
   className = "",
@@ -65,7 +69,9 @@ export function MediaPlate({
           alt={alt}
           fill
           sizes={sizes}
-          priority={priority}
+          preload={preload}
+          loading={eager ? "eager" : undefined}
+          fetchPriority={eager ? "high" : undefined}
           onError={() => setFailed(true)}
           className={useContain ? "object-contain" : "object-cover"}
         />

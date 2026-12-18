@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { EditorialProjectView } from "@/lib/server/editorialProjects";
 import { formatIndex } from "@/lib/editorial/format";
 import { MediaPlate } from "./MediaPlate";
@@ -35,7 +34,6 @@ interface ProjectOverlayHostProps {
 
 export function ProjectOverlayHost({ projects, children }: ProjectOverlayHostProps) {
   const [current, setCurrent] = useState<EditorialProjectView | null>(null);
-  const reduced = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const pushedRef = useRef(false);
@@ -143,15 +141,14 @@ export function ProjectOverlayHost({ projects, children }: ProjectOverlayHostPro
   return (
     <ProjectOverlayContext.Provider value={{ openProject }}>
       {children}
-      <AnimatePresence>
-        {current && (
-          <div
-            role="dialog"
-            data-editorial-overlay
-            aria-modal="true"
-            aria-label={current.title}
-            className="fixed inset-0 z-50 flex items-center justify-center sm:p-6"
-          >
+      {current && (
+        <div
+          role="dialog"
+          data-editorial-overlay
+          aria-modal="true"
+          aria-label={current.title}
+          className="fixed inset-0 z-50 flex items-center justify-center sm:p-6"
+        >
             <button
               type="button"
               aria-label="Close preview"
@@ -159,13 +156,10 @@ export function ProjectOverlayHost({ projects, children }: ProjectOverlayHostPro
               onClick={close}
               className="absolute inset-0 bg-ed-obsidian/80 backdrop-blur-md"
             />
-            <motion.div
+            <div
               ref={panelRef}
+              data-overlay-panel
               tabIndex={-1}
-              initial={{ opacity: 0, scale: reduced ? 1 : 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: reduced ? 1 : 0.98 }}
-              transition={{ duration: reduced ? 0 : 0.18, ease: [0.2, 0.8, 0.2, 1] }}
               className="relative grid max-h-[100svh] w-full max-w-5xl overflow-y-auto bg-ed-paper text-ed-ink shadow-ed-ambient outline-none sm:max-h-[90svh] lg:grid-cols-[58%_42%]"
             >
               <button
@@ -188,6 +182,7 @@ export function ProjectOverlayHost({ projects, children }: ProjectOverlayHostPro
                   height={current.coverHeight}
                   slotAspect="4 / 3"
                   contained
+                  eager
                   sizes="(max-width: 768px) 100vw, 58vw"
                 />
               </div>
@@ -271,10 +266,9 @@ export function ProjectOverlayHost({ projects, children }: ProjectOverlayHostPro
                   )}
                 </div>
               </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+            </div>
+        </div>
+      )}
     </ProjectOverlayContext.Provider>
   );
 }
