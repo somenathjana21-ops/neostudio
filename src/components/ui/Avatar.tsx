@@ -4,6 +4,17 @@ import { useState } from "react";
 import Image from "next/image";
 import { type SurfaceKey, SURFACES } from "@/lib/shared/palette";
 
+// next/image rejects unconfigured remote hosts at render; user-supplied
+// avatar URLs can be any host, so only local and Supabase sources use it.
+function isOptimizableSrc(src: string): boolean {
+  if (src.startsWith("/") && !src.startsWith("//")) return true;
+  try {
+    return new URL(src).hostname.endsWith(".supabase.co");
+  } catch {
+    return false;
+  }
+}
+
 export interface AvatarProps {
   src?: string | null;
   alt: string;
@@ -41,14 +52,24 @@ export function Avatar({
       className="relative flex items-center justify-center shrink-0 overflow-hidden font-mono font-bold select-none"
     >
       {src && !error ? (
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={`${sizePx}px`}
-          className="object-cover"
-          onError={() => setError(true)}
-        />
+        isOptimizableSrc(src) ? (
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={`${sizePx}px`}
+            className="object-cover"
+            onError={() => setError(true)}
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- external avatar host is user-supplied
+          <img
+            src={src}
+            alt={alt}
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={() => setError(true)}
+          />
+        )
       ) : (
         <span
           style={{ fontSize: `${sizePx * 0.45}px` }}
