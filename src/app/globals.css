@@ -139,6 +139,100 @@
   perspective-origin: 50% 46%;
 }
 
+/* Home 3-D Spatial Gallery Chamber (pure CSS 3-D + framer-motion MotionValues).
+   Discrete polarity vars avoid sluggish mid-grey transitions and keep AA contrast. */
+[data-spatial-polarity="dark"] {
+  --spatial-bg: var(--color-ed-obsidian);
+  --spatial-fg: var(--color-ed-paper);
+  --spatial-muted: var(--color-ed-paper-muted);
+  --spatial-surface: var(--color-ed-charcoal);
+  --spatial-grid: rgb(244 242 236 / 0.21);
+  --spatial-grid-strong: rgb(244 242 236 / 0.34);
+  --spatial-focus: var(--color-ed-acid);
+  --spatial-chip-bg: var(--color-ed-acid);
+  --spatial-chip-fg: var(--color-ed-ink);
+}
+
+[data-spatial-polarity="light"] {
+  --spatial-bg: var(--color-ed-paper);
+  --spatial-fg: var(--color-ed-ink);
+  --spatial-muted: var(--color-ed-ink-muted);
+  --spatial-surface: var(--color-ed-stone);
+  --spatial-grid: rgb(17 17 16 / 0.16);
+  --spatial-grid-strong: rgb(17 17 16 / 0.28);
+  --spatial-focus: var(--color-ed-cobalt);
+  --spatial-chip-bg: var(--color-ed-obsidian);
+  --spatial-chip-fg: var(--color-ed-paper);
+}
+
+[data-spatial-polarity] :focus-visible {
+  outline: 2px solid var(--spatial-focus);
+  outline-offset: 2px;
+}
+
+.ed-spatial-grid-wall-left {
+  background-image:
+    linear-gradient(to right, var(--spatial-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--spatial-grid) 1px, transparent 1px);
+  background-size: 112px 112px;
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, black 42%, black 100%);
+  mask-image: linear-gradient(to left, transparent 0%, black 42%, black 100%);
+}
+
+.ed-spatial-grid-wall-right {
+  background-image:
+    linear-gradient(to right, var(--spatial-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--spatial-grid) 1px, transparent 1px);
+  background-size: 112px 112px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 42%, black 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 42%, black 100%);
+}
+
+.ed-spatial-grid-floor {
+  background-image:
+    linear-gradient(to right, var(--spatial-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--spatial-grid) 1px, transparent 1px);
+  background-size: 112px 112px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 42%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 42%, black 100%);
+}
+
+.ed-spatial-grid-ceiling {
+  background-image:
+    linear-gradient(to right, var(--spatial-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--spatial-grid) 1px, transparent 1px);
+  background-size: 112px 112px;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 42%, black 100%);
+  mask-image: linear-gradient(to top, transparent 0%, black 42%, black 100%);
+}
+
+.ed-spatial-vignette {
+  background: radial-gradient(
+    ellipse 90% 85% at 50% 50%,
+    transparent 62%,
+    var(--spatial-bg) 100%
+  );
+}
+
+.ed-spatial-perspective {
+  perspective: 760px;
+  perspective-origin: 50% 48%;
+}
+
+.ed-spatial-fallback {
+  display: none;
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .ed-spatial-track {
+    display: none !important;
+  }
+
+  .ed-spatial-fallback {
+    display: block !important;
+  }
+}
+
 /* /work responsive fallback: the corridor is desktop-only; mobile and
    reduced-motion users always receive the paper Index/Ledger. */
 .ed-work-index-fallback {

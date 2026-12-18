@@ -1,0 +1,14 @@
+{
+  "overflow1440": false,
+  "trackMetrics": {
+    "top": 2752,
+    "height": 4140,
+    "vh": 900
+  },
+  "overlayOpenFrom3D": true,
+  "overlayClosedOnEsc": true,
+  "overflow768": false,
+  "overflow375": false,
+  "reducedFallbackVisible": true,
+  "consoleErrors": []
+}

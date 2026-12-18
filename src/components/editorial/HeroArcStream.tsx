@@ -126,7 +126,7 @@ export function HeroArcStream({ headline, subcopy, metaLabel, projects }: HeroAr
       <div className="ed-hero-stage">
         <div className="mx-auto flex h-full max-w-[1440px] flex-col px-4 pt-24 sm:px-8 md:justify-between md:pt-0">
           {/* Headline band — the plate band never overlaps this region */}
-          <div className="md:pt-[13vh]">
+          <div className="md:pt-[10vh]">
             {metaLabel && metaLabel.trim().length > 0 && (
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
                 {metaLabel}
@@ -143,9 +143,20 @@ export function HeroArcStream({ headline, subcopy, metaLabel, projects }: HeroAr
                 ),
               )}
             </h1>
-            <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-ed-ink-muted sm:text-lg">
-              {subcopy}
-            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <p className="max-w-[52ch] text-base leading-relaxed text-ed-ink-muted sm:text-lg">
+                {subcopy}
+              </p>
+              {total >= 3 && (
+                <a
+                  href="#spatial-gallery"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-ed-hairline-light px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink transition-colors hover:border-ed-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt"
+                >
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ed-cobalt" />
+                  Enter 3D gallery ↓
+                </a>
+              )}
+            </div>
           </div>
 
           {/* Plate band — composed row on paper, scroll-snap strip on mobile */}

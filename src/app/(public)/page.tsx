@@ -7,6 +7,7 @@ import { ProjectOverlayHost } from "@/components/editorial/ProjectOverlayHost";
 import { HeroArcStream } from "@/components/editorial/HeroArcStream";
 import { PerspectiveDeck } from "@/components/editorial/PerspectiveDeck";
 import { CapabilitiesBand } from "@/components/editorial/CapabilitiesBand";
+import { HomeSpatialGallery } from "@/components/editorial/HomeSpatialGallery";
 import { SelectedWorkCobalt } from "@/components/editorial/SelectedWorkCobalt";
 import { QuoteLedger } from "@/components/editorial/QuoteLedger";
 import { TeamTeaser } from "@/components/editorial/TeamTeaser";
@@ -81,6 +82,8 @@ export default async function HomePage() {
         sinceYear={sinceYear}
         statusLabel={badgeContent.badgeText}
       />
+
+      <HomeSpatialGallery projects={all} />
 
       <SelectedWorkCobalt
         projects={all.slice(0, 8)}
