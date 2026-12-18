@@ -1,51 +1,55 @@
-# Implementation Plan — Design Overhaul Phase 5 (Home)
+# Implementation Plan — Design Overhaul Phase 6 (Team + Contact)
 
 ## Scope
 
-Replace the brutalist public home with the Editorial Archivist home described in `docs/DESIGN-OVERHAUL-PLAN.md` §4 and §6 Phase 5. Use real site content and Supabase project/team data; keep the existing public shell and inquiry flow.
+Replace the brutalist `/team` and `/contact` routes with the Editorial Archivist system from `docs/DESIGN-OVERHAUL-PLAN.md` §4 and §6 Phase 6. Reuse the real public-team query and the existing inquiry action. Do not add schema fields or a visual-only inquiry type.
+
+## Design direction
+
+- **Team:** paper serif opening, asymmetric roster intro, 1/2/3-column 4:5 portrait grid, mono skills, safe social links, obsidian three-row Process Ledger, cobalt CTA.
+- **Contact:** 45/55 desktop split — editorial studio copy left, underline form right; stack at mobile. Budget choices are native radio pills. Errors use the flare token; success replaces the form.
+- **Data:** member names, headlines, bios, skills, avatars, and socials remain query-backed. Process copy is static editorial content because no process key exists.
 
 ## Files
 
 ### Create
 
-- `src/components/editorial/HeroArcStream.tsx` — paper serif hero, desktop cluster-to-row scroll arc, mobile scroll-snap strip, reduced-motion row.
-- `src/components/editorial/PerspectiveDeck.tsx` — manifesto plus responsive perspective/static project deck.
-- `src/components/editorial/CapabilitiesBand.tsx` — real discipline strip and obsidian KPI ledger.
-- `src/components/editorial/SelectedWorkCobalt.tsx` — cobalt selected-work band and shared overlay links.
-- `src/components/editorial/QuoteLedger.tsx` — hairline testimonial ledger.
-- `src/components/editorial/TeamTeaser.tsx` — portrait row with link to the full roster.
-- `src/components/editorial/EditorialPortrait.tsx` — reusable portrait plate with broken/missing monogram fallback.
-- `scripts/capture-phase5.mjs` — production Chromium QA capture.
-- `docs/implementation-plan-phase5.md` and `docs/walkthrough-phase5-home.md` — phase plan and evidence.
+- `src/components/editorial/TeamGrid.tsx` — real roster, portrait fallback, safe social links, empty state.
+- `src/components/editorial/ProcessLedger.tsx` — semantic three-row editorial ledger.
+- `src/components/editorial/EditorialContactForm.tsx` — client form using `submitInquiryAction`, honeypot, timing token, pending/error/success states.
+- `scripts/capture-phase6.mjs` — production-browser route and interaction QA.
+- `docs/implementation-plan-phase6-team-contact.md` — phase plan.
+- `docs/walkthrough-phase6-team-contact.md` — evidence after verification.
 
 ### Modify
 
-- `src/app/(public)/page.tsx` — compose the editorial home from real data.
-- `src/app/(public)/layout.tsx` — mark the public shell for the editorial focus scope.
-- `src/app/globals.css` — hero track, public focus, and responsive deck rules.
-- `src/lib/shared/content.ts` — optional additive editorial hero copy fields.
-- `src/components/editorial/MediaPlate.tsx`, `ProjectOverlayHost.tsx`, and `WorkIndexView.tsx` — Next.js 16 image API update plus deterministic overlay close/media load.
-- `src/app/(public)/work/[slug]/page.tsx` — update the shared image prop after the Next.js 16 deprecation.
-- `docs/PROGRESS.md` and `docs/DESIGN-OVERHAUL-PLAN.md` — phase status.
+- `src/app/(public)/team/page.tsx` — editorial roster, process ledger, and CTA.
+- `src/app/(public)/contact/page.tsx` — editorial studio details and full form.
+- `src/lib/server/memberProfiles.ts` — project only `members(display_name)` while keeping the active-member filter.
+- `eslint.config.mjs` — ban brutalist imports in migrated team/contact routes.
+- `docs/PROGRESS.md`, `docs/DESIGN-OVERHAUL-PLAN.md` — phase status.
+
+### Delete
+
+- `src/app/(public)/contact/ContactForm.tsx` — replaced by the editorial form; avoid two divergent public implementations.
+
+## Deliberate omissions
+
+- No inquiry `type` field: A5 and the persisted `inquiries` schema have no such field. A UI-only value would be discarded.
+- No schema, panel, inquiry-action, or database change.
 
 ## Done when
 
-- The server response contains the editorial H1 and no layout gate depends on JavaScript.
-- Hero, deck, capabilities, selected work, quotes, and team teaser use real data.
-- The desktop hero has cluster, mid-arc, and terminal-row states without H1 collisions.
-- Mobile uses a static project strip and a non-overlapping deck; reduced motion is static and unpinned.
-- Every interactive target is reachable with a visible 2px focus ring.
-- The selected-work cards open the shared overlay; Escape closes it and returns focus to the exact card.
-- No horizontal page overflow at 375 and no console/runtime/hydration errors.
-- LCP is below 2.5s and CLS below 0.05 on desktop and mobile production builds.
-- `npm run verify` exits 0 and browser artifacts exist for 375, 768, and 1440.
+- `/team` renders the real public roster server-side with clean missing/broken-avatar monograms and no invented linked projects.
+- Social links accept only `http(s)` and `mailto`, use `noopener noreferrer`, and remain keyboard reachable.
+- `/contact` keeps name, email, company, optional budget, and message fields; reuses the exact action, honeypot, and 2.5-second timing check.
+- A valid submission replaces the form with a status confirmation. A rejected submission keeps the form and its values, announces one inline error, and creates no inquiry row.
+- Desktop uses the planned 45/55 split; 375/768/1440 have no overflow or covered targets.
+- Every interactive target is at least 44px with an unclipped 2px focus ring.
+- Team/contact contain no brutalist primitive imports or classes.
+- Production-browser evidence exists at 375/768/1440; `npm run verify` and the repository invariants pass.
+- The walkthrough records the exact query/action behavior and every `NOT VERIFIED` limitation.
 
 ## Verification result
 
-- `npm run verify` — PASS.
-- Gatekeeper — build and Phase 5-sensitive invariants PASS; two pre-existing literal rule conflicts documented in the walkthrough.
-- Production Chromium QA — PASS: full 375/768/1440 matrix, reduced motion, overlay open/close/focus return, keyboard focus, no overflow, no console errors.
-- Lighthouse 13.9.0 — desktop and mobile performance/accessibility 100; LCP 240ms/881ms; CLS 0.
-- Artifacts and look test: `docs/walkthrough-phase5-home.md` and `docs/screenshots/design-overhaul-phase5/`.
-- Independent art director — PASS across all 30 refreshed captures; every visible image completed, the full-page captures have no sticky-state hole, and no visual blocker remains.
-- Deferred honestly: native Safari/Firefox, physical-device 60fps capture, and an authenticated `/panel` image diff.
+Pending implementation and evidence collection.

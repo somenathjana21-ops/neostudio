@@ -72,6 +72,14 @@ None. Full scope from `05-FEATURES.md` and `06-BUILD-PLAN.md` has been delivered
 ## Minor findings, unfixed
 None.
 
+## Design overhaul — Phase 6 Team + Contact (2026-12-18)
+
+- Replaced brutalist `/team` and `/contact` with the Editorial Archivist system: `/team` uses `TeamGrid`, `EditorialPortrait` (B&W `aspect-[4/5]` mats + framed italic monogram fallback, eager loading for roster plates), safe `http(s)`/`mailto` social link normalization, 2-column mono skills, an obsidian three-row `ProcessLedger`, and a cobalt closing band.
+- `/contact` uses a 45/55 obsidian/paper split with `EditorialContactForm` (underline inputs, `ed-input-light` budget radio pills, AA `ed-flare` inline errors, accessible confirmation panel, reusing `submitInquiryAction`, honeypot, and 2.5s timing guard). Moved the footer quick-inquiry band into `FooterInquiryBand` so `/contact` suppresses the duplicate footer form cleanly, and added a fallback year on `EditorialFooter` copyright.
+- Refined `src/lib/server/memberProfiles.ts` to select only `members(display_name)` while keeping the `.eq("members.is_active", true)` filter, deleted legacy `src/app/(public)/contact/ContactForm.tsx`, and extended ESLint `no-restricted-imports` to `team/**` and `contact/**`.
+- QA: production-build headless Edge captures across 375/768/1440 (`docs/screenshots/design-overhaul-phase6/`), `smallTargets: []`, 12/12 `/team` and 18/18 `/contact` tab stops with 2px solid focus rings, budget-pill keyboard check, reduced-motion overflow check, timing rejection (`0` DB rows), valid submission (`1` DB row verified + cleaned up), and `pageErrors: []`.
+- Gate: `npm run verify` exit 0; independent `gatekeeper` **GATE PASS**; independent `art-director` re-audit **PASS** (0 Rebuild, 0 Major). NOT VERIFIED: native Safari/Firefox, physical iOS bar behaviour, populated member social links on live DB data, Lighthouse & `/panel` pixel diff (scheduled in Phase 7). Walkthrough: `docs/walkthrough-phase6-team-contact.md`.
+
 ## Design overhaul — Phase 5 Home (2026-12-18)
 
 - Replaced the brutalist home with the editorial home: paper serif hero, 200vh desktop cluster-to-row project arc, mobile scroll-snap strip, reduced-motion static row, manifesto + perspective deck, discipline/KPI band, cobalt selected-work band, quote ledger, and team teaser. All metrics and records use real site content and Supabase data.

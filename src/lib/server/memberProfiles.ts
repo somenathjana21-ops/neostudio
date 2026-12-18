@@ -24,7 +24,7 @@ export async function getPublicTeamProfiles(): Promise<PublicMemberProfile[]> {
       avatar_url,
       socials,
       sort_order,
-      members!inner(display_name, is_active)
+      members!inner(display_name)
     `)
     .eq("is_public", true)
     .eq("members.is_active", true)

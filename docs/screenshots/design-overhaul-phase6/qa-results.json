@@ -1,0 +1,435 @@
+{
+  "date": "2026-12-18",
+  "widths": {
+    "375": {
+      "teamOverflow": 0,
+      "contactOverflow": 0,
+      "team": {
+        "memberHeadings": 2,
+        "brokenImages": 0,
+        "unsafeLinks": 0,
+        "duplicateIds": 0
+      },
+      "contact": {
+        "fields": [
+          "honeypot",
+          "name",
+          "email",
+          "company",
+          "budget",
+          "budget",
+          "budget",
+          "budget",
+          "budget",
+          "message"
+        ],
+        "hasTypeField": false,
+        "hasFooterForm": false,
+        "honeypotHidden": true,
+        "duplicateIds": 0
+      }
+    },
+    "768": {
+      "teamOverflow": -15,
+      "contactOverflow": -15,
+      "team": {
+        "memberHeadings": 2,
+        "brokenImages": 0,
+        "unsafeLinks": 0,
+        "duplicateIds": 0
+      },
+      "contact": {
+        "fields": [
+          "honeypot",
+          "name",
+          "email",
+          "company",
+          "budget",
+          "budget",
+          "budget",
+          "budget",
+          "budget",
+          "message"
+        ],
+        "hasTypeField": false,
+        "hasFooterForm": false,
+        "honeypotHidden": true,
+        "duplicateIds": 0
+      }
+    },
+    "1440": {
+      "teamOverflow": -15,
+      "contactOverflow": -15,
+      "team": {
+        "memberHeadings": 2,
+        "brokenImages": 0,
+        "unsafeLinks": 0,
+        "duplicateIds": 0
+      },
+      "contact": {
+        "fields": [
+          "honeypot",
+          "name",
+          "email",
+          "company",
+          "budget",
+          "budget",
+          "budget",
+          "budget",
+          "budget",
+          "message"
+        ],
+        "hasTypeField": false,
+        "hasFooterForm": false,
+        "honeypotHidden": true,
+        "duplicateIds": 0
+      }
+    }
+  },
+  "keyboard": {
+    "team": [
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Skip to main content ↓",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "NEOSTUDIO",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Work",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Team",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Contact",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Start a project ↗",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Start a project ↗",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "INPUT",
+        "name": "name",
+        "value": "",
+        "text": "name",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "INPUT",
+        "name": "email",
+        "value": "",
+        "text": "email",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "TEXTAREA",
+        "name": "message",
+        "value": "",
+        "text": "message",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "BUTTON",
+        "name": "",
+        "value": "",
+        "text": "Send inquiry ↗",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Work",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      }
+    ],
+    "contact": [
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Skip to main content ↓",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "NEOSTUDIO",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Work",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Team",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Contact",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Start a project ↗",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "somenathjana21@gmail.com",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "shikshaagarwal5209@gmail.com",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Telegram ↗",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "INPUT",
+        "name": "name",
+        "value": "",
+        "text": "name",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "INPUT",
+        "name": "email",
+        "value": "",
+        "text": "email",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "INPUT",
+        "name": "company",
+        "value": "",
+        "text": "company",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "INPUT",
+        "name": "budget",
+        "value": "<$15K (RAPID FLAGSHIP)",
+        "text": "budget",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "TEXTAREA",
+        "name": "message",
+        "value": "",
+        "text": "message",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "BUTTON",
+        "name": "",
+        "value": "",
+        "text": "Send the brief ↗",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Work",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Team",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      },
+      {
+        "tag": "A",
+        "name": "",
+        "value": "",
+        "text": "Contact",
+        "focusVisible": true,
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px"
+      }
+    ],
+    "contactBudgetPill": {
+      "value": "$15K - $35K (FULL ARCHITECTURE)",
+      "checked": true,
+      "focusVisible": true,
+      "checkDisplay": "block",
+      "pillOutline": "solid"
+    }
+  },
+  "form": {
+    "timingError": "Submission rejected: please take a moment before submitting.",
+    "rowsAfterTimingError": 0,
+    "successVisible": true,
+    "rowsAfterSuccess": 1,
+    "persisted": {
+      "name": "Phase Six Success",
+      "email": "phase6-qa-1797611616389@example.invalid",
+      "company": "QA Lab",
+      "budget": "$15K - $35K (FULL ARCHITECTURE)",
+      "message": "This is the verified Phase Six inquiry submission for the editorial contact form."
+    },
+    "resetVisible": true,
+    "resetFormVisible": true
+  },
+  "consoleErrors": [
+    "Error: Could not establish connection. Receiving end does not exist.",
+    "Error: Could not establish connection. Receiving end does not exist."
+  ],
+  "smallTargets": {
+    "team": [],
+    "contact": []
+  },
+  "reducedMotion": {
+    "matches": true,
+    "teamOverflow": -15,
+    "contactOverflow": -15
+  },
+  "consoleErrorsRaw": [
+    "Error: Could not establish connection. Receiving end does not exist.",
+    "Error: Could not establish connection. Receiving end does not exist."
+  ],
+  "pageErrors": []
+}

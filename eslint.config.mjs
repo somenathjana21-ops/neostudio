@@ -6,11 +6,14 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Editorial (public-site) code must not depend on brutalist UI/public
-  // components. Extend `files` to src/app/(public)/** after Phase 5/6 migration.
+  // components. Extend `files` to src/app/(public)/** after the remaining
+  // public routes are migrated in Phase 7.
   {
     files: [
       "src/components/editorial/**/*.{ts,tsx}",
       "src/lib/editorial/**/*.{ts,tsx}",
+      "src/app/(public)/team/**/*.{ts,tsx}",
+      "src/app/(public)/contact/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [

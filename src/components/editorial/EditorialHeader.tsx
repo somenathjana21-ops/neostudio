@@ -41,7 +41,7 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="text-base font-semibold tracking-tight text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt"
+              className="inline-flex min-h-[44px] items-center text-base font-semibold tracking-tight text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt"
             >
               NEOSTUDIO
             </Link>

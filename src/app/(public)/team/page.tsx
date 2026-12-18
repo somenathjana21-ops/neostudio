@@ -1,197 +1,106 @@
 import Link from "next/link";
 import { getPublicTeamProfiles } from "@/lib/server/memberProfiles";
-import { Avatar } from "@/components/ui/Avatar";
-import { Barcode } from "@/components/ui/Barcode";
-import { TapeStrip } from "@/components/ui/TapeStrip";
+import { TeamGrid } from "@/components/editorial/TeamGrid";
+import { ProcessLedger } from "@/components/editorial/ProcessLedger";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "The Collective — NEOSTUDIO",
-  description: "Autonomous collective of engineers, designers, and systems architects.",
+  title: "The collective — NEOSTUDIO",
+  description:
+    "Meet the small independent collective of designers and engineers behind NEOSTUDIO.",
 };
+
+const PROCESS_ITEMS = [
+  {
+    id: "brief",
+    title: "Review the written brief",
+    description:
+      "We start with what you have written: the problem, the constraints, and the outcome.",
+  },
+  {
+    id: "specification",
+    title: "Clarify the specification",
+    description:
+      "We turn the brief into concrete scope, decisions, and diagrams before the work expands.",
+  },
+  {
+    id: "delivery",
+    title: "Deliver tangible work",
+    description:
+      "We ship useful deployments quickly, then leave the work clear enough to keep.",
+  },
+] as const;
 
 export default async function TeamPage() {
   const members = await getPublicTeamProfiles();
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      {/* Team Header Banner */}
-      <section className="border-b-3 border-ink px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-2">
-                {"//"} COLLECTIVE ROSTER
-              </span>
-              <h1 className="font-display text-4xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight text-ink">
-                THE COLLECTIVE
-              </h1>
-              <p className="mt-2 font-mono text-xs sm:text-sm text-muted uppercase tracking-wider max-w-2xl">
-                AUTONOMOUS SYSTEM ARCHITECTS, TYPE DESIGNERS, AND CREATIVE DIRECTORS WORKING ASYNCHRONOUSLY ACROSS TIMEZONES.
-              </p>
-            </div>
-
-            <div className="hidden sm:block">
-              <Barcode height={36} width={160} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Roster Grid */}
-      <section className="px-4 py-12 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[1440px]">
-          {members.length === 0 ? (
-            <div className="border-3 border-ink bg-paper-dark p-12 text-center font-mono text-xs text-muted uppercase">
-              No public member dossiers currently logged.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {members.map((member, idx) => {
-                return (
-                  <article
-                    key={member.member_id}
-                    className="relative border-3 border-ink bg-paper shadow-[8px_8px_0_0_var(--color-ink)] p-6 sm:p-8 flex flex-col justify-between"
-                  >
-                    {/* Tape Strip motif on every 3rd profile */}
-                    {idx % 3 === 0 && (
-                      <div className="absolute -top-3 -right-6 z-10">
-                        <TapeStrip rotation={15} width={100} />
-                      </div>
-                    )}
-
-                    <div>
-                      {/* Top Header with Avatar and ID */}
-                      <div className="flex items-start justify-between border-b-2 border-ink pb-6 mb-6">
-                        <div className="border-3 border-ink bg-paper p-1 shadow-[3px_3px_0_0_var(--color-ink)]">
-                          <Avatar
-                            src={member.avatar_url ?? undefined}
-                            alt={member.display_name}
-                            name={member.display_name}
-                            size="lg"
-                          />
-                        </div>
-                        <div className="text-right font-mono text-xs">
-                          <span className="border border-ink bg-acid px-2 py-0.5 font-bold uppercase text-ink">
-                            OPERATOR
-                          </span>
-                          <span className="block text-muted text-[10px] mt-1">
-                            ID: #{String(idx + 1).padStart(2, "0")}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Display Name and Headline */}
-                      <h2 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-ink">
-                        {member.display_name}
-                      </h2>
-
-                      {member.headline && (
-                        <p className="font-mono text-xs font-bold uppercase tracking-wider text-electric mt-1">
-                          {member.headline}
-                        </p>
-                      )}
-
-                      {/* Bio */}
-                      {member.bio && (
-                        <p className="mt-4 font-body text-sm text-ink/80 leading-relaxed">
-                          {member.bio}
-                        </p>
-                      )}
-
-                      {/* Skills Tags */}
-                      {member.skills && member.skills.length > 0 && (
-                        <div className="mt-6">
-                          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted block mb-2">
-                            CAPABILITIES:
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {member.skills.map((skill) => (
-                              <span
-                                key={skill}
-                                className="border border-ink bg-paper-dark px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-ink"
-                              >
-                                {skill}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Socials / Links Bar */}
-                    <div className="mt-8 border-t-2 border-ink pt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                      <span className="text-muted text-[10px] uppercase">
-                        CHANNELS:
-                      </span>
-                      <div className="flex items-center gap-3">
-                        {member.socials &&
-                          Object.entries(member.socials).map(([platform, handle]) => {
-                            if (!handle || typeof handle !== "string") return null;
-                            const trimmed = handle.trim();
-                            const isHttpUrl = /^https?:\/\//i.test(trimmed);
-                            const sanitizedHandle = trimmed.replace(/[^a-zA-Z0-9_.-]/g, "");
-
-                            let url = "";
-                            if (isHttpUrl) {
-                              url = trimmed;
-                            } else if (platform === "github") {
-                              url = `https://github.com/${sanitizedHandle}`;
-                            } else if (platform === "twitter") {
-                              url = `https://x.com/${sanitizedHandle}`;
-                            } else if (platform === "telegram") {
-                              url = `https://t.me/${sanitizedHandle}`;
-                            } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-                              url = `mailto:${trimmed}`;
-                            }
-
-                            if (!url || !/^(https?:\/\/|mailto:)/i.test(url)) return null;
-
-                            return (
-                              <a
-                                key={platform}
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-bold text-ink hover:text-electric uppercase hover:underline"
-                              >
-                                {platform} ↗
-                              </a>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Collective Ethos Callout */}
-      <section className="border-t-3 border-ink bg-ink text-paper px-4 py-16 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[1440px] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <div className="bg-ed-paper text-ed-ink">
+      <section aria-label="The collective" className="bg-ed-paper">
+        <div className="mx-auto grid max-w-[1440px] gap-10 px-4 pt-14 pb-10 sm:px-8 sm:pt-20 sm:pb-12 lg:grid-cols-12 lg:gap-8 lg:pt-24 lg:pb-14">
           <div className="lg:col-span-8">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-acid block mb-2">
-              {"//"} JOINING THE COLLECTIVE
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-paper">
-              WANT TO OPERATE WITH NEOSTUDIO?
-            </h2>
-            <p className="mt-4 font-mono text-xs sm:text-sm text-paper/70 uppercase leading-relaxed max-w-xl">
-              WE ASSEMBLE PURPOSE-BUILT SQUADS FOR EACH CLIENT ENGAGEMENT. REACH OUT TO DISCUSS OPEN SQUAD COMMISSIONS.
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+              The collective
+            </p>
+            <h1 className="mt-5 max-w-[12ch] font-ed-serif text-[clamp(3.25rem,8vw,7.5rem)] leading-[0.94]">
+              Small roster. <em className="italic">Senior</em> hands.
+            </h1>
+          </div>
+          <div className="self-end lg:col-span-4 lg:pb-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+              {members.length} public {members.length === 1 ? "profile" : "profiles"}
+            </p>
+            <p className="mt-5 max-w-[38ch] text-base leading-relaxed text-ed-ink-muted sm:text-lg">
+              Designers and engineers working as one senior team. No account
+              layer. No handoffs between the people who scope the work and the
+              people who make it.
             </p>
           </div>
-          <div className="lg:col-span-4 lg:text-right">
-            <Link
-              href="/contact"
-              className="inline-block border-2 border-paper bg-acid px-6 py-3 font-mono text-xs font-bold uppercase text-ink shadow-[4px_4px_0_0_var(--color-paper)] hover:bg-paper transition-all"
-            >
-              SEND INQUIRY →
-            </Link>
+        </div>
+      </section>
+
+      <section aria-label="Public roster" data-team-roster>
+        <TeamGrid members={members} />
+      </section>
+
+      <section
+        aria-label="Working process"
+        className="ed-focus-dark bg-ed-obsidian text-ed-paper"
+      >
+        <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-8 sm:py-28">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-paper-muted">
+                Working process
+              </p>
+              <h2 className="mt-4 font-ed-serif text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02]">
+                Less ceremony. Better work.
+              </h2>
+            </div>
+            <div className="lg:col-span-8">
+              <ProcessLedger items={PROCESS_ITEMS} dark />
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section className="ed-focus-dark bg-ed-cobalt text-ed-paper">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-8 px-4 py-16 sm:px-8 sm:py-20">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-cobalt-muted">
+              A good fit starts with a hard brief
+            </p>
+            <h2 className="mt-4 max-w-[18ch] font-ed-serif text-[clamp(2.25rem,5vw,4.75rem)] leading-[0.98]">
+              Put the problem in front of us.
+            </h2>
+          </div>
+          <Link
+            href="/contact"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-ed-paper px-6 text-sm font-medium text-ed-cobalt transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
+          >
+            Start a project ↗
+          </Link>
         </div>
       </section>
     </div>

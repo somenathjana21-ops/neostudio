@@ -1,152 +1,135 @@
 import { getSiteContent } from "@/lib/server/siteContent";
-import { ContactForm } from "./ContactForm";
-import { Barcode } from "@/components/ui/Barcode";
-import { TapeStrip } from "@/components/ui/TapeStrip";
+import { EditorialContactForm } from "@/components/editorial/EditorialContactForm";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Contact — NEOSTUDIO",
-  description: "Initiate a commission with NEOSTUDIO. Direct async dispatch.",
+  title: "Start a project — NEOSTUDIO",
+  description:
+    "Send NEOSTUDIO the brief, the deadline, and the outcome that matters.",
 };
 
+function cleanHandle(value: string): string {
+  return value.replace(/^@/, "").replace(/[^a-zA-Z0-9_.-]/g, "");
+}
+
 export default async function ContactPage() {
-  const blurb = await getSiteContent("contact.blurb");
+  const [blurb, header] = await Promise.all([
+    getSiteContent("contact.blurb"),
+    getSiteContent("site.header"),
+  ]);
+
+  const socialLinks = [
+    blurb.twitter
+      ? {
+          label: "X / Twitter",
+          href: `https://x.com/${cleanHandle(blurb.twitter)}`,
+          handle: cleanHandle(blurb.twitter),
+        }
+      : null,
+    blurb.telegram
+      ? {
+          label: "Telegram",
+          href: `https://t.me/${cleanHandle(blurb.telegram)}`,
+          handle: cleanHandle(blurb.telegram),
+        }
+      : null,
+    blurb.github
+      ? {
+          label: "GitHub",
+          href: `https://github.com/${cleanHandle(blurb.github)}`,
+          handle: cleanHandle(blurb.github),
+        }
+      : null,
+  ].filter(
+    (link): link is { label: string; href: string; handle: string } =>
+      link !== null && link.handle.length > 0,
+  );
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      {/* Header Banner */}
-      <section className="border-b-3 border-ink px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-2">
-                {"//"} COMMISSION INITIATION
-              </span>
-              <h1 className="font-display text-4xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight text-ink">
-                START A PROJECT
-              </h1>
-              <p className="mt-2 font-mono text-xs sm:text-sm text-muted uppercase tracking-wider max-w-xl">
-                TELL US WHAT YOU WANT TO CREATE. WE WILL ASSESS CAPACITY AND ARCHITECT A PROPOSAL WITHIN 24 HOURS.
+    <div className="bg-ed-paper text-ed-ink">
+      <section aria-label="Start a project">
+        <div className="grid lg:grid-cols-[45fr_55fr]">
+          <div className="ed-focus-dark bg-ed-obsidian px-4 py-16 text-ed-paper sm:px-8 sm:py-24 lg:min-h-[760px] lg:px-12 lg:py-28">
+            <div className="lg:sticky lg:top-24">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-paper-muted">
+                New commissions
               </p>
-            </div>
+              <h1 className="mt-5 max-w-[10ch] font-ed-serif text-[clamp(3.25rem,7vw,6.75rem)] leading-[0.94]">
+                Bring us the <em className="italic">hard</em> brief.
+              </h1>
+              <p className="mt-7 max-w-[42ch] text-base leading-relaxed text-ed-paper-muted sm:text-lg">
+                Name the problem, the deadline, and what success must look like.
+                A senior member of the collective reads every brief.
+              </p>
 
-            <div className="hidden sm:block">
-              <Barcode height={36} width={160} />
-            </div>
-          </div>
-        </div>
-      </section>
+              <div className="mt-10 flex items-center gap-3 border-t border-ed-hairline-dark pt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-ed-paper">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ed-acid" />
+                {header.badgeText}
+              </div>
 
-      {/* Main Form & Studio Details Grid */}
-      <section className="px-4 py-12 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Contact Form (Cols 1-7) */}
-            <div className="lg:col-span-7">
-              <ContactForm />
-            </div>
-
-            {/* Studio Blurb Sidebar (Cols 8-12) */}
-            <div className="lg:col-span-5 space-y-8">
-              {/* Studio Coordinates Card */}
-              <div className="relative border-3 border-ink bg-paper p-6 sm:p-8 shadow-[6px_6px_0_0_var(--color-ink)]">
-                <div className="absolute -top-3 -right-6 z-10">
-                  <TapeStrip rotation={-12} width={90} />
+              <div className="mt-10 space-y-7">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
+                    Primary email
+                  </p>
+                  <a
+                    href={`mailto:${blurb.email}`}
+                    className="mt-2 inline-flex min-h-[44px] items-center break-all font-ed-serif text-2xl underline decoration-ed-paper-muted/40 underline-offset-8 transition-colors hover:decoration-ed-acid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid sm:text-3xl"
+                  >
+                    {blurb.email}
+                  </a>
                 </div>
 
-                <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-3">
-                  {"//"} STUDIO DIRECTORY
-                </span>
-
-                <div className="space-y-4 font-mono text-xs">
-                  <div className="border-b border-ink/20 pb-3">
-                    <span className="text-muted block text-[10px] uppercase">
-                      PRIMARY DISPATCH EMAIL
-                    </span>
+                {blurb.secondaryEmail && (
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
+                      Secondary email
+                    </p>
                     <a
-                      href={`mailto:${blurb.email}`}
-                      className="font-bold text-electric hover:underline text-sm break-all"
+                      href={`mailto:${blurb.secondaryEmail}`}
+                      className="mt-2 inline-flex min-h-[44px] items-center break-all text-sm text-ed-paper-muted underline decoration-ed-hairline-dark underline-offset-4 hover:text-ed-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
                     >
-                      {blurb.email}
+                      {blurb.secondaryEmail}
                     </a>
                   </div>
+                )}
 
-                  {blurb.secondaryEmail && (
-                    <div className="border-b border-ink/20 pb-3">
-                      <span className="text-muted block text-[10px] uppercase">
-                        SECONDARY DISPATCH EMAIL
-                      </span>
-                      <a
-                        href={`mailto:${blurb.secondaryEmail}`}
-                        className="font-bold text-electric hover:underline text-sm break-all"
-                      >
-                        {blurb.secondaryEmail}
-                      </a>
-                    </div>
-                  )}
-
-                  <div className="border-b border-ink/20 pb-3">
-                    <span className="text-muted block text-[10px] uppercase">
-                      CORE OPERATIONAL HUBS
-                    </span>
-                    <span className="font-bold text-ink uppercase">
-                      {blurb.location}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-muted block text-[10px] uppercase mb-2">
-                      COMMUNICATION CHANNELS
-                    </span>
-                    <div className="flex flex-wrap gap-3">
-                      {blurb.twitter && (
-                        <a
-                          href={`https://x.com/${blurb.twitter.replace("@", "")}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="border border-ink bg-paper-dark px-2.5 py-1 font-bold text-ink hover:bg-acid transition-colors uppercase"
-                        >
-                          TWITTER / X ↗
-                        </a>
-                      )}
-                      {blurb.telegram && (
-                        <a
-                          href={`https://t.me/${blurb.telegram.replace("@", "")}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="border border-ink bg-paper-dark px-2.5 py-1 font-bold text-ink hover:bg-acid transition-colors uppercase"
-                        >
-                          TELEGRAM ↗
-                        </a>
-                      )}
-                      {blurb.github && (
-                        <a
-                          href={`https://github.com/${blurb.github}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="border border-ink bg-paper-dark px-2.5 py-1 font-bold text-ink hover:bg-acid transition-colors uppercase"
-                        >
-                          GITHUB ↗
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                <div className="border-t border-ed-hairline-dark pt-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
+                    Working across
+                  </p>
+                  <p className="mt-2 text-sm text-ed-paper">{blurb.location}</p>
                 </div>
-              </div>
 
-              {/* Workflow Philosophy Callout */}
-              <div className="border-3 border-ink bg-ink text-paper p-6 sm:p-8 shadow-[6px_6px_0_0_var(--color-ink)]">
-                <span className="font-mono text-xs font-bold uppercase tracking-widest text-acid block mb-2">
-                  {"//"} OPERATIONAL PROTOCOL
-                </span>
-                <h2 className="font-display text-xl sm:text-2xl font-black uppercase text-paper tracking-tight">
-                  ASYNC BY DEFAULT. ZERO FLUFF.
-                </h2>
-                <p className="mt-3 font-mono text-xs text-paper/70 leading-relaxed uppercase">
-                  WE DO NOT CONDUCT ENDLESS KICKOFF MEETINGS. WE REVIEW YOUR WRITTEN BRIEF, CLARIFY SPECIFICATIONS IN CODE AND DIAGRAMS, AND DELIVER TANGIBLE DEPLOYMENTS RAPIDLY.
-                </p>
+                {socialLinks.length > 0 && (
+                  <div className="border-t border-ed-hairline-dark pt-6">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
+                      Elsewhere
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                      {socialLinks.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${link.label} (opens in a new tab)`}
+                          className="inline-flex min-h-[44px] items-center gap-1 text-sm text-ed-paper-muted underline decoration-ed-hairline-dark underline-offset-4 hover:text-ed-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
+                        >
+                          {link.label} ↗
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
+            </div>
+          </div>
+
+          <div className="px-4 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+            <div className="mx-auto max-w-[760px]">
+              <EditorialContactForm />
             </div>
           </div>
         </div>

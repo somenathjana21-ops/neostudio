@@ -31,7 +31,7 @@ export function EditorialPortrait({
   const [failed, setFailed] = useState(false);
 
   return (
-    <span className={`relative block overflow-hidden bg-ed-stone ${className}`}>
+    <span className={`@container relative block overflow-hidden bg-ed-stone ${className}`}>
       {src && !failed ? (
         // External avatar hosts are user-supplied and cannot be added to the
         // Next.js image allow-list safely.
@@ -45,12 +45,14 @@ export function EditorialPortrait({
           className={`h-full w-full object-cover ${imageClassName}`}
         />
       ) : (
-        <span className="flex h-full w-full items-center justify-center">
-          <span
-            aria-hidden="true"
-            className="font-ed-serif text-4xl italic text-ed-ink-muted"
-          >
-            {initialsOf(name)}
+        <span className="flex h-full w-full items-center justify-center p-3">
+          <span className="flex h-full w-full items-center justify-center border border-ed-hairline-light">
+            <span
+              aria-hidden="true"
+              className="font-ed-serif text-[clamp(2.75rem,28cqw,7.5rem)] italic leading-none text-ed-ink-muted"
+            >
+              {initialsOf(name)}
+            </span>
           </span>
         </span>
       )}
