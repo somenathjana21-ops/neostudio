@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-18",
+  "server": "Next.js production build",
+  "browser": "Headless Edge via Lighthouse 13.9.0",
+  "gates": {
+    "desktopPerformanceMin": 95,
+    "mobilePerformanceMin": 85,
+    "accessibilityMin": 98
+  },
+  "routes": {
+    "home": {
+      "path": "/",
+      "desktop": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/home-desktop.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 237,
+        "cls": 0
+      },
+      "mobile": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/home-mobile.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 874,
+        "cls": 0
+      }
+    },
+    "work": {
+      "path": "/work",
+      "desktop": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/work-desktop.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 545,
+        "cls": 0
+      },
+      "mobile": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/work-mobile.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 1511,
+        "cls": 0
+      }
+    },
+    "case-study": {
+      "path": "/work/firesense-company",
+      "desktop": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/case-study-desktop.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 390,
+        "cls": 0
+      },
+      "mobile": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/case-study-mobile.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 666,
+        "cls": 0
+      }
+    },
+    "team": {
+      "path": "/team",
+      "desktop": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/team-desktop.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 77,
+        "seo": 100,
+        "lcpMs": 684,
+        "cls": 0
+      },
+      "mobile": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/team-mobile.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 77,
+        "seo": 100,
+        "lcpMs": 675,
+        "cls": 0
+      }
+    },
+    "contact": {
+      "path": "/contact",
+      "desktop": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/contact-desktop.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 187,
+        "cls": 0
+      },
+      "mobile": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/contact-mobile.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 675,
+        "cls": 0
+      }
+    },
+    "testimonials": {
+      "path": "/testimonials",
+      "desktop": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/testimonials-desktop.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 187,
+        "cls": 0
+      },
+      "mobile": {
+        "report": "docs/screenshots/design-overhaul-phase7/performance/testimonials-mobile.json",
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcpMs": 670,
+        "cls": 0
+      }
+    }
+  }
+}

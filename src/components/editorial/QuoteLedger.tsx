@@ -8,19 +8,23 @@ interface QuoteLedgerItem {
 interface QuoteLedgerProps {
   /** Testimonials from site content `home.testimonials`. */
   items: QuoteLedgerItem[];
+  /** Show the section eyebrow label above the ledger (default: true). */
+  showEyebrow?: boolean;
 }
 
 /** Hairline quote ledger — one row per testimonial, nothing more. */
-export function QuoteLedger({ items }: QuoteLedgerProps) {
+export function QuoteLedger({ items, showEyebrow = true }: QuoteLedgerProps) {
   if (items.length === 0) return null;
 
   return (
     <section className="bg-ed-paper text-ed-ink" aria-label="Client words">
       <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-8 sm:py-28">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
-          Client words
-        </p>
-        <ol className="mt-10 border-t border-ed-hairline-light">
+        {showEyebrow && (
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+            Client words
+          </p>
+        )}
+        <ol className={`${showEyebrow ? "mt-10 " : ""}border-t border-ed-hairline-light`}>
           {items.map((item, i) => (
             <li
               key={`${item.author}-${i}`}

@@ -70,7 +70,17 @@ None. Build is complete across all 13 phases (Phases 0 through 12).
 None. Full scope from `05-FEATURES.md` and `06-BUILD-PLAN.md` has been delivered.
 
 ## Minor findings, unfixed
-None.
+- Pre-existing brutalist `<Card>` (`src/components/ui/Card.tsx:37-38`) spreads `{...props}` after `className`, allowing callers on `/panel` and `/panel/clients` to overwrite `p-6 shadow-travel` (matches baseline `03-panel-dashboard.png`; outside public overhaul scope, tracked for a dedicated panel follow-up).
+- Pre-existing sub-44px targets exist on brutalist `/panel` and `/styleguide` links/toggles (`docs/screenshots/design-overhaul-phase7/qa-results.json`).
+
+## Design overhaul — Phase 7 QA & Final Closeout (2026-12-18)
+
+- Migrated the last remaining `(public)` route (`/testimonials`) to Editorial Archivist (`QuoteLedger` with `showEyebrow={false}`, paper serif opening, cobalt closing CTA), added `EditorialMarkdown` so `/work/[slug]` no longer imports brutalist `MarkdownRenderer`, and locked ESLint `no-restricted-imports` across all of `src/app/(public)/**/*.{ts,tsx}`.
+- Isolated `Archivo_Black` into `src/lib/shared/fonts.ts`, removing it from `src/app/layout.tsx` and mounting it only on `(panel)/panel/layout.tsx`, `login/page.tsx`, `styleguide/page.tsx`, `error.tsx`, and `not-found.tsx`. Browser checks confirmed `loadedArchivo: false` on `/`, `/work`, and `/testimonials`, and `"Archivo Black"` active on all brutalist routes.
+- Fixed `/work/[slug]` discipline tag links to ≥44×44px (`smallTargets: []` at 375/768/1440), added `.ed-focus-dark` + opaque `bg-ed-obsidian` scrim to `CaseStudyGallery` lightbox (`Close ✕` focus ring verified as `rgb(201, 242, 39)` / `ed-acid`), and changed multi-line case-study summaries to upright serif.
+- QA (`scripts/capture-phase7.mjs` & `scripts/lighthouse-phase7.mjs`): full 375/768/1440 captures for `/testimonials`, `/work/firesense-company` (1:1 + lightbox), `/work/based-graphic-designs` (2:3 portrait), reduced-motion PNGs (`/testimonials`, `/team`, `/contact`), `/login` (`0.00` pixel diff vs baseline), `/styleguide`, `/not-found`, and authenticated `/panel*` (`panel-diff-1440.png` `3.48%` delta confirmed visually to be dynamic DB names/counts/timestamps only).
+- Lighthouse 13.9.0 across all 6 public routes (desktop & mobile): Performance **100**, Accessibility **100**, SEO **100**, CLS **0** across all 6 routes (desktop LCP 187–684ms, mobile LCP 666–1511ms); Best Practices **100** on 5 routes and **77** on `/team` (caused by third-party cookies from the external Pinterest avatar URL).
+- Gate: `npm run verify` exit 0; independent `gatekeeper` **GATE PASS**; independent `art-director` **PASS** (0 Rebuild, 0 Major). NOT VERIFIED: native Safari/Firefox, physical iOS Safari viewport-bar behaviour, sustained 60fps on physical hardware. Walkthrough: `docs/walkthrough-phase7-qa.md`.
 
 ## Design overhaul — Phase 6 Team + Contact (2026-12-18)
 

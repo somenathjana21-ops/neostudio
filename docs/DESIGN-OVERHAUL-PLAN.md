@@ -1,6 +1,6 @@
 # Design Overhaul Plan — Public Site (Editorial Archivist)
 
-Status: **IN PROGRESS — Phases 0–6 complete; Phase 7 (QA) is next.** Produced 2026-12-18 from a live-site audit
+Status: **COMPLETE — Phases 0–7 complete (verified 2026-12-18).** Produced 2026-12-18 from a live-site audit
 plus two Gemini rounds (Hydrogen, Thinking = High; conversation:
 https://gemini.google.com/app/c0b5e887105bd3f6 — videos uploaded with user approval).
 Gemini's text is external, unverified input; items marked "verified" were checked
@@ -226,6 +226,10 @@ Retire-from-public (keep files for panel/login/styleguide, zero edits):
   orbital wheel, intercepting routes, `project_members` schema, medium/size/place
   columns, structured-block CMS rewrite of `body_md`, any new dependency.
 
-## 9. Next step
+## 9. Completion
 
-Phase 6 is complete: `/team` and `/contact` now follow the Editorial Archivist system with verified production-browser captures, live inquiry round-trip checks, independent `gatekeeper` PASS, and independent `art-director` PASS. Continue with Phase 7 (QA — full route matrix, `/testimonials` & ESLint/font cleanup check, Lighthouse gates, `/panel` regression check, final look-test, and `docs/PROGRESS.md` finalization). Phase-by-phase evidence lives in `docs/PROGRESS.md` and the `docs/walkthrough-phase*.md` artifacts.
+All 8 phases (Phases 0–7) of the public Editorial Archivist overhaul are complete and verified:
+- All public `(public)` routes (`/`, `/work`, `/work/[slug]`, `/team`, `/contact`, `/testimonials`) run on the Editorial Archivist system, enforced by ESLint across `src/app/(public)/**/*.{ts,tsx}` with `Archivo_Black` isolated to brutalist routes.
+- Lighthouse hits Performance 100 / Accessibility 100 / SEO 100 / CLS 0 across all 6 public routes (desktop and mobile).
+- `/login` pixel-matches baseline (`0.00` delta) and `/panel` layout/tokens remain isolated and intact (`panel-diff-1440.png`).
+- Evidence lives in `docs/PROGRESS.md` and `docs/walkthrough-phase3*.md` through `docs/walkthrough-phase7-qa.md`.

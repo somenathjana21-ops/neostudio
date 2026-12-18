@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { Barcode } from "@/components/ui/Barcode";
 import { Button } from "@/components/ui/Button";
+import { archivoBlack } from "@/lib/shared/fonts";
 
 export default function NotFound() {
   return (
-    <main className="min-h-[70vh] flex flex-col items-center justify-center bg-paper text-ink p-6 sm:p-12 text-center">
+    <main
+      className={`${archivoBlack.variable} min-h-[70vh] flex flex-col items-center justify-center bg-paper text-ink p-6 sm:p-12 text-center`}
+    >
       <div className="max-w-2xl border-3 border-ink bg-paper p-8 sm:p-16 shadow-[10px_10px_0_0_var(--color-ink)] relative">
         <span className="inline-block border-2 border-ink bg-flare px-3 py-1 font-mono text-xs font-bold uppercase text-paper tracking-widest mb-6">
           STATUS 404 // ADDRESS UNRESOLVED

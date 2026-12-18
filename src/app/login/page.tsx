@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginClient } from "./LoginClient";
+import { archivoBlack } from "@/lib/shared/fonts";
 
 export const metadata: Metadata = {
   title: "Team Access — NEOSTUDIO",
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <LoginClient />;
+  return (
+    <div className={`${archivoBlack.variable} min-h-screen w-full flex flex-col`}>
+      <LoginClient />
+    </div>
+  );
 }

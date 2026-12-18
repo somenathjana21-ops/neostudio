@@ -10,7 +10,7 @@ import { listMediaForProject } from "@/lib/server/projectMedia";
 import { requireMember } from "@/lib/server/auth";
 import { matchCoverMedia } from "@/lib/server/editorialProjects";
 import { formatIndex } from "@/lib/editorial/format";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { EditorialMarkdown } from "@/components/editorial/EditorialMarkdown";
 import { MediaPlate } from "@/components/editorial/MediaPlate";
 import { ProjectDot } from "@/components/editorial/ProjectDot";
 import { CaseStudyGallery } from "./CaseStudyGallery";
@@ -110,13 +110,17 @@ export default async function CaseStudyPage({
     specs.push({
       label: "Discipline",
       value: (
-        <span className="flex flex-wrap gap-x-3 gap-y-1">
-          {project.category && <span className="uppercase">{project.category}</span>}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0">
+          {project.category && (
+            <span className="inline-flex min-h-[44px] items-center uppercase">
+              {project.category}
+            </span>
+          )}
           {(project.tags ?? []).map((t) => (
             <Link
               key={t}
               href={`/work?tag=${encodeURIComponent(t)}`}
-              className={`underline underline-offset-4 ${ring}`}
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center underline underline-offset-4 ${ring}`}
             >
               #{t}
             </Link>
@@ -219,13 +223,13 @@ export default async function CaseStudyPage({
           </div>
           <div className="max-w-[62ch] lg:col-span-9">
             {project.summary && (
-              <p className="font-ed-serif text-2xl italic leading-snug sm:text-[1.75rem]">
+              <p className="font-ed-serif text-2xl leading-snug sm:text-[1.75rem]">
                 {project.summary}
               </p>
             )}
             {project.body_md && (
               <div className="mt-8">
-                <MarkdownRenderer content={project.body_md} />
+                <EditorialMarkdown content={project.body_md} />
               </div>
             )}
           </div>

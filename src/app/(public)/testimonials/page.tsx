@@ -1,135 +1,93 @@
 import Link from "next/link";
 import { getSiteContent } from "@/lib/server/siteContent";
-import { Tag } from "@/components/ui/Tag";
-import { Barcode } from "@/components/ui/Barcode";
-import { Button } from "@/components/ui/Button";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
+import { QuoteLedger } from "@/components/editorial/QuoteLedger";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Client Testimonials — NEOSTUDIO",
-  description: "Verified client endorsements, executive reviews, and dispatches from the frontline.",
+  description:
+    "Verified client endorsements, executive reviews, and dispatches from the frontline.",
 };
 
 export default async function TestimonialsPage() {
   const testimonialsContent = await getSiteContent("home.testimonials");
+  const { items, subheading } = testimonialsContent;
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      {/* Testimonials Header Banner */}
-      <section className="border-b-3 border-ink px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-2">
-                {testimonialsContent.sectionTag || "// 03 CLIENT ENDORSEMENTS"}
-              </span>
-              <h1 className="font-display text-4xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight text-ink">
-                TESTIMONIALS
-              </h1>
-              <p className="mt-2 font-mono text-xs sm:text-sm text-muted uppercase tracking-wider max-w-2xl">
-                {testimonialsContent.subheading ||
-                  "VERIFIED ENDORSEMENTS FROM VENTURE PARTNERS AND FOUNDERS WHO REFUSED TO BE BORING."}
+    <div className="bg-ed-paper text-ed-ink">
+      <section aria-label="Client testimonials" className="bg-ed-paper">
+        <div className="mx-auto grid max-w-[1440px] gap-10 px-4 pt-14 pb-10 sm:px-8 sm:pt-20 sm:pb-12 lg:grid-cols-12 lg:gap-8 lg:pt-24 lg:pb-14">
+          <div className="lg:col-span-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+              Client words
+            </p>
+            <h1 className="mt-5 max-w-[14ch] font-ed-serif text-[clamp(3.25rem,8vw,7.5rem)] leading-[0.94]">
+              Words from <em className="italic">founders</em> we shipped for.
+            </h1>
+          </div>
+          <div className="self-end lg:col-span-4 lg:pb-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+              {items.length}{" "}
+              {items.length === 1 ? "endorsement" : "endorsements"}
+            </p>
+            <p className="mt-5 max-w-[38ch] font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-ed-ink-muted">
+              {subheading ||
+                "Verified notes from venture partners and founders we shipped for."}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {items.length > 0 ? (
+        <QuoteLedger items={items} showEyebrow={false} />
+      ) : (
+        <section
+          aria-label="Client words"
+          className="bg-ed-paper text-ed-ink"
+        >
+          <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-8 sm:py-28">
+            <div className="border-y border-ed-hairline-light py-12">
+              <p className="font-ed-serif text-2xl">
+                No client notes are published yet.
               </p>
-            </div>
-
-            <div className="hidden sm:block">
-              <Barcode height={36} width={160} />
+              <p className="mt-2 text-sm text-ed-ink-muted">
+                Browse the selected work archive while we gather the next round
+                of notes.
+              </p>
+              <Link
+                href="/work"
+                className="mt-6 inline-flex min-h-[44px] items-center font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink underline decoration-ed-hairline-light underline-offset-4 hover:decoration-ed-ink"
+              >
+                Selected work ↗
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* Testimonial Cards Grid */}
-      <section className="px-4 py-12 sm:px-8 sm:py-20 border-b-3 border-ink">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {testimonialsContent.items.map((testimonial, index) => {
-              let colClass = "lg:col-span-6";
-              if (testimonialsContent.items.length === 3) {
-                if (index === 0) colClass = "lg:col-span-7";
-                else if (index === 1) colClass = "lg:col-span-5";
-                else colClass = "lg:col-span-12";
-              } else {
-                const mod = index % 3;
-                if (mod === 0) colClass = "lg:col-span-7";
-                else if (mod === 1) colClass = "lg:col-span-5";
-                else colClass = "lg:col-span-12";
-              }
-
-              const accentKey = (testimonial.accent in SURFACES
-                ? testimonial.accent
-                : "acid") as SurfaceKey;
-              const accentDef = SURFACES[accentKey];
-
-              return (
-                <div key={testimonial.id || index} className={`${colClass} flex flex-col`}>
-                  <ScrollReveal staggerIndex={index} className="flex-1 flex flex-col">
-                    <div className="group relative flex flex-1 flex-col border-3 border-ink bg-paper shadow-[8px_8px_0_0_var(--color-ink)] hover:translate-x-1.5 hover:translate-y-1.5 hover:shadow-[2px_2px_0_0_var(--color-ink)] transition-all overflow-hidden p-6 sm:p-8">
-                      {/* Accent Header Bar */}
-                      <div
-                        className="h-3.5 w-full border-b-2 border-ink -mt-6 -mx-6 mb-6 sm:-mt-8 sm:-mx-8 sm:mb-8"
-                        style={{ backgroundColor: accentDef.bg, width: "calc(100% + 4rem)" }}
-                      />
-
-                      {/* Top Meta Line: Tag and Rating */}
-                      <div className="flex items-center justify-between gap-2 mb-6">
-                        <Tag surface={accentKey} size="sm">
-                          {testimonial.company || "CLIENT DOSSIER"}
-                        </Tag>
-                        <span className="font-mono text-xs font-bold tracking-wider text-ink">
-                          ★ {testimonial.rating || "5.0"} <span className="text-muted hidden sm:inline">VERIFIED</span>
-                        </span>
-                      </div>
-
-                      {/* Large Quote */}
-                      <blockquote className="flex-1">
-                        <p className="font-display text-xl sm:text-2xl lg:text-3xl font-black uppercase text-ink leading-[1.25] tracking-tight group-hover:text-electric transition-colors">
-                          &ldquo;{testimonial.quote}&rdquo;
-                        </p>
-                      </blockquote>
-
-                      {/* Bottom Author & Barcode Info */}
-                      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-4 font-mono text-xs">
-                        <div>
-                          <div className="font-bold text-ink uppercase tracking-wider">
-                            {testimonial.author}
-                          </div>
-                          <div className="text-[11px] text-muted uppercase mt-0.5">
-                            {testimonial.role} {"//"} {testimonial.company}
-                          </div>
-                        </div>
-                        <Barcode height={22} width={100} />
-                      </div>
-                    </div>
-                  </ScrollReveal>
-                </div>
-              );
-            })}
+      <section className="ed-focus-dark bg-ed-cobalt text-ed-paper">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-8 px-4 py-16 sm:px-8 sm:py-20">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-cobalt-muted">
+              A good fit starts with a hard brief
+            </p>
+            <h2 className="mt-4 max-w-[18ch] font-ed-serif text-[clamp(2.25rem,5vw,4.75rem)] leading-[0.98]">
+              Put the problem in front of us.
+            </h2>
           </div>
-        </div>
-      </section>
-
-      {/* Bottom CTA Band */}
-      <section className="bg-acid text-ink border-b-3 border-ink px-4 py-16 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[1440px] text-center">
-          <h2 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-ink mb-4">
-            READY TO BUILD YOUR FLAGSHIP?
-          </h2>
-          <p className="font-mono text-xs sm:text-sm font-bold uppercase text-ink max-w-xl mx-auto mb-8">
-            WE OPERATE ASYNCHRONOUSLY WORLDWIDE. ZERO BUREAUCRACY, 100% CRAFT.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button href="/contact" surface="ink" size="lg">
-              START A PROJECT →
-            </Button>
+          <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/"
-              className="border-2 border-ink bg-paper px-6 py-3 font-mono text-xs font-bold uppercase text-ink shadow-[4px_4px_0_0_var(--color-ink)] hover:bg-paper-dark"
+              href="/contact"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-ed-paper px-6 text-sm font-medium text-ed-cobalt transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
             >
-              ← RETURN HOME
+              Start a project ↗
+            </Link>
+            <Link
+              href="/work"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-ed-paper px-6 text-sm font-medium text-ed-paper transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
+            >
+              Selected work
             </Link>
           </div>
         </div>

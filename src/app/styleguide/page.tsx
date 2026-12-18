@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StyleguideClient } from "./StyleguideClient";
+import { archivoBlack } from "@/lib/shared/fonts";
 
 export const metadata: Metadata = {
   title: "Styleguide — NEOSTUDIO",
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function StyleguidePage() {
-  return <StyleguideClient />;
+  return (
+    <div className={`${archivoBlack.variable} min-h-screen w-full flex flex-col`}>
+      <StyleguideClient />
+    </div>
+  );
 }

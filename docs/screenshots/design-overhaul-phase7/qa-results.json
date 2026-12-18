@@ -1,0 +1,431 @@
+{
+  "date": "2026-12-18",
+  "publicRoutes": {
+    "testimonials-1440": {
+      "title": "Client Testimonials — NEOSTUDIO",
+      "h1Text": "Words from founders we shipped for.",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "case-firesense-1440": {
+      "title": "FIRESENSE WEBSITE — NEOSTUDIO",
+      "h1Text": "FIRESENSE WEBSITE",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "case-portrait-1440": {
+      "title": "Based Graphic Designs — NEOSTUDIO",
+      "h1Text": "Based Graphic Designs",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "testimonials-768": {
+      "title": "Client Testimonials — NEOSTUDIO",
+      "h1Text": "Words from founders we shipped for.",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "case-firesense-768": {
+      "title": "FIRESENSE WEBSITE — NEOSTUDIO",
+      "h1Text": "FIRESENSE WEBSITE",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "case-portrait-768": {
+      "title": "Based Graphic Designs — NEOSTUDIO",
+      "h1Text": "Based Graphic Designs",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "testimonials-375": {
+      "title": "Client Testimonials — NEOSTUDIO",
+      "h1Text": "Words from founders we shipped for.",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": []
+    },
+    "case-firesense-375": {
+      "title": "FIRESENSE WEBSITE — NEOSTUDIO",
+      "h1Text": "FIRESENSE WEBSITE",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": []
+    },
+    "case-portrait-375": {
+      "title": "Based Graphic Designs — NEOSTUDIO",
+      "h1Text": "Based Graphic Designs",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": []
+    },
+    "testimonials-1440-focus": {
+      "tag": "A",
+      "text": "Start a project ↗",
+      "focusVisible": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px"
+    }
+  },
+  "fontIsolation": {
+    "home": {
+      "loadedArchivo": false,
+      "loadedFamilies": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif"
+      ],
+      "fontResourceCount": 5
+    },
+    "work": {
+      "loadedArchivo": false,
+      "loadedFamilies": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif"
+      ],
+      "fontResourceCount": 5
+    },
+    "testimonials": {
+      "loadedArchivo": false,
+      "loadedFamilies": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif"
+      ],
+      "fontResourceCount": 5
+    }
+  },
+  "caseStudyLightbox": {
+    "hasGalleryBtn": true,
+    "lightboxOpen": true,
+    "lightboxFocus": {
+      "tag": "BUTTON",
+      "text": "Close ✕",
+      "isCloseBtn": true,
+      "focusVisible": true,
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(201, 242, 39)"
+    },
+    "dialogGone": true,
+    "focusReturnedToGalleryButton": true
+  },
+  "reducedMotion": {
+    "testimonials": {
+      "title": "Client Testimonials — NEOSTUDIO",
+      "h1Text": "Words from founders we shipped for.",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "team": {
+      "title": "The collective — NEOSTUDIO",
+      "h1Text": "Small roster. Senior hands.",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    },
+    "contact": {
+      "title": "Start a project — NEOSTUDIO",
+      "h1Text": "Bring us the hard brief.",
+      "h1Font": "\"Instrument Serif\", \"Instrument Serif Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "Space Grotesk Fallback",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Instrument Serif",
+        "Instrument Serif Fallback"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": []
+    }
+  },
+  "brutalistRegression": {
+    "login1440": {
+      "title": "Team Access — NEOSTUDIO",
+      "h1Text": "Access Authentication",
+      "h1Font": "\"Archivo Black\", \"Archivo Black Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "JetBrains Mono",
+        "Archivo Black"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": []
+    },
+    "styleguide1440": {
+      "title": "Styleguide — NEOSTUDIO",
+      "h1Text": "Design System",
+      "h1Font": "\"Archivo Black\", \"Archivo Black Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Archivo Black"
+      ],
+      "brokenImages": 0,
+      "overflow": -15,
+      "smallTargets": [
+        "BUTTON 56x32"
+      ]
+    },
+    "notFound1440": {
+      "title": "NEOSTUDIO — Freelance Collective",
+      "h1Text": "NULL ROUTE",
+      "h1Font": "\"Archivo Black\", \"Archivo Black Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Archivo Black"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": []
+    },
+    "panel1440": {
+      "title": "Team Panel — NEOSTUDIO",
+      "h1Text": "Welcome, Somenath",
+      "h1Font": "\"Archivo Black\", \"Archivo Black Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Archivo Black"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": [
+        "A 205x32"
+      ]
+    },
+    "panelClients1440": {
+      "title": "Team Panel — NEOSTUDIO",
+      "h1Text": "Client Workspaces",
+      "h1Font": "\"Archivo Black\", \"Archivo Black Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Archivo Black"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": [
+        "A 205x32"
+      ]
+    },
+    "panelPortfolio1440": {
+      "title": "Portfolio Admin — NEOSTUDIO",
+      "h1Text": "SHOWCASE PROJECTS",
+      "h1Font": "\"Archivo Black\", \"Archivo Black Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Archivo Black"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": [
+        "A 205x32",
+        "A 202x28",
+        "A 76x32",
+        "A 94x32",
+        "A 253x28",
+        "A 76x32",
+        "A 94x32",
+        "A 52x28",
+        "A 76x32",
+        "A 94x32",
+        "A 72x28",
+        "A 76x32",
+        "A 94x32",
+        "A 194x28",
+        "A 76x32",
+        "A 94x32",
+        "A 225x28",
+        "A 76x32",
+        "A 94x32",
+        "A 252x28",
+        "A 76x32",
+        "A 94x32"
+      ]
+    },
+    "panel375": {
+      "title": "Team Panel — NEOSTUDIO",
+      "h1Text": "Welcome, Somenath",
+      "h1Font": "\"Archivo Black\", \"Archivo Black Fallback\"",
+      "bodyFont": "\"Space Grotesk\", \"Space Grotesk Fallback\", sans-serif",
+      "fontsLoaded": [
+        "Space Grotesk",
+        "JetBrains Mono",
+        "JetBrains Mono Fallback",
+        "Archivo Black"
+      ],
+      "brokenImages": 0,
+      "overflow": 0,
+      "smallTargets": [
+        "A 129x28"
+      ]
+    }
+  },
+  "loginDiff": {
+    "dimensionMatch": true,
+    "width": 1440,
+    "height": 900,
+    "meanAbsoluteChannelDelta": 0,
+    "pixelsDeltaOver10": 0,
+    "ratioDeltaOver10": 0,
+    "pixelsDeltaOver30": 0,
+    "ratioDeltaOver30": 0
+  },
+  "panelDiff": {
+    "dimensionMatch": true,
+    "width": 1440,
+    "height": 900,
+    "meanAbsoluteChannelDelta": 5.051945730452179,
+    "pixelsDeltaOver10": 49199,
+    "ratioDeltaOver10": 0.03796219135802469,
+    "pixelsDeltaOver30": 45142,
+    "ratioDeltaOver30": 0.03483179012345679
+  },
+  "smallTargets": {},
+  "consoleErrors": [
+    "Error: Could not establish connection. Receiving end does not exist.",
+    "Error: Could not establish connection. Receiving end does not exist."
+  ],
+  "consoleErrorsRaw": [
+    "Error: Could not establish connection. Receiving end does not exist.",
+    "Error: Could not establish connection. Receiving end does not exist."
+  ],
+  "pageErrors": []
+}

@@ -151,7 +151,7 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
           aria-label="Project Deliverable Media Lightbox"
           ref={dialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-ed-obsidian/95 p-4 backdrop-blur-sm sm:p-8"
+          className="ed-focus-dark fixed inset-0 z-50 flex flex-col items-center justify-center bg-ed-obsidian p-4 sm:p-8"
         >
           {/* Top Control Bar */}
           <div className="mb-4 flex w-full max-w-5xl items-center justify-between border-b border-ed-hairline-dark pb-4 font-mono text-xs text-ed-paper">

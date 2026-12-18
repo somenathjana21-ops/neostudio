@@ -3,9 +3,9 @@ import { EditorialHeader } from "@/components/editorial/EditorialHeader";
 import { EditorialFooter } from "@/components/editorial/EditorialFooter";
 import { getSiteContent } from "@/lib/server/siteContent";
 
-// Editorial serif — loaded for public routes only. Archivo Black stays in the
-// root layout until public migration completes (Phase 6), because not-yet-
-// migrated public sections and /login, /styleguide, error pages still use it.
+// Editorial serif — loaded for public routes only. Archivo Black is isolated
+// to brutalist routes (/panel, /login, /styleguide, error pages) via
+// src/lib/shared/fonts.ts so public routes never download it.
 const instrumentSerif = Instrument_Serif({
   weight: ["400"],
   style: ["normal", "italic"],
