@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getPublicTeamProfiles } from "@/lib/server/memberProfiles";
+import { getCachedPublicTeamProfiles } from "@/lib/server/memberProfiles";
 import { AurenFounders } from "@/components/editorial/AurenFounders";
 import { ProcessLedger } from "@/components/editorial/ProcessLedger";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = {
   title: "The collective — NEOSTUDIO",
@@ -33,7 +33,7 @@ const PROCESS_ITEMS = [
 ] as const;
 
 export default async function TeamPage() {
-  const members = await getPublicTeamProfiles();
+  const members = await getCachedPublicTeamProfiles();
 
   return (
     <div className="bg-ed-paper text-ed-ink">

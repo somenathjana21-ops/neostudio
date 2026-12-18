@@ -1,6 +1,12 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 
-import type { ProjectRow } from "./projects";
+import {
+  listPublishedProjectSummaries,
+  type ProjectRow,
+  type ProjectSummary,
+} from "./projects";
 import { getMediaForProjects, type MediaRow } from "./projectMedia";
 
 /** Plain, serializable view of a project for editorial public components. */
@@ -17,6 +23,7 @@ export interface EditorialProjectView {
   role: string | null;
   externalUrl: string | null;
   accent: string;
+  isFeatured: boolean;
   coverUrl: string | null;
   coverAlt: string;
   coverWidth: number | null;
@@ -26,9 +33,11 @@ export interface EditorialProjectView {
   total: number;
 }
 
+type ProjectLike = ProjectSummary | ProjectRow;
+
 /** Match a project's cover to a media row (for stored dimensions/alt text). */
 export function matchCoverMedia(
-  project: ProjectRow,
+  project: ProjectLike,
   media: MediaRow[],
 ): MediaRow | null {
   if (media.length === 0) return null;
@@ -44,7 +53,7 @@ export function matchCoverMedia(
 }
 
 function toView(
-  project: ProjectRow,
+  project: ProjectLike,
   media: MediaRow[],
   index: number,
   total: number,
@@ -70,6 +79,7 @@ function toView(
     role: project.role,
     externalUrl: project.external_url,
     accent: project.accent ?? "acid",
+    isFeatured: project.is_featured,
     coverUrl,
     coverAlt: coverIsMatched && matched.alt_text ? matched.alt_text : project.title,
     coverWidth: coverIsMatched ? matched.width : null,
@@ -84,7 +94,7 @@ function toView(
  * Index/total reflect positions in the provided full archive list.
  */
 export async function enrichProjects(
-  projects: ProjectRow[],
+  projects: ProjectLike[],
 ): Promise<EditorialProjectView[]> {
   if (projects.length === 0) return [];
   const mediaMap = await getMediaForProjects(projects.map((p) => p.id));
@@ -92,3 +102,21 @@ export async function enrichProjects(
     toView(p, mediaMap[p.id] ?? [], i + 1, projects.length),
   );
 }
+
+/**
+ * Cached published archive enriched with cover media dimensions.
+ * Invalidated immediately via updateTag("projects") / updateTag("project-media").
+ */
+export const getCachedPublishedEditorialProjects = cache(
+  unstable_cache(
+    async (): Promise<EditorialProjectView[]> => {
+      const summaries = await listPublishedProjectSummaries();
+      return enrichProjects(summaries);
+    },
+    ["published-editorial-projects"],
+    {
+      tags: ["projects", "project-media"],
+      revalidate: 3600,
+    },
+  ),
+);

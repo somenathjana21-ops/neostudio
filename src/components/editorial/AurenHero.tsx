@@ -95,10 +95,17 @@ export function AurenHero({ title, projects }: AurenHeroProps) {
     <section
       ref={sectionRef}
       aria-label="Studio introduction"
-      className="relative flex min-h-[calc(100svh-88px)] flex-col justify-between overflow-x-clip bg-ed-paper text-ed-ink"
+      className="ed-hero-aura relative flex min-h-[calc(100svh-88px)] flex-col justify-between overflow-x-clip bg-ed-paper text-ed-ink"
     >
+      {/* Pinterest-inspired breathing ambient gradient mesh */}
+      <div aria-hidden="true" className="ed-hero-aura-layer">
+        <span className="ed-hero-aura-blob ed-hero-aura-blob-a" />
+        <span className="ed-hero-aura-blob ed-hero-aura-blob-b" />
+        <span className="ed-hero-aura-blob ed-hero-aura-blob-c" />
+      </div>
+
       {/* Giant display title positioned in the lower-middle third like Auren */}
-      <div className="flex flex-1 flex-col justify-end px-3 pt-16 pb-4 sm:px-5 sm:pt-24 md:pt-28 lg:px-7">
+      <div className="relative z-10 flex flex-1 flex-col justify-end px-3 pt-16 pb-4 sm:px-5 sm:pt-24 md:pt-28 lg:px-7">
         <motion.h1
           style={{ y: titleY }}
           className="auren-parallax auren-display-tight w-full text-center text-[clamp(3.6rem,15.6vw,14.8rem)] leading-[0.88] tracking-[-0.048em] text-ed-ink md:text-left"
@@ -111,7 +118,7 @@ export function AurenHero({ title, projects }: AurenHeroProps) {
       {ribbonProjects.length > 0 && (
         <div
           aria-label="Featured work preview"
-          className="flex w-full min-w-0 max-w-full snap-x snap-mandatory items-end gap-0 overflow-x-auto overflow-y-hidden md:snap-none md:overflow-hidden"
+          className="relative z-10 flex w-full min-w-0 max-w-full snap-x snap-mandatory items-end gap-0 overflow-x-auto overflow-y-hidden md:snap-none md:overflow-hidden"
         >
           {ribbonProjects.map((project, index) => (
             <RibbonPlate

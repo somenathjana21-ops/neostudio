@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { getSiteContent } from "@/lib/server/siteContent";
-import { listPublishedProjects } from "@/lib/server/projects";
-import { enrichProjects } from "@/lib/server/editorialProjects";
+import { getCachedPublishedEditorialProjects } from "@/lib/server/editorialProjects";
 import { AurenTestimonials } from "@/components/editorial/AurenTestimonials";
 import { QuoteLedger } from "@/components/editorial/QuoteLedger";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Client Testimonials — NEOSTUDIO",
@@ -14,11 +13,10 @@ export const metadata = {
 };
 
 export default async function TestimonialsPage() {
-  const [testimonialsContent, allRaw] = await Promise.all([
+  const [testimonialsContent, all] = await Promise.all([
     getSiteContent("home.testimonials"),
-    listPublishedProjects(),
+    getCachedPublishedEditorialProjects(),
   ]);
-  const all = await enrichProjects(allRaw);
   const { items, subheading } = testimonialsContent;
 
   return (

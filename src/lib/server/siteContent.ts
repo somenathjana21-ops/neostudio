@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { supabaseAdmin } from "./supabase";
 import {
   CONTENT_SCHEMAS,
@@ -7,29 +9,9 @@ import {
 } from "@/lib/shared/content";
 import type { Json } from "@/lib/shared/database.types";
 
-export async function getSiteContent<K extends ContentKey>(
-  key: K
-): Promise<(typeof DEFAULT_SITE_CONTENT)[K]> {
-  const { data, error } = await supabaseAdmin
-    .from("site_content")
-    .select("key, value")
-    .eq("key", key)
-    .maybeSingle();
-
-  if (error || !data?.value) {
-    return DEFAULT_SITE_CONTENT[key];
-  }
-
-  const schema = CONTENT_SCHEMAS[key];
-  const parsed = schema.safeParse(data.value);
-  if (parsed.success) {
-    return parsed.data as (typeof DEFAULT_SITE_CONTENT)[K];
-  }
-
-  return DEFAULT_SITE_CONTENT[key];
-}
-
-export async function getAllSiteContent(): Promise<typeof DEFAULT_SITE_CONTENT> {
+const fetchAllSiteContentUncached = async (): Promise<
+  typeof DEFAULT_SITE_CONTENT
+> => {
   const { data, error } = await supabaseAdmin
     .from("site_content")
     .select("key, value");
@@ -52,6 +34,24 @@ export async function getAllSiteContent(): Promise<typeof DEFAULT_SITE_CONTENT> 
   }
 
   return result;
+};
+
+const getCachedSiteContentMap = cache(
+  unstable_cache(fetchAllSiteContentUncached, ["site-content-all"], {
+    tags: ["site-content"],
+    revalidate: 3600,
+  })
+);
+
+export async function getSiteContent<K extends ContentKey>(
+  key: K
+): Promise<(typeof DEFAULT_SITE_CONTENT)[K]> {
+  const all = await getCachedSiteContentMap();
+  return all[key];
+}
+
+export async function getAllSiteContent(): Promise<typeof DEFAULT_SITE_CONTENT> {
+  return fetchAllSiteContentUncached();
 }
 
 export async function updateSiteContent<K extends ContentKey>(

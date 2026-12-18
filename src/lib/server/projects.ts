@@ -1,10 +1,51 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { supabaseAdmin } from "./supabase";
 import type { Database } from "@/lib/shared/database.types";
 
 export type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
+export type ProjectSummary = Omit<ProjectRow, "body_md">;
 export type ProjectInsert = Database["public"]["Tables"]["projects"]["Insert"];
 export type ProjectUpdate = Database["public"]["Tables"]["projects"]["Update"];
+
+const PROJECT_SUMMARY_COLUMNS =
+  "id, team_id, slug, title, subtitle, summary, category, tags, cover_url, accent, client_name, year, role, external_url, is_published, is_featured, sort_order, created_by, created_at, updated_at" as const;
+
+export async function listPublishedProjectSummaries(): Promise<ProjectSummary[]> {
+  const { data, error } = await supabaseAdmin
+    .from("projects")
+    .select(PROJECT_SUMMARY_COLUMNS)
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to list published projects: ${error.message}`);
+  }
+
+  return data || [];
+}
+
+export const getCachedPublishedProjectSummaries = cache(
+  unstable_cache(listPublishedProjectSummaries, ["published-project-summaries"], {
+    tags: ["projects"],
+    revalidate: 3600,
+  })
+);
+
+export const getCachedPublishedProjectBySlug = cache(
+  unstable_cache(
+    async (slug: string): Promise<ProjectRow | null> => {
+      return getPublishedProjectBySlug(slug);
+    },
+    ["published-project-by-slug"],
+    {
+      tags: ["projects"],
+      revalidate: 3600,
+    }
+  )
+);
 
 export async function listPublishedProjects(category?: string, tag?: string): Promise<ProjectRow[]> {
   let query = supabaseAdmin

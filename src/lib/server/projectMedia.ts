@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { supabaseAdmin } from "./supabase";
 import type { Database } from "@/lib/shared/database.types";
 
@@ -28,6 +30,19 @@ export async function listMediaForProject(projectId: string): Promise<MediaRow[]
 
   return (data || []).map(ensureMediaPublicUrl);
 }
+
+export const getCachedMediaForProject = cache(
+  unstable_cache(
+    async (projectId: string): Promise<MediaRow[]> => {
+      return listMediaForProject(projectId);
+    },
+    ["project-media-by-project"],
+    {
+      tags: ["project-media"],
+      revalidate: 3600,
+    }
+  )
+);
 
 export async function getMediaForProjects(projectIds: string[]): Promise<Record<string, MediaRow[]>> {
   if (!projectIds.length) return {};

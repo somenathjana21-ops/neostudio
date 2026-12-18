@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Moon, Sun } from "lucide-react";
+import { useEditorialTheme } from "./EditorialThemeProvider";
+import { MobileScrollMenu, type MobileMenuItem } from "./MobileScrollMenu";
 
 interface EditorialHeaderProps {
   badgeText?: string;
@@ -20,11 +23,21 @@ const COMPACT_NAV = [
   { href: "/work", label: "Projects" },
   { href: "/team", label: "Team" },
   { href: "/testimonials", label: "Testimonials" },
-  { href: "/contact", label: "Contact" },
+];
+
+const MOBILE_ITEMS: MobileMenuItem[] = [
+  { href: "/", label: "The Studio", meta: "01" },
+  { href: "/work", label: "Projects", meta: "02" },
+  { href: "/work?view=index&layout=ledger", label: "Archive", meta: "03" },
+  { href: "/team", label: "Team", meta: "04" },
+  { href: "/testimonials", label: "Testimonials", meta: "05" },
+  { href: "/contact", label: "Contact", meta: "06" },
 ];
 
 export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
   const pathname = usePathname();
+  const { theme, toggleTheme } = useEditorialTheme();
+  const isDark = theme === "dark";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -54,16 +67,21 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
     return pathname?.startsWith(href);
   };
 
+  const activeMobileIndex = Math.max(
+    0,
+    MOBILE_ITEMS.findIndex((item) => isActive(item.href)),
+  );
+
   return (
     <>
       {/* Primary Auren 3-zone top bar (sits clean at top of document flow) */}
-      <header className="relative z-40 bg-ed-paper text-ed-ink">
-        {/* Desktop 3-zone Auren layout: wordmark | stacked vertical column (~62%) | Contact far right */}
+      <header className="relative z-40 bg-ed-paper text-ed-ink transition-colors duration-200">
+        {/* Desktop 3-zone Auren layout: wordmark | stacked vertical column (~62%) | Theme + Contact far right */}
         <div className="mx-auto hidden max-w-[1600px] grid-cols-12 items-start px-6 pt-5 pb-4 md:grid lg:px-8">
           <div className="col-span-4 flex items-center gap-4">
             <Link
               href="/"
-              className="text-[15px] font-semibold tracking-[-0.04em] text-ed-ink transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ed-ink"
+              className="inline-flex min-h-[44px] items-center text-[15px] font-semibold tracking-[-0.04em] text-ed-ink transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ed-ink"
             >
               neostudio
             </Link>
@@ -77,7 +95,7 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
 
           <nav
             aria-label="Primary"
-            className="col-span-4 col-start-8 flex flex-col items-start gap-0.5 text-[12px] font-medium leading-[1.35] tracking-[-0.01em]"
+            className="col-span-3 col-start-8 flex flex-col items-start gap-0.5 text-[12px] font-medium leading-[1.35] tracking-[-0.01em]"
           >
             {STACKED_NAV.map((link) => (
               <Link
@@ -95,15 +113,31 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
             ))}
           </nav>
 
-          <div className="col-span-1 col-start-12 flex justify-end">
+          <div className="col-span-2 col-start-11 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Light mode" : "Dark mode"}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ed-hairline-light text-ed-ink transition-colors hover:bg-ed-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
             <Link
               href="/contact"
               aria-current={isActive("/contact") ? "page" : undefined}
-              className={`text-[12px] font-medium leading-[1.35] tracking-[-0.01em] transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ed-ink ${
-                isActive("/contact") ? "underline underline-offset-4" : ""
-              }`}
+              className="ed-contact-cta inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-ed-obsidian px-5 text-[12px] font-medium tracking-[-0.01em] text-ed-paper transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
             >
-              Contact
+              <span aria-hidden="true" className="relative flex h-2 w-2 items-center justify-center">
+                <span className="ed-contact-dot-ping ed-contact-dot absolute inline-flex h-full w-full rounded-full" />
+                <span className="ed-contact-dot relative inline-flex h-2 w-2 rounded-full" />
+              </span>
+              <span>Contact</span>
             </Link>
           </div>
         </div>
@@ -116,15 +150,29 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
           >
             neostudio
           </Link>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-label="Open menu"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-ed-hairline-light px-4 text-[12px] font-medium text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
-          >
-            Menu
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-11 w-11 items-center justify-center border border-ed-hairline-light text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-label="Open menu"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-ed-hairline-light px-4 text-[12px] font-medium text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+            >
+              Menu
+            </button>
+          </div>
         </div>
       </header>
 
@@ -145,7 +193,7 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
           >
             neostudio
           </Link>
-          <nav aria-label="Compact" className="flex items-center gap-6">
+          <nav aria-label="Compact" className="flex items-center gap-5">
             {COMPACT_NAV.map((link) => (
               <Link
                 key={link.href}
@@ -161,14 +209,39 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
                 {link.label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              tabIndex={scrolled ? 0 : -1}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ed-hairline-light text-ed-ink transition-colors hover:bg-ed-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+            >
+              {isDark ? (
+                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+            <Link
+              href="/contact"
+              tabIndex={scrolled ? 0 : -1}
+              aria-current={isActive("/contact") ? "page" : undefined}
+              className="ed-contact-cta inline-flex min-h-[38px] items-center gap-2 rounded-full bg-ed-obsidian px-4 text-[12px] font-medium tracking-[-0.01em] text-ed-paper transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+            >
+              <span aria-hidden="true" className="relative flex h-1.5 w-1.5 items-center justify-center">
+                <span className="ed-contact-dot-ping ed-contact-dot absolute inline-flex h-full w-full rounded-full" />
+                <span className="ed-contact-dot relative inline-flex h-1.5 w-1.5 rounded-full" />
+              </span>
+              <span>Contact</span>
+            </Link>
           </nav>
         </div>
       </div>
 
-      {/* Full-screen obsidian mobile menu */}
+      {/* Full-screen obsidian mobile menu with animated scrollable wheel */}
       {open && (
         <div className="ed-focus-dark fixed inset-0 z-50 flex flex-col bg-ed-obsidian px-6 py-5 text-ed-paper md:hidden">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pb-3 border-b border-ed-hairline-dark">
             <span className="text-[15px] font-semibold tracking-[-0.04em]">
               neostudio
             </span>
@@ -181,29 +254,30 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
               ×
             </button>
           </div>
-          <nav aria-label="Menu" className="mt-14 flex flex-col gap-1">
-            {[
-              { href: "/", label: "The Studio" },
-              { href: "/work", label: "Projects" },
-              { href: "/team", label: "Team" },
-              { href: "/testimonials", label: "Testimonials" },
-              { href: "/contact", label: "Contact" },
-            ].map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="inline-flex min-h-[52px] items-center text-[clamp(2.25rem,10vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.04em] text-ed-paper transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          {badgeText && badgeText.trim().length > 0 && (
-            <p className="mt-auto text-[11px] font-medium uppercase tracking-[0.09em] text-ed-paper-muted">
-              {badgeText}
+
+          <MobileScrollMenu
+            items={MOBILE_ITEMS}
+            activeIndex={activeMobileIndex}
+            onNavigate={() => setOpen(false)}
+          />
+
+          <div className="flex items-center justify-between gap-4 border-t border-ed-hairline-dark pt-4">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ed-hairline-dark px-4 text-[12px] font-medium text-ed-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{isDark ? "Light mode" : "Dark mode"}</span>
+            </button>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
+              Scroll to browse
             </p>
-          )}
+          </div>
         </div>
       )}
     </>

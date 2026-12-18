@@ -24,6 +24,8 @@ interface MediaPlateProps {
   preload?: boolean;
   /** Load immediately when the plate mounts outside the normal page flow. */
   eager?: boolean;
+  /** Override fetchPriority; defaults to "high" only when preload is true. */
+  fetchPriority?: "high" | "low" | "auto";
   sizes?: string;
   /** Force the slot aspect (e.g. "4 / 3" grid, "16 / 10" hero) instead of natural. */
   slotAspect?: string;
@@ -44,6 +46,7 @@ export function MediaPlate({
   surface = "editorial",
   preload = false,
   eager = false,
+  fetchPriority,
   sizes = "(max-width: 768px) 100vw, 50vw",
   slotAspect,
   className = "",
@@ -74,7 +77,7 @@ export function MediaPlate({
           sizes={sizes}
           preload={preload}
           loading={eager ? "eager" : undefined}
-          fetchPriority={eager ? "high" : undefined}
+          fetchPriority={fetchPriority ?? (preload ? "high" : undefined)}
           onError={() => setFailed(true)}
           className={useContain ? "object-contain" : "object-cover"}
         />

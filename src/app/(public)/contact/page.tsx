@@ -1,7 +1,7 @@
 import { getSiteContent } from "@/lib/server/siteContent";
 import { EditorialContactForm } from "@/components/editorial/EditorialContactForm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = {
   title: "Start a project — NEOSTUDIO",

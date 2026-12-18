@@ -91,15 +91,16 @@ function formatHumanAction(entry: AuditEntry): string {
 
 export default async function DashboardPage() {
   const session = await requireMember();
-  const currentMember = await getMemberById(session.id);
 
-  // Fetch metrics in parallel
+  // Fetch member details and dashboard metrics in parallel
   const [
+    currentMember,
     activeClientsCount,
     unpublishedProjectsCount,
     pendingInquiriesCount,
     recentLogs,
   ] = await Promise.all([
+    getMemberById(session.id),
     countActiveClients(session.teamId),
     countDraftProjects(session.teamId),
     countPendingInquiries(),

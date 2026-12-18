@@ -105,6 +105,32 @@
   --work-chip-fg: var(--color-ed-paper);
 }
 
+[data-ed-theme="dark"] [data-work-polarity] {
+  --work-bg: #0F0F0E;
+  --work-fg: #F2F1ED;
+  --work-muted: #ADA9A0;
+  --work-surface: #181816;
+  --work-frame: rgb(242 241 237 / 0.14);
+  --work-focus: var(--color-ed-acid);
+  --work-dot: var(--color-ed-acid);
+  --work-dot-flare: var(--color-ed-flare-dark);
+  --work-chip-bg: var(--color-ed-acid);
+  --work-chip-fg: #141414;
+}
+
+[data-ed-theme="light"] [data-work-polarity] {
+  --work-bg: var(--color-ed-paper);
+  --work-fg: var(--color-ed-ink);
+  --work-muted: var(--color-ed-ink-muted);
+  --work-surface: var(--color-ed-stone);
+  --work-frame: var(--color-ed-hairline-light);
+  --work-focus: var(--color-ed-cobalt);
+  --work-dot: var(--color-ed-cobalt);
+  --work-dot-flare: var(--color-ed-flare);
+  --work-chip-bg: var(--color-ed-obsidian);
+  --work-chip-fg: var(--color-ed-paper);
+}
+
 [data-work-polarity] :focus-visible {
   outline: 2px solid var(--work-focus);
   outline-offset: 2px;
@@ -130,6 +156,234 @@
 
 [data-editorial] .ed-focus-dark :focus-visible {
   outline-color: var(--color-ed-acid);
+}
+
+/* Global public dark-mode tokens (toggled from header/menu; defaults to light).
+   Scoped strictly to [data-editorial] so /panel, /login, and /styleguide keep
+   their brutalist palette untouched. */
+[data-ed-theme="dark"] [data-editorial] {
+  color-scheme: dark;
+  --color-ed-paper: #0F0F0E;
+  --color-ed-stone: #181816;
+  --color-ed-pure: #1F1F1D;
+  --color-ed-ink: #F2F1ED;
+  --color-ed-ink-muted: #ADA9A0;
+  --color-ed-ink-display-muted: #8E8B82;
+  --color-ed-ink-soft: #6F6D66;
+  --color-ed-hairline-light: rgb(242 241 237 / 0.14);
+  --color-ed-hairline-soft: rgb(242 241 237 / 0.08);
+  --color-ed-input-light: #8E8B82;
+  --color-ed-cobalt: #8CA0FF;
+  --color-ed-flare: #FF6A42;
+  --shadow-ed-ambient: 0 24px 60px -18px rgb(0 0 0 / 0.58);
+}
+
+/* Keep intentionally dark contrast bands (footer, contact panel, lightbox, mobile menu)
+   distinct and AA-legal when global dark mode is active. */
+[data-ed-theme="dark"] [data-editorial] .ed-focus-dark {
+  --color-ed-paper: #F4F4F2;
+  --color-ed-paper-muted: #A4A097;
+  --color-ed-ink: #141414;
+  --color-ed-pure: #FFFFFF;
+  --color-ed-obsidian: #070707;
+  --color-ed-charcoal: #141413;
+  --color-ed-watermark: #1C1C1B;
+  --color-ed-hairline-dark: rgb(242 241 237 / 0.16);
+}
+
+/* Invert standalone solid dark pills/buttons on dark page backgrounds */
+[data-ed-theme="dark"] [data-editorial] .bg-ed-obsidian:not(.ed-focus-dark) {
+  background-color: #F2F1ED;
+  color: #141414;
+}
+
+[data-ed-theme="dark"] [data-editorial] .bg-ed-obsidian:not(.ed-focus-dark):hover {
+  background-color: var(--color-ed-acid);
+  color: #141414;
+}
+
+/* Keep text readable over dark photographic hover/caption scrims in dark mode */
+[data-ed-theme="dark"] [data-editorial] .bg-gradient-to-t {
+  --color-ed-paper: #F4F4F2;
+  --color-ed-obsidian: #0B0B0A;
+}
+
+/* Pinterest-inspired breathing editorial mesh gradient for the homepage hero */
+@keyframes ed-aura-drift-a {
+  0%, 100% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+  }
+}
+
+@keyframes ed-aura-drift-b {
+  0%, 100% {
+    transform: translate3d(6%, 5%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-7%, -6%, 0) scale(0.95);
+  }
+}
+
+@keyframes ed-aura-drift-c {
+  0%, 100% {
+    transform: translate3d(0%, -6%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5%, 8%, 0) scale(1.1);
+  }
+}
+
+.ed-hero-aura {
+  position: relative;
+  isolation: isolate;
+}
+
+.ed-hero-aura-layer {
+  position: absolute;
+  inset: -12% -10% 0 -10%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+}
+
+.ed-hero-aura-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.56;
+  will-change: transform;
+}
+
+.ed-hero-aura-blob-a {
+  top: -12%;
+  left: 6%;
+  width: min(56vw, 680px);
+  height: min(56vw, 680px);
+  background: radial-gradient(circle, rgb(255 170 156 / 0.72) 0%, rgb(255 170 156 / 0) 70%);
+  animation: ed-aura-drift-a 14s ease-in-out infinite;
+}
+
+.ed-hero-aura-blob-b {
+  top: 4%;
+  right: 2%;
+  width: min(52vw, 620px);
+  height: min(52vw, 620px);
+  background: radial-gradient(circle, rgb(186 200 255 / 0.72) 0%, rgb(186 200 255 / 0) 70%);
+  animation: ed-aura-drift-b 18s ease-in-out infinite;
+}
+
+.ed-hero-aura-blob-c {
+  top: 22%;
+  left: 34%;
+  width: min(46vw, 540px);
+  height: min(46vw, 540px);
+  background: radial-gradient(circle, rgb(255 224 166 / 0.68) 0%, rgb(255 224 166 / 0) 70%);
+  animation: ed-aura-drift-c 16s ease-in-out infinite;
+}
+
+[data-ed-theme="dark"] .ed-hero-aura-blob {
+  opacity: 0.42;
+}
+
+[data-ed-theme="dark"] .ed-hero-aura-blob-a {
+  background: radial-gradient(circle, rgb(230 92 78 / 0.55) 0%, rgb(230 92 78 / 0) 70%);
+}
+
+[data-ed-theme="dark"] .ed-hero-aura-blob-b {
+  background: radial-gradient(circle, rgb(84 114 255 / 0.58) 0%, rgb(84 114 255 / 0) 70%);
+}
+
+[data-ed-theme="dark"] .ed-hero-aura-blob-c {
+  background: radial-gradient(circle, rgb(176 112 245 / 0.48) 0%, rgb(176 112 245 / 0) 70%);
+}
+
+/* Subtle always-on animation for the primary Contact link in the header */
+@keyframes ed-contact-sheen {
+  0%, 58% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes ed-contact-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.ed-contact-cta {
+  position: relative;
+  overflow: hidden;
+}
+
+.ed-contact-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.28) 48%,
+    transparent 100%
+  );
+  transform: translateX(-140%);
+  animation: ed-contact-sheen 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ed-contact-dot {
+  background-color: var(--color-ed-acid);
+}
+
+[data-ed-theme="dark"] [data-editorial] .ed-contact-dot {
+  background-color: var(--color-ed-flare);
+}
+
+[data-ed-theme="dark"] [data-editorial] .ed-contact-cta::after {
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgb(20 20 20 / 0.16) 48%,
+    transparent 100%
+  );
+}
+
+[data-ed-theme="dark"] [data-editorial] .bg-ed-cobalt.text-ed-paper {
+  background-color: #172B9E;
+  color: #F4F4F2;
+}
+
+.ed-contact-dot-ping {
+  animation: ed-contact-pulse 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-hero-aura-blob,
+  .ed-contact-cta::after,
+  .ed-contact-dot-ping {
+    animation: none !important;
+  }
+
+  .ed-contact-cta::after {
+    display: none;
+  }
 }
 
 /* Auren display & eyebrow utility helpers */

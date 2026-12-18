@@ -1,7 +1,22 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import Image from "next/image";
 import type { MediaRow } from "@/lib/server/projectMedia";
+
+function isOptimizablePortfolioUrl(url: string | null): url is string {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname.endsWith(".supabase.co") &&
+      parsed.pathname.startsWith("/storage/v1/object/public/portfolio/")
+    );
+  } catch {
+    return false;
+  }
+}
 
 interface CaseStudyGalleryProps {
   media: MediaRow[];
@@ -121,12 +136,33 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
                   className="group relative block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt"
                   aria-label={`Open deliverable ${idx + 1}: ${item.caption || item.alt_text || "Project Media"}`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.public_url || ""}
-                    alt={item.alt_text || "Project deliverable"}
-                    className="h-auto w-full"
-                  />
+                  {isOptimizablePortfolioUrl(item.public_url) ? (
+                    <Image
+                      src={item.public_url}
+                      alt={item.alt_text || "Project deliverable"}
+                      width={item.width ?? 1600}
+                      height={item.height ?? 1000}
+                      loading="lazy"
+                      decoding="async"
+                      sizes={
+                        mod === 2
+                          ? "(max-width: 767px) 100vw, 1380px"
+                          : mod === 0
+                            ? "(max-width: 767px) 100vw, 58vw"
+                            : "(max-width: 767px) 100vw, 42vw"
+                      }
+                      className="h-auto w-full"
+                    />
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={item.public_url || ""}
+                      alt={item.alt_text || "Project deliverable"}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full"
+                    />
+                  )}
                   <span className="absolute bottom-2 right-2 rounded-full bg-ed-paper px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink opacity-0 transition-opacity group-hover:opacity-100">
                     Expand ↗
                   </span>
@@ -199,6 +235,7 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
               <img
                 src={currentItem.public_url || ""}
                 alt={currentItem.alt_text || "Project Media"}
+                decoding="async"
                 className="max-h-[75vh] w-auto max-w-full object-contain"
               />
             </div>

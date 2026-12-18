@@ -1,7 +1,7 @@
 "use server";
 
 import "server-only";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireMember, isRedirectError } from "@/lib/server/auth";
 import {
   createProject,
@@ -80,6 +80,7 @@ export async function createProjectAction(
       meta: { title: newProject.title, slug: newProject.slug },
     });
 
+    updateTag("projects");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath("/panel", "layout");
@@ -210,6 +211,7 @@ export async function updateProjectAction(
       meta: { title: updated.title, is_published: updated.is_published },
     });
 
+    updateTag("projects");
     console.log("[DEBUG] updateProjectAction: Revalidating paths");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
@@ -275,6 +277,7 @@ export async function togglePublishProjectAction(
     });
 
     console.log("[DEBUG] togglePublishProjectAction: Revalidating paths");
+    updateTag("projects");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath("/panel", "layout");
@@ -348,6 +351,7 @@ export async function toggleFeaturedProjectAction(
     });
 
     console.log("[DEBUG] toggleFeaturedProjectAction: Revalidating paths");
+    updateTag("projects");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath("/panel", "layout");
@@ -388,6 +392,7 @@ export async function reorderProjectsAction(
       meta: { count: projectIds.length },
     });
 
+    updateTag("projects");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath("/panel", "layout");
@@ -424,6 +429,8 @@ export async function deleteProjectAction(
       meta: {},
     });
 
+    updateTag("projects");
+    updateTag("project-media");
     revalidatePath("/panel");
     revalidatePath("/panel/portfolio");
     revalidatePath("/panel", "layout");
@@ -526,6 +533,8 @@ export async function uploadProjectMediaBatchAction(
       await updateProject(projectId, { cover_url: firstPublicUrl });
     }
 
+    updateTag("project-media");
+    updateTag("projects");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath(`/panel/portfolio`);
     revalidatePath(`/work/${project.slug}`);
@@ -599,6 +608,7 @@ export async function uploadProjectCoverAction(
       meta: { title: updated.title, cover_url: coverUrl },
     });
 
+    updateTag("projects");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath(`/panel/portfolio`);
     revalidatePath(`/work/${updated.slug}`);
@@ -647,6 +657,7 @@ export async function setProjectCoverFromMediaAction(
       meta: { title: updated.title, cover_url: coverUrl },
     });
 
+    updateTag("projects");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath(`/panel/portfolio`);
     revalidatePath(`/work/${updated.slug}`);
@@ -694,6 +705,7 @@ export async function updateProjectMediaAction(
       meta: { project_id: projectId },
     });
 
+    updateTag("project-media");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath(`/work/${project.slug}`);
     revalidatePath("/work");
@@ -732,6 +744,7 @@ export async function reorderProjectMediaAction(
       meta: { project_id: projectId },
     });
 
+    updateTag("project-media");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath(`/work/${project.slug}`);
     revalidatePath("/work");
@@ -769,6 +782,7 @@ export async function deleteProjectMediaAction(
       meta: { project_id: projectId },
     });
 
+    updateTag("project-media");
     revalidatePath(`/panel/portfolio/${projectId}`);
     revalidatePath(`/work/${project.slug}`);
     revalidatePath("/work");

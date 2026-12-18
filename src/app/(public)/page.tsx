@@ -1,7 +1,6 @@
 import { getSiteContent } from "@/lib/server/siteContent";
-import { getFeaturedProjects, listPublishedProjects } from "@/lib/server/projects";
-import { enrichProjects } from "@/lib/server/editorialProjects";
-import { getPublicTeamProfiles } from "@/lib/server/memberProfiles";
+import { getCachedPublishedEditorialProjects } from "@/lib/server/editorialProjects";
+import { getCachedPublicTeamProfiles } from "@/lib/server/memberProfiles";
 import { ProjectOverlayHost } from "@/components/editorial/ProjectOverlayHost";
 import { AurenHero } from "@/components/editorial/AurenHero";
 import { AurenScrollStatement } from "@/components/editorial/AurenScrollStatement";
@@ -12,27 +11,23 @@ import { AurenRecognitionLedger } from "@/components/editorial/AurenRecognitionL
 import { AurenClientsPreview } from "@/components/editorial/AurenClientsPreview";
 import { AurenTestimonials } from "@/components/editorial/AurenTestimonials";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 const PHILOSOPHY_FALLBACK =
   "Every project is shaped through proportion, typography, motion, and structural clarity. We keep our roster small so the people who scope the brief are the people who design and engineer the finished work.";
 
 export default async function HomePage() {
-  const [heroContent, introContent, manifestoContent, testimonials, featuredRaw, allRaw, teamProfiles] =
+  const [heroContent, introContent, manifestoContent, testimonials, all, teamProfiles] =
     await Promise.all([
       getSiteContent("home.hero"),
       getSiteContent("home.intro"),
       getSiteContent("about.manifesto"),
       getSiteContent("home.testimonials"),
-      getFeaturedProjects(8),
-      listPublishedProjects(),
-      getPublicTeamProfiles(),
+      getCachedPublishedEditorialProjects(),
+      getCachedPublicTeamProfiles(),
     ]);
 
-  const all = await enrichProjects(allRaw);
-
-  const featuredSlugs = new Set(featuredRaw.map((p) => p.slug));
-  const featured = all.filter((p) => featuredSlugs.has(p.slug));
+  const featured = all.filter((p) => p.isFeatured).slice(0, 8);
   const ribbonProjects = featured.length >= 5 ? featured.slice(0, 5) : all.slice(0, 5);
 
   // Real discipline aggregates derived strictly from published projects.
@@ -69,7 +64,7 @@ export default async function HomePage() {
   return (
     <ProjectOverlayHost projects={all}>
       {/* 1. Giant display headline + edge-to-edge 5-photo skyline ribbon */}
-      <AurenHero title="Neo Studio" projects={ribbonProjects} />
+      <AurenHero title="neo studio" projects={ribbonProjects} />
 
       {/* 2. Scroll-scrubbed word-by-word editorial mission statement */}
       <AurenScrollStatement

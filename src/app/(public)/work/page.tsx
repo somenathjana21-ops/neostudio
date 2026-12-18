@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { listPublishedProjects } from "@/lib/server/projects";
-import { enrichProjects } from "@/lib/server/editorialProjects";
+import { getCachedPublishedEditorialProjects } from "@/lib/server/editorialProjects";
 import { formatYearRange } from "@/lib/editorial/format";
 import { WorkIndexView } from "@/components/editorial/WorkIndexView";
 import { ProjectOverlayHost } from "@/components/editorial/ProjectOverlayHost";
@@ -33,25 +32,19 @@ export default async function WorkPage({
   const layout = params.layout === "ledger" ? "ledger" : "grid";
   const requestedView = params.view === "index" ? "index" : "corridor";
 
-  const [allRaw, filteredRaw] = await Promise.all([
-    listPublishedProjects(),
-    listPublishedProjects(category, tag),
-  ]);
-  const all = await enrichProjects(allRaw);
-  const filteredSlugs = new Set(filteredRaw.map((p) => p.slug));
-  const projects = all.filter((p) => filteredSlugs.has(p.slug));
+  const all = await getCachedPublishedEditorialProjects();
+  const projects = all.filter((p) => {
+    if (category && category !== "all" && p.category !== category) return false;
+    if (tag && tag !== "all" && !p.tags.includes(tag)) return false;
+    return true;
+  });
 
   const canUseCorridor = projects.length >= 5;
   const showCorridor = canUseCorridor && requestedView === "corridor";
   const initialView = showCorridor ? "corridor" : "index";
 
-  const polarityCookie = (await cookies()).get("neostudio_work_polarity")?.value;
-  const initialPolarity =
-    initialView === "index"
-      ? "light"
-      : polarityCookie === "light"
-        ? "light"
-        : "dark";
+  const themeCookie = (await cookies()).get("neostudio_theme")?.value;
+  const initialPolarity = themeCookie === "dark" ? "dark" : "light";
 
   const categories = [...new Set(all.map((p) => p.category).filter(Boolean))] as string[];
   const activeCategory = category || "all";

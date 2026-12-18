@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
@@ -100,8 +101,34 @@ export async function clearSessionCookie(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
+const resolveSessionMember = cache(async (sessionCookie: string): Promise<SessionUser | null> => {
+  const payload = await verifySessionToken(sessionCookie);
+  if (!payload || !payload.sub) {
+    return null;
+  }
+
+  // Live database check on every HTTP request / Server Action (deduplicated within one render pass).
+  const { data: member, error } = await supabaseAdmin
+    .from("members")
+    .select("id, team_id, display_name, role, is_active")
+    .eq("id", payload.sub)
+    .maybeSingle();
+
+  if (error || !member || !member.is_active) {
+    return null;
+  }
+
+  return {
+    id: member.id,
+    teamId: member.team_id,
+    displayName: member.display_name,
+    role: member.role as "admin" | "member",
+  };
+});
+
 /**
- * Re-reads members.is_active and members.role on every call.
+ * Re-reads members.is_active and members.role from DB on every request.
+ * Per-request memoized via React cache() so layouts and pages share one lookup.
  * Immediate revocation boundary.
  */
 export async function requireMember(): Promise<SessionUser> {
@@ -112,29 +139,13 @@ export async function requireMember(): Promise<SessionUser> {
     redirect("/login");
   }
 
-  const payload = await verifySessionToken(sessionCookie);
-  if (!payload || !payload.sub) {
+  const member = await resolveSessionMember(sessionCookie);
+  if (!member) {
+    // Member revoked, invalid token, or deleted mid-session
     redirect("/login");
   }
 
-  // Live database check
-  const { data: member, error } = await supabaseAdmin
-    .from("members")
-    .select("id, team_id, display_name, role, is_active")
-    .eq("id", payload.sub)
-    .maybeSingle();
-
-  if (error || !member || !member.is_active) {
-    // Member revoked or deleted mid-session
-    redirect("/login");
-  }
-
-  return {
-    id: member.id,
-    teamId: member.team_id,
-    displayName: member.display_name,
-    role: member.role as "admin" | "member",
-  };
+  return member;
 }
 
 /**

@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  getPublishedProjectBySlug,
+  getCachedPublishedProjectBySlug,
+  getCachedPublishedProjectSummaries,
   getProjectBySlugAdmin,
-  listPublishedProjects,
+  listPublishedProjectSummaries,
 } from "@/lib/server/projects";
-import { listMediaForProject } from "@/lib/server/projectMedia";
+import { getCachedMediaForProject, listMediaForProject } from "@/lib/server/projectMedia";
 import { requireMember } from "@/lib/server/auth";
 import { matchCoverMedia } from "@/lib/server/editorialProjects";
 import { formatIndex } from "@/lib/editorial/format";
@@ -15,10 +16,8 @@ import { MediaPlate } from "@/components/editorial/MediaPlate";
 import { ProjectDot } from "@/components/editorial/ProjectDot";
 import { CaseStudyGallery } from "./CaseStudyGallery";
 
-export const dynamic = "force-dynamic";
-
 export async function generateStaticParams() {
-  const projects = await listPublishedProjects();
+  const projects = await listPublishedProjectSummaries();
   return projects.map((p) => ({ slug: p.slug }));
 }
 
@@ -28,7 +27,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getPublishedProjectBySlug(slug);
+  const project = await getCachedPublishedProjectBySlug(slug);
 
   if (!project) {
     return {
@@ -62,14 +61,15 @@ export default async function CaseStudyPage({
   const { preview } = await searchParams;
 
   let project = null;
+  const isPreview = preview === "true";
 
-  if (preview === "true") {
+  if (isPreview) {
     // Authenticated members only can preview unpublished drafts
     await requireMember();
     project = await getProjectBySlugAdmin(slug);
   } else {
-    // Public queries only see published projects
-    project = await getPublishedProjectBySlug(slug);
+    // Public queries only see published projects (cached, invalidated on mutation)
+    project = await getCachedPublishedProjectBySlug(slug);
   }
 
   if (!project) {
@@ -77,8 +77,8 @@ export default async function CaseStudyPage({
   }
 
   const [media, allPublished] = await Promise.all([
-    listMediaForProject(project.id),
-    listPublishedProjects(),
+    isPreview ? listMediaForProject(project.id) : getCachedMediaForProject(project.id),
+    getCachedPublishedProjectSummaries(),
   ]);
 
   // Determine Prev / Next projects for footer navigation

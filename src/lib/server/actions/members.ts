@@ -1,7 +1,7 @@
 "use server";
 
 import "server-only";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin, requireMember, generateAccessCode, hashSecret, isRedirectError } from "@/lib/server/auth";
 import {
   createMemberRow,
@@ -205,8 +205,10 @@ export async function toggleMemberActiveAction(
       meta: { is_active: isActive },
     });
 
+    updateTag("team-profiles");
     revalidatePath("/panel/team");
     revalidatePath("/team");
+    revalidatePath("/");
     return { ok: true, data: undefined };
   } catch (err) {
     if (isRedirectError(err)) throw err;
@@ -322,7 +324,9 @@ export async function updateMemberProfileAction(
       },
     });
 
+    updateTag("team-profiles");
     revalidatePath("/team");
+    revalidatePath("/");
     revalidatePath("/panel/team");
     revalidatePath("/panel/profile");
     return { ok: true, data: undefined };

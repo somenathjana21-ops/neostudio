@@ -1,4 +1,6 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { supabaseAdmin } from "./supabase";
 import type { Json } from "@/lib/shared/database.types";
 
@@ -49,6 +51,13 @@ export async function getPublicTeamProfiles(): Promise<PublicMemberProfile[]> {
     };
   });
 }
+
+export const getCachedPublicTeamProfiles = cache(
+  unstable_cache(getPublicTeamProfiles, ["public-team-profiles"], {
+    tags: ["team-profiles"],
+    revalidate: 3600,
+  })
+);
 
 export async function getProfileByMemberId(memberId: string) {
   const { data, error } = await supabaseAdmin

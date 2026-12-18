@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Moon, Sun } from "lucide-react";
 import { useWorkExperience } from "./WorkExperience";
 
 interface WorkModeHeaderProps {
@@ -19,8 +18,7 @@ export function WorkModeHeader({
   ledgerHref,
   layout,
 }: WorkModeHeaderProps) {
-  const { polarity, view, canUseCorridor, togglePolarity } = useWorkExperience();
-  const dark = polarity === "dark";
+  const { view, canUseCorridor } = useWorkExperience();
   const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--work-focus)]";
 
   const modeBase =
@@ -69,17 +67,6 @@ export function WorkModeHeader({
             </Link>
           ))}
         </nav>
-      )}
-
-      {view === "corridor" && (
-        <button
-          type="button"
-          onClick={togglePolarity}
-          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-          className={`ed-work-polarity-toggle inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--work-frame)] bg-[var(--work-surface)] text-[var(--work-focus)] shadow-ed-ambient hover:bg-[var(--work-surface)] ${ring}`}
-        >
-          {dark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
-        </button>
       )}
     </div>
   );

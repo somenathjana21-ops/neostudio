@@ -28,7 +28,7 @@ function ScrubWord({
     <Fragment>
       <motion.span
         style={{ opacity }}
-        className="auren-scrub-word inline text-ed-ink will-change-[opacity]"
+        className="auren-scrub-word inline text-ed-ink"
       >
         {word}
       </motion.span>

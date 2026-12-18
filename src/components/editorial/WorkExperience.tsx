@@ -2,14 +2,13 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { useEditorialTheme } from "./EditorialThemeProvider";
 
 export type WorkView = "corridor" | "index";
 export type WorkPolarity = "dark" | "light";
@@ -31,9 +30,9 @@ interface WorkExperienceProviderProps {
 }
 
 /**
- * Client boundary for the /work surface. The server owns the first paint;
- * this provider only resolves responsive fallback and persists the instant
- * polarity switch.
+ * Client boundary for the /work surface. Polarity follows the global
+ * EditorialThemeProvider so switching dark/light mode in the header menu
+ * propagates cleanly to both Corridor and Index views (defaulting to light).
  */
 export function WorkExperienceProvider({
   initialPolarity,
@@ -41,11 +40,14 @@ export function WorkExperienceProvider({
   canUseCorridor,
   children,
 }: WorkExperienceProviderProps) {
-  const [polarity, setPolarity] = useState<WorkPolarity>(initialPolarity);
+  const { theme, toggleTheme } = useEditorialTheme();
   const [view, setView] = useState<WorkView>(initialView);
-  const polarityRef = useRef<WorkPolarity>(initialPolarity);
+  const [hydrated, setHydrated] = useState(false);
+  const polarity: WorkPolarity = hydrated ? theme : initialPolarity;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHydrated(true);
     const mobile = window.matchMedia("(max-width: 767px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -66,16 +68,9 @@ export function WorkExperienceProvider({
     };
   }, [canUseCorridor, initialView]);
 
-  const togglePolarity = useCallback(() => {
-    const next = polarityRef.current === "dark" ? "light" : "dark";
-    polarityRef.current = next;
-    document.cookie = `neostudio_work_polarity=${next}; path=/; max-age=31536000; samesite=lax`;
-    setPolarity(next);
-  }, []);
-
   const value = useMemo(
-    () => ({ polarity, view, canUseCorridor, togglePolarity }),
-    [canUseCorridor, polarity, togglePolarity, view],
+    () => ({ polarity, view, canUseCorridor, togglePolarity: toggleTheme }),
+    [canUseCorridor, polarity, toggleTheme, view],
   );
 
   return (

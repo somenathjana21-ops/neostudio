@@ -57,7 +57,6 @@ export function AurenClientsPreview({ projects }: AurenClientsPreviewProps) {
                       height={project.coverHeight}
                       slotAspect="auto"
                       cover
-                      eager
                       sizes="300px"
                       className="h-full w-full"
                     />

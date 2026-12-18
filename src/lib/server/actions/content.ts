@@ -1,7 +1,7 @@
 "use server";
 
 import "server-only";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireMember, isRedirectError } from "@/lib/server/auth";
 import { updateSiteContent } from "@/lib/server/siteContent";
 import {
@@ -40,6 +40,7 @@ export async function updateSiteContentAction<K extends ContentKey>(
       meta: { key },
     });
 
+    updateTag("site-content");
     revalidatePath("/panel/content");
     revalidatePath("/", "layout");
     revalidatePath("/");
@@ -77,6 +78,7 @@ export async function resetSiteContentAction<K extends ContentKey>(
       meta: { key, reset_to_default: true },
     });
 
+    updateTag("site-content");
     revalidatePath("/panel/content");
     revalidatePath("/", "layout");
     revalidatePath("/");
