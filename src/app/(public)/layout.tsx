@@ -1,16 +1,15 @@
-import { Instrument_Serif } from "next/font/google";
+import { Inter } from "next/font/google";
 import { EditorialHeader } from "@/components/editorial/EditorialHeader";
 import { EditorialFooter } from "@/components/editorial/EditorialFooter";
 import { getSiteContent } from "@/lib/server/siteContent";
 
-// Editorial serif — loaded for public routes only. Archivo Black is isolated
-// to brutalist routes (/panel, /login, /styleguide, error pages) via
-// src/lib/shared/fonts.ts so public routes never download it.
-const instrumentSerif = Instrument_Serif({
-  weight: ["400"],
-  style: ["normal", "italic"],
+// Auren-inspired geometric neo-grotesque — loaded for public routes only.
+// Archivo Black remains isolated to brutalist routes (/panel, /login,
+// /styleguide, error pages) via src/lib/shared/fonts.ts.
+const aurenSans = Inter({
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
-  variable: "--font-ed-serif",
+  variable: "--font-auren",
   display: "swap",
 });
 
@@ -24,11 +23,11 @@ export default async function PublicLayout({
   return (
     <div
       data-editorial
-      className={`${instrumentSerif.variable} min-h-screen flex flex-col bg-ed-paper text-ed-ink font-body selection:bg-ed-cobalt selection:text-ed-paper`}
+      className={`${aurenSans.variable} min-h-screen flex flex-col bg-ed-paper text-ed-ink font-ed-sans selection:bg-ed-ink selection:text-ed-paper`}
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 rounded-full bg-ed-obsidian px-4 py-2 font-mono text-xs uppercase tracking-widest text-ed-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-ed-obsidian px-4 py-2 text-xs font-medium uppercase tracking-widest text-ed-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
       >
         Skip to main content ↓
       </a>

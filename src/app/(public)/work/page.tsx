@@ -85,10 +85,10 @@ export default async function WorkPage({
     >
       <div className="min-h-screen bg-[var(--work-bg)] text-[var(--work-fg)]">
         <section className="mx-auto max-w-[1440px] px-4 pt-12 sm:px-8 sm:pt-16">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--work-muted)]">
-            Archive · {all.length} {all.length === 1 ? "project" : "projects"}
+          <p className="auren-eyebrow text-[var(--work-muted)]">
+            Archive · {String(all.length).padStart(2, "0")} {all.length === 1 ? "project" : "projects"}
           </p>
-          <h1 className="mt-3 font-ed-serif text-6xl leading-[0.98] sm:text-7xl">
+          <h1 className="auren-display-tight mt-3 text-[clamp(3.2rem,8vw,6.75rem)]">
             {formatYearRange(all.map((p) => p.year))}
           </h1>
 
@@ -139,7 +139,7 @@ export default async function WorkPage({
         {projects.length === 0 ? (
           <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-8">
             <div className="border-t border-[var(--work-frame)] py-16 text-center">
-              <p className="font-ed-serif text-4xl italic">
+              <p className="auren-heading text-4xl">
                 {category || tag ? "Nothing matches those filters yet." : "No published work yet."}
               </p>
               <p className="mx-auto mt-3 max-w-md text-[var(--work-muted)]">

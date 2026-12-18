@@ -54,23 +54,29 @@
    Scoped by convention to (public) routes + components/editorial only.
    /panel, /login, /styleguide keep the brutalist tokens above (docs/02 § amendment). */
 @theme {
-  --color-ed-paper: #F4F2EC;
-  --color-ed-stone: #EAE6DD;
-  --color-ed-obsidian: #0E0E0D;
-  --color-ed-charcoal: #181816;
-  --color-ed-ink: #111110;
-  --color-ed-ink-muted: #59564E;
+  --color-ed-paper: #F4F4F2;
+  --color-ed-stone: #E7E7E4;
+  --color-ed-pure: #FFFFFF;
+  --color-ed-obsidian: #111111;
+  --color-ed-charcoal: #1A1A19;
+  --color-ed-watermark: #232323;
+  --color-ed-ink: #141414;
+  --color-ed-ink-muted: #595954;
+  --color-ed-ink-display-muted: #767671;
+  --color-ed-ink-soft: #9E9E99;
   --color-ed-paper-muted: #A4A097;
   --color-ed-cobalt: #172B9E;
   --color-ed-cobalt-muted: #CFD5F8;
   --color-ed-acid: #C9F227;
   --color-ed-flare: #C83412;
   --color-ed-flare-dark: #FF6A42;
-  --color-ed-input-light: #848076;
+  --color-ed-input-light: #767671;
   --color-ed-input-dark: #76736A;
-  --color-ed-hairline-light: rgb(17 17 16 / 0.12);
-  --color-ed-hairline-dark: rgb(244 242 236 / 0.14);
-  --shadow-ed-ambient: 0 24px 60px -18px rgb(14 14 13 / 0.24);
+  --color-ed-hairline-light: rgb(20 20 20 / 0.12);
+  --color-ed-hairline-soft: rgb(20 20 20 / 0.07);
+  --color-ed-hairline-dark: rgb(244 244 242 / 0.14);
+  --shadow-ed-ambient: 0 24px 60px -18px rgb(14 14 13 / 0.18);
+  --font-ed-sans: var(--font-auren), "Space Grotesk", system-ui, sans-serif;
 }
 
 /* /work polarity runtime vars (discrete swap, server-read cookie, zero transition) */
@@ -109,16 +115,55 @@
   outline-offset: 2px;
 }
 
-/* Public editorial scope (plan §5): 2px focus, cobalt on light, acid on dark.
-   Unlayered on purpose — it must beat both the brutalist base ring and any
-   utility-class ring inside (public). Dark sections opt in via .ed-focus-dark. */
+/* Public editorial scope (Auren architectural neo-grotesque system):
+   2px focus rings — obsidian on light, acid on dark. Unlayered on purpose so
+   it beats the brutalist base ring inside (public). Also maps --font-ed-serif
+   to the Auren grotesque so every shared editorial sub-component stays cohesive. */
+[data-editorial] {
+  --font-ed-serif: var(--font-auren), var(--font-body), system-ui, sans-serif;
+}
+
 [data-editorial] :focus-visible {
-  outline: 2px solid var(--color-ed-cobalt);
+  outline: 2px solid var(--color-ed-ink);
   outline-offset: 2px;
 }
 
 [data-editorial] .ed-focus-dark :focus-visible {
   outline-color: var(--color-ed-acid);
+}
+
+/* Auren display & eyebrow utility helpers */
+.auren-display-tight {
+  font-family: var(--font-auren), var(--font-body), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.auren-heading {
+  font-family: var(--font-auren), var(--font-body), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.auren-eyebrow {
+  font-family: var(--font-auren), var(--font-body), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auren-scrub-word {
+    color: var(--color-ed-ink) !important;
+    opacity: 1 !important;
+  }
+
+  .auren-parallax {
+    transform: none !important;
+  }
 }
 
 .ed-work-polarity-toggle {

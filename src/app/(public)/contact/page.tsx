@@ -52,11 +52,11 @@ export default async function ContactPage() {
         <div className="grid lg:grid-cols-[45fr_55fr]">
           <div className="ed-focus-dark bg-ed-obsidian px-4 py-16 text-ed-paper sm:px-8 sm:py-24 lg:min-h-[760px] lg:px-12 lg:py-28">
             <div className="lg:sticky lg:top-24">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-paper-muted">
+              <p className="auren-eyebrow text-ed-paper-muted">
                 New commissions
               </p>
-              <h1 className="mt-5 max-w-[10ch] font-ed-serif text-[clamp(3.25rem,7vw,6.75rem)] leading-[0.94]">
-                Bring us the <em className="italic">hard</em> brief.
+              <h1 className="auren-display-tight mt-5 max-w-[11ch] text-[clamp(3.1rem,6.8vw,6.25rem)] text-ed-paper">
+                Bring us the clear brief.
               </h1>
               <p className="mt-7 max-w-[42ch] text-base leading-relaxed text-ed-paper-muted sm:text-lg">
                 Name the problem, the deadline, and what success must look like.
@@ -127,7 +127,7 @@ export default async function ContactPage() {
             </div>
           </div>
 
-          <div className="px-4 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+          <div className="bg-ed-stone px-4 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
             <div className="mx-auto max-w-[760px]">
               <EditorialContactForm />
             </div>

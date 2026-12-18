@@ -15,6 +15,11 @@ export const EDITORIAL_SURFACES = {
     fg: "var(--color-ed-ink)",
     muted: "var(--color-ed-ink-muted)",
   },
+  pure: {
+    bg: "var(--color-ed-pure)",
+    fg: "var(--color-ed-ink)",
+    muted: "var(--color-ed-ink-muted)",
+  },
   obsidian: {
     bg: "var(--color-ed-obsidian)",
     fg: "var(--color-ed-paper)",

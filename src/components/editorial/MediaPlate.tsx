@@ -14,6 +14,8 @@ interface MediaPlateProps {
   height?: number | null;
   /** Force matted contain rendering (default for unknown/portrait aspects). */
   contained?: boolean;
+  /** Force edge-to-edge object-cover framing (for full-bleed architectural frames). */
+  cover?: boolean;
   /** Dark mat (for obsidian/cobalt surfaces) instead of stone. */
   dark?: boolean;
   /** Use the live /work surface tokens so polarity changes need no remount. */
@@ -37,6 +39,7 @@ export function MediaPlate({
   width,
   height,
   contained = false,
+  cover = false,
   dark = false,
   surface = "editorial",
   preload = false,
@@ -48,7 +51,7 @@ export function MediaPlate({
   const [failed, setFailed] = useState(false);
   const aspect = getAspectStrategy(width, height);
   const knownRatio = aspect.kind === "known" ? aspect.ratio : null;
-  const useContain = contained || knownRatio === null || knownRatio < 1;
+  const useContain = cover ? false : contained || knownRatio === null || knownRatio < 1;
 
   return (
     <div
