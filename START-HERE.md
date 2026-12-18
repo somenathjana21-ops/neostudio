@@ -26,7 +26,7 @@ neostudio/
 │   ├── rules/                 5 files, each under the 12,000-char cap
 │   ├── workflows/             build-phase, visual-qa, ship-check
 │   ├── agents/                5 custom agents
-│   └── skills/a11y-audit/     SKILL.md
+│   └── skills/                a11y-audit/, frontend-design/ (SKILL.md each)
 ├── docs/                      9 specs
 ├── supabase/migrations/       2 SQL files
 └── scripts/preflight.mjs

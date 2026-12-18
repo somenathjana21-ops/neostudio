@@ -1,0 +1,415 @@
+[
+  {
+    "viewport": {
+      "width": 375,
+      "height": 812,
+      "mobile": true
+    },
+    "indexState": {
+      "url": "http://localhost:3001/work?view=index",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "polarity": "light",
+      "view": "index",
+      "projectLinks": 5,
+      "horizontalOverflow": false,
+      "corridorDisplay": "absent",
+      "devIndicator": false
+    },
+    "overlayState": {
+      "dialog": "FIRESENSE WEBSITE",
+      "active": "Close preview",
+      "bodyOverflow": "hidden"
+    },
+    "escapeState": {
+      "url": "http://localhost:3001/work?view=index",
+      "active": "/work/firesense-company",
+      "bodyOverflow": ""
+    },
+    "corridorState": {
+      "polarity": "dark",
+      "view": "index",
+      "corridorDisplay": "none",
+      "fallbackDisplay": "block",
+      "corridorModeDisplay": "none",
+      "projectLinks": 5,
+      "horizontalOverflow": false
+    },
+    "corridorStops": null,
+    "focusState": {
+      "index": {
+        "step": 11,
+        "tag": "A",
+        "href": "/work/firesense-company",
+        "label": null,
+        "matches": true,
+        "focusVisible": true
+      }
+    },
+    "persistedState": null,
+    "keyboardState": null,
+    "backState": null,
+    "errors": []
+  },
+  {
+    "viewport": {
+      "width": 768,
+      "height": 1024,
+      "mobile": false
+    },
+    "indexState": {
+      "url": "http://localhost:3001/work?view=index",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "polarity": "light",
+      "view": "index",
+      "projectLinks": 5,
+      "horizontalOverflow": false,
+      "corridorDisplay": "absent",
+      "devIndicator": false
+    },
+    "overlayState": {
+      "dialog": "FIRESENSE WEBSITE",
+      "active": "Close preview",
+      "bodyOverflow": "hidden"
+    },
+    "escapeState": {
+      "url": "http://localhost:3001/work?view=index",
+      "active": "/work/firesense-company",
+      "bodyOverflow": ""
+    },
+    "corridorState": {
+      "url": "http://localhost:3001/work?view=corridor",
+      "polarity": "dark",
+      "view": "corridor",
+      "title": "FIRESENSE WEBSITE",
+      "corridorDisplay": "block",
+      "projectLinks": 5,
+      "horizontalOverflow": false,
+      "activeTick": "Go to project 1: FIRESENSE WEBSITE",
+      "devIndicator": false
+    },
+    "corridorStops": {
+      "dark": [
+        {
+          "index": 1,
+          "title": "FIRESENSE WEBSITE",
+          "activeTick": "Go to project 1: FIRESENSE WEBSITE",
+          "devIndicator": false
+        },
+        {
+          "index": 2,
+          "title": "EDITORIAL ILLUSTRATION",
+          "activeTick": "Go to project 2: EDITORIAL ILLUSTRATION",
+          "devIndicator": false
+        },
+        {
+          "index": 3,
+          "title": "LUXE",
+          "activeTick": "Go to project 3: LUXE",
+          "devIndicator": false
+        },
+        {
+          "index": 4,
+          "title": "JOOSSI",
+          "activeTick": "Go to project 4: JOOSSI",
+          "devIndicator": false
+        },
+        {
+          "index": 5,
+          "title": "Based Graphic Designs",
+          "activeTick": "Go to project 5: Based Graphic Designs",
+          "devIndicator": false
+        }
+      ],
+      "light": [
+        {
+          "index": 1,
+          "title": "FIRESENSE WEBSITE",
+          "activeTick": "Go to project 1: FIRESENSE WEBSITE",
+          "devIndicator": false
+        },
+        {
+          "index": 2,
+          "title": "EDITORIAL ILLUSTRATION",
+          "activeTick": "Go to project 2: EDITORIAL ILLUSTRATION",
+          "devIndicator": false
+        },
+        {
+          "index": 3,
+          "title": "LUXE",
+          "activeTick": "Go to project 3: LUXE",
+          "devIndicator": false
+        },
+        {
+          "index": 4,
+          "title": "JOOSSI",
+          "activeTick": "Go to project 4: JOOSSI",
+          "devIndicator": false
+        },
+        {
+          "index": 5,
+          "title": "Based Graphic Designs",
+          "activeTick": "Go to project 5: Based Graphic Designs",
+          "devIndicator": false
+        }
+      ],
+      "toggledState": {
+        "polarity": "light",
+        "cookie": "neostudio_work_polarity=light",
+        "background": "rgb(244, 242, 236)"
+      }
+    },
+    "focusState": {
+      "index": {
+        "step": 15,
+        "tag": "A",
+        "href": "/work/firesense-company",
+        "label": null,
+        "matches": true,
+        "focusVisible": true
+      },
+      "corridorDark": {
+        "step": 14,
+        "tag": "A",
+        "href": "/work/firesense-company",
+        "label": null,
+        "matches": true,
+        "focusVisible": true
+      },
+      "corridorLight": {
+        "step": 33,
+        "tag": "A",
+        "href": "/work/firesense-company",
+        "label": null,
+        "matches": true,
+        "focusVisible": true
+      }
+    },
+    "persistedState": {
+      "polarity": "light",
+      "cookie": "neostudio_work_polarity=light",
+      "background": "rgb(244, 242, 236)"
+    },
+    "keyboardState": {
+      "afterRight": {
+        "title": "EDITORIAL ILLUSTRATION",
+        "active": "/work/hyper-ledger",
+        "activeTick": "Go to project 2: EDITORIAL ILLUSTRATION"
+      },
+      "afterEnd": {
+        "title": "Based Graphic Designs",
+        "active": "/work/based-graphic-designs",
+        "activeTick": "Go to project 5: Based Graphic Designs"
+      },
+      "afterHome": {
+        "title": "FIRESENSE WEBSITE",
+        "active": "/work/firesense-company",
+        "activeTick": "Go to project 1: FIRESENSE WEBSITE"
+      }
+    },
+    "backState": {
+      "url": "http://localhost:3001/work?view=corridor",
+      "dialog": false,
+      "active": "/work/firesense-company"
+    },
+    "errors": []
+  },
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    "indexState": {
+      "url": "http://localhost:3001/work?view=index",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "polarity": "light",
+      "view": "index",
+      "projectLinks": 5,
+      "horizontalOverflow": false,
+      "corridorDisplay": "absent",
+      "devIndicator": false
+    },
+    "overlayState": {
+      "dialog": "FIRESENSE WEBSITE",
+      "active": "Close preview",
+      "bodyOverflow": "hidden"
+    },
+    "escapeState": {
+      "url": "http://localhost:3001/work?view=index",
+      "active": "/work/firesense-company",
+      "bodyOverflow": ""
+    },
+    "corridorState": {
+      "url": "http://localhost:3001/work?view=corridor",
+      "polarity": "dark",
+      "view": "corridor",
+      "title": "FIRESENSE WEBSITE",
+      "corridorDisplay": "block",
+      "projectLinks": 5,
+      "horizontalOverflow": false,
+      "activeTick": "Go to project 1: FIRESENSE WEBSITE",
+      "devIndicator": false
+    },
+    "corridorStops": {
+      "dark": [
+        {
+          "index": 1,
+          "title": "FIRESENSE WEBSITE",
+          "activeTick": "Go to project 1: FIRESENSE WEBSITE",
+          "devIndicator": false
+        },
+        {
+          "index": 2,
+          "title": "EDITORIAL ILLUSTRATION",
+          "activeTick": "Go to project 2: EDITORIAL ILLUSTRATION",
+          "devIndicator": false
+        },
+        {
+          "index": 3,
+          "title": "LUXE",
+          "activeTick": "Go to project 3: LUXE",
+          "devIndicator": false
+        },
+        {
+          "index": 4,
+          "title": "JOOSSI",
+          "activeTick": "Go to project 4: JOOSSI",
+          "devIndicator": false
+        },
+        {
+          "index": 5,
+          "title": "Based Graphic Designs",
+          "activeTick": "Go to project 5: Based Graphic Designs",
+          "devIndicator": false
+        }
+      ],
+      "light": [
+        {
+          "index": 1,
+          "title": "FIRESENSE WEBSITE",
+          "activeTick": "Go to project 1: FIRESENSE WEBSITE",
+          "devIndicator": false
+        },
+        {
+          "index": 2,
+          "title": "EDITORIAL ILLUSTRATION",
+          "activeTick": "Go to project 2: EDITORIAL ILLUSTRATION",
+          "devIndicator": false
+        },
+        {
+          "index": 3,
+          "title": "LUXE",
+          "activeTick": "Go to project 3: LUXE",
+          "devIndicator": false
+        },
+        {
+          "index": 4,
+          "title": "JOOSSI",
+          "activeTick": "Go to project 4: JOOSSI",
+          "devIndicator": false
+        },
+        {
+          "index": 5,
+          "title": "Based Graphic Designs",
+          "activeTick": "Go to project 5: Based Graphic Designs",
+          "devIndicator": false
+        }
+      ],
+      "toggledState": {
+        "polarity": "light",
+        "cookie": "neostudio_work_polarity=light",
+        "background": "rgb(244, 242, 236)"
+      }
+    },
+    "focusState": {
+      "index": {
+        "step": 15,
+        "tag": "A",
+        "href": "/work/firesense-company",
+        "label": null,
+        "matches": true,
+        "focusVisible": true
+      },
+      "corridorDark": {
+        "step": 14,
+        "tag": "A",
+        "href": "/work/firesense-company",
+        "label": null,
+        "matches": true,
+        "focusVisible": true
+      },
+      "corridorLight": {
+        "step": 33,
+        "tag": "A",
+        "href": "/work/firesense-company",
+        "label": null,
+        "matches": true,
+        "focusVisible": true
+      }
+    },
+    "persistedState": {
+      "polarity": "light",
+      "cookie": "neostudio_work_polarity=light",
+      "background": "rgb(244, 242, 236)"
+    },
+    "keyboardState": {
+      "afterRight": {
+        "title": "EDITORIAL ILLUSTRATION",
+        "active": "/work/hyper-ledger",
+        "activeTick": "Go to project 2: EDITORIAL ILLUSTRATION"
+      },
+      "afterEnd": {
+        "title": "Based Graphic Designs",
+        "active": "/work/based-graphic-designs",
+        "activeTick": "Go to project 5: Based Graphic Designs"
+      },
+      "afterHome": {
+        "title": "FIRESENSE WEBSITE",
+        "active": "/work/firesense-company",
+        "activeTick": "Go to project 1: FIRESENSE WEBSITE"
+      }
+    },
+    "backState": {
+      "url": "http://localhost:3001/work?view=corridor",
+      "dialog": false,
+      "active": "/work/firesense-company"
+    },
+    "errors": []
+  },
+  {
+    "reducedMotion": {
+      "view": "index",
+      "corridorDisplay": "none",
+      "fallbackDisplay": "block",
+      "corridorModeDisplay": "none",
+      "horizontalOverflow": false
+    },
+    "errors": []
+  },
+  {
+    "noScriptLight": {
+      "polarity": "light",
+      "background": "rgb(244, 242, 236)",
+      "corridorPresent": true,
+      "projectLinks": 5
+    },
+    "errors": []
+  },
+  {
+    "loginIsolation": {
+      "url": "http://localhost:3001/login",
+      "title": "Team Access — NEOSTUDIO",
+      "devIndicator": false
+    },
+    "errors": []
+  }
+]

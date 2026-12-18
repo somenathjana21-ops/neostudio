@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-18",
+  "target": "http://localhost:3001/work?view=corridor",
+  "server": "Next.js production build",
+  "browser": "Headless Chrome via Lighthouse 13.9.0",
+  "lighthouse": {
+    "desktop": {
+      "report": "docs/screenshots/design-overhaul-phase4/performance/lighthouse-desktop.json",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 541.717,
+      "cls": 0,
+      "tbtMs": 0,
+      "speedIndexMs": 599.283
+    },
+    "mobile": {
+      "report": "docs/screenshots/design-overhaul-phase4/performance/lighthouse-mobile.json",
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1515.972,
+      "cls": 0,
+      "tbtMs": 123.5,
+      "speedIndexMs": 1209.324
+    }
+  },
+  "chromiumScrubTrace": {
+    "recordedEvents": 2514,
+    "longTasks": 1,
+    "longTaskBlockingMs": 41.351,
+    "runTaskCount": 685,
+    "runTaskTotalMs": 215.033,
+    "updateLayoutTreeCount": 28,
+    "updateLayoutTreeTotalMs": 8.823,
+    "paintCount": 47,
+    "paintTotalMs": 5.58
+  },
+  "limit": "The trace sampled discrete scroll positions; continuous 60fps capture on physical iOS hardware remains NOT VERIFIED."
+}

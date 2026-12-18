@@ -1,5 +1,7 @@
 # 01 — Art Direction
 
+> **Scope amendment (2026-12-18, user-approved overhaul):** This document now governs **only** the private surfaces — `/panel`, `/login`, `/styleguide`, `not-found`/`error`, and the shared `components/ui` primitives they use. The **public** site (`(public)` route group: `/`, `/work`, `/work/[slug]`, `/team`, `/contact`, `/testimonials`) is governed by `docs/DESIGN-OVERHAUL-PLAN.md` ("Editorial Archivist" system: Instrument Serif + Space Grotesk, hairlines, `ed-*` tokens). The banned-layout and look-test rules below (§1, §7) **do not apply to public routes** during/after the overhaul; the replacement public look-test is in the overhaul plan §7. Panel rules (§3 Panel, §6 motion caps) remain in force. Do not mix the two systems on one route.
+
 The design system in `02-DESIGN-TOKENS.md` tells you which colours and sizes are legal. This document tells you how to *compose* with them. Tokens alone produce a correct, forgettable website. This document is the difference.
 
 ---

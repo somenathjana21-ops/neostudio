@@ -72,3 +72,43 @@ None. Full scope from `05-FEATURES.md` and `06-BUILD-PLAN.md` has been delivered
 ## Minor findings, unfixed
 None.
 
+## Design overhaul — Phase 4 PortalCorridor + polarity (2026-12-18)
+
+- Added the desktop `/work` Portal-Frame Z-Depth Corridor: sticky `100svh` stage, 450vh five-project track, CSS 3-D receding frames, mixed-ratio plates, lower-left HUD, tick rail, pointer hover-open pill, and discrete archive index. Plate transforms/opacity/camera drift remain MotionValues; React state updates only when the active project changes.
+- Added `WorkExperienceProvider` + `WorkModeHeader`: Corridor/Index and Grid/Ledger URL modes, instant obsidian/paper polarity, `neostudio_work_polarity` persistence, server-read first paint, and a fixed corridor sun/moon control. Reduced-motion and mobile requests resolve to the server-visible paper Index.
+- Keyboard behaviour verified: Arrow keys, Home, End, tick navigation, focus-driven bay scrolling, rapid repeated arrows, 44px targets, visible 2px acid/cobalt focus rings, and overlay Escape/Back/focus-return parity from corridor plates.
+- QA: production-build Chromium screenshots at 375/768/1440 for Index, obsidian/paper corridor, overlay, mobile fallback, reduced motion, and explicit keyboard focus in `docs/screenshots/design-overhaul-phase4/`. All five corridor stops are captured in both polarities at both desktop widths; corridor-origin overlay captures confirm the scrim hides the HUD; the 768px overlay now stacks instead of leaving an empty media column. No development indicator, horizontal overflow, console/runtime errors, or hydration warnings. Lighthouse: desktop performance/accessibility 100, mobile performance 99/accessibility 100, CLS 0. Filter fallback (`?category=web`) confirmed the paper Index.
+- Gate: `npm run verify` exit 0; independent gatekeeper and invariant checks passed. Independent art-director re-audit: **UNCONDITIONAL PASS** for the Phase 4 public visual/art-direction, with no remaining must-fix visual issue. NOT VERIFIED: native Safari/Firefox, exact 60fps capture on physical iOS hardware, modified-click new-tab launch in the in-app browser, and an authenticated `/panel` image diff (source isolation + login pixel comparison are recorded). Walkthrough: `docs/walkthrough-phase4-portal-corridor.md`.
+
+## Design overhaul — Phase 3 ProjectOverlay (2026-12-18)
+
+- Added `ProjectOverlayHost` + `ProjectLinkCard`: plain left-click opens an instant split overlay; browser Back/Escape/close dismiss it; focus is trapped and returns to the exact trigger; Next-piece advances without adding history. Modified/middle clicks retain native link behaviour.
+- Overlay uses the editorial split plate + hairline spec rows, an obsidian scrim, real project data, 44px controls, and the reduced-motion branch. “Read full case study” now uses a history-replacing full-page navigation so Back returns to the index.
+- QA: 375/768/1440 index + overlay screenshots in `docs/screenshots/design-overhaul-phase3/`; no horizontal overflow, runtime errors, or console errors; focus wrap, Back, Escape, Next-piece, and SSR fallback checked in Chromium.
+- Gate: `npm run verify` exit 0. NOT VERIFIED: native Safari/Firefox, modified-click new-tab launch in the in-app browser, reduced-motion visual replay (code path confirmed). Walkthrough: `docs/walkthrough-phase3-project-overlay.md`.
+
+## Design overhaul — Phase 2 /work index + case study (2026-12-18)
+
+- New `src/lib/server/editorialProjects.ts` (server-only enrichment: cover↔media dimension matching, stable 01..N indices, `EditorialProjectView`) — placed in lib/server per architecture rule, not generic plan path.
+- `/work` rewritten editorial: serif dynamic-year H1 ("Selected work, 2024 — 2026" from data), data-derived category chips + tag chip (URL state `?category=&tag=` preserved), Grid/Ledger toggle via `?layout=` (server-rendered, `WorkIndexView`), polarity cookie read into `[data-work-polarity]` wrapper (toggle UI lands Phase 4), editorial empty states. Hover second-media swap intentionally dropped (single MediaPlate).
+- `/work/[slug]` rewritten editorial monograph: preview auth gate + metadata + static params preserved verbatim; breadcrumb index, hairline spec strip (real fields only), tag links, matted 16/10 hero, summary/body (62ch), monumental Next-project band. `CaseStudyGallery` classes restyled editorial (logic/focus-trap untouched; TapeStrip removed).
+- QA (875px Chromium): grid 5 cards ✓, ledger 5 rows ✓, bogus-category empty state ✓, case study luxe-cp specs+hero ✓, lightbox open/focus/Esc-return ✓, next band ✓. NOT VERIFIED: 375/768/1440, keyboard-only full traversal, Lighthouse, portrait-project hero (based-graphic-designs), preview-mode with real member code.
+- Gate: `npm run verify` exit 0. Screenshots: `…\Temp\opencode\neostudio-phase2\`.
+
+## Design overhaul — Phase 1 tokens/fonts/shell (2026-12-18)
+
+- Docs amended: `01-ART-DIRECTION.md`, `02-DESIGN-TOKENS.md`, `.agents/rules/20-design-law.md` now scope brutalist law to `/panel`+`/login`+`/styleguide`+errors; public governed by `DESIGN-OVERHAUL-PLAN.md`.
+- `globals.css`: namespaced `ed-*` @theme tokens + `[data-work-polarity]` runtime vars appended; brutalist tokens untouched. New `src/lib/editorial/{tokens,format}.ts` (surface keys, `*italic*` segment parser, year-range, aspect strategy).
+- New `src/components/editorial/`: EditorialHeader (pill nav + mobile obsidian menu), EditorialFooter (serif CTA + QuickInquiryForm reusing `submitInquiryAction`), MediaPlate (matted contain/cover + typographic fallback), Reveal, ProjectDot. ESLint `no-restricted-imports` guard on `src/lib/editorial/**` + `src/components/editorial/**` (verified firing; extend to `(public)/**` after migration).
+- `(public)/layout.tsx`: Instrument Serif loaded there only; brutalist Header/Footer/CursorBlob/PageTransition removed from public shell (files kept). Archivo Black deliberately stays in root layout until Phase 6 (not-yet-migrated public sections, `/login`, `/styleguide`, error pages still use it — font-download isolation deferred, recorded in plan).
+- QA (875px Chromium): home header/footer editorial ✓ (Instrument Serif computed on footer H2); `/login` + `/styleguide` pixel-identical brutalist, Archivo intact ✓. NOT VERIFIED: 375/768/1440 matrix, mobile menu at 375, `/panel` dashboard (auth), Lighthouse. Header given blurred paper bar after transparent version collided over dark footer (adaptive tint deferred to section migration).
+- Env note: Supabase service-role JWT intermittently rejected as "issued at future" after dev-server restart (pre-existing, unrelated; succeeds on retry).
+- Gate: `npm run verify` exit 0. Screenshots: `…\Temp\opencode\neostudio-phase1\`.
+
+## Design overhaul — Phase 0 spikes (2026-12-18)
+
+- Plan locked in `docs/DESIGN-OVERHAUL-PLAN.md` (public-first editorial overhaul; Gemini Hydrogen·High ×2 rounds, user-approved defaults). No site code changed.
+- Spikes run + deleted: corridor `preserve-3d` PASS in Chromium (click hit-test PASS, discrete index updates PASS-mechanism; Safari/Firefox/60fps NOT VERIFIED); hero arc FAILS locked criterion at 100% (plates bury H1 — re-spike math in Phase 5).
+- Cover audit: 5 published projects; 450×338 low-res ×2 (cap plates ≤560px), one 2:3 portrait (matted contain required). Baselines + computed token styles in `docs/PHASE0-REPORT.md`.
+- Gate: `npm run verify` PASS after spike deletion (stale `.next` cache cleared). Next: Phase 1 (tokens/fonts/shell) only on user go-ahead; docs 01/02 + design-law amendment required at Phase 1 start.
+

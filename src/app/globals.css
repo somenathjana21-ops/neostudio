@@ -47,6 +47,133 @@
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
+  --font-ed-serif: var(--font-ed-serif);
+}
+
+/* Editorial (public-site) tokens — namespaced, emitted as runtime variables.
+   Scoped by convention to (public) routes + components/editorial only.
+   /panel, /login, /styleguide keep the brutalist tokens above (docs/02 § amendment). */
+@theme {
+  --color-ed-paper: #F4F2EC;
+  --color-ed-stone: #EAE6DD;
+  --color-ed-obsidian: #0E0E0D;
+  --color-ed-charcoal: #181816;
+  --color-ed-ink: #111110;
+  --color-ed-ink-muted: #59564E;
+  --color-ed-paper-muted: #A4A097;
+  --color-ed-cobalt: #172B9E;
+  --color-ed-cobalt-muted: #CFD5F8;
+  --color-ed-acid: #C9F227;
+  --color-ed-flare: #C83412;
+  --color-ed-flare-dark: #FF6A42;
+  --color-ed-input-light: #848076;
+  --color-ed-input-dark: #76736A;
+  --color-ed-hairline-light: rgb(17 17 16 / 0.12);
+  --color-ed-hairline-dark: rgb(244 242 236 / 0.14);
+  --shadow-ed-ambient: 0 24px 60px -18px rgb(14 14 13 / 0.24);
+}
+
+/* /work polarity runtime vars (discrete swap, server-read cookie, zero transition) */
+[data-work-polarity="dark"] {
+  --work-bg: var(--color-ed-obsidian);
+  --work-fg: var(--color-ed-paper);
+  --work-muted: var(--color-ed-paper-muted);
+  --work-surface: var(--color-ed-charcoal);
+  --work-frame: var(--color-ed-hairline-dark);
+  --work-focus: var(--color-ed-acid);
+  --work-dot: var(--color-ed-acid);
+  --work-dot-flare: var(--color-ed-flare-dark);
+  --work-chip-bg: var(--color-ed-acid);
+  --work-chip-fg: var(--color-ed-ink);
+}
+[data-work-polarity="light"] {
+  --work-bg: var(--color-ed-paper);
+  --work-fg: var(--color-ed-ink);
+  --work-muted: var(--color-ed-ink-muted);
+  --work-surface: var(--color-ed-stone);
+  --work-frame: var(--color-ed-hairline-light);
+  --work-focus: var(--color-ed-cobalt);
+  --work-dot: var(--color-ed-cobalt);
+  --work-dot-flare: var(--color-ed-flare);
+  --work-chip-bg: var(--color-ed-obsidian);
+  --work-chip-fg: var(--color-ed-paper);
+}
+
+[data-work-polarity] :focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+
+[data-editorial-overlay] :focus-visible {
+  outline: 2px solid var(--color-ed-cobalt);
+  outline-offset: 2px;
+}
+
+.ed-work-polarity-toggle {
+  position: fixed;
+  top: 4.5rem;
+  right: 1rem;
+  z-index: 40;
+}
+
+@media (min-width: 768px) {
+  .ed-work-polarity-toggle {
+    right: 1.5rem;
+  }
+}
+
+.ed-work-perspective {
+  perspective: 1100px;
+  perspective-origin: 50% 46%;
+}
+
+/* /work responsive fallback: the corridor is desktop-only; mobile and
+   reduced-motion users always receive the paper Index/Ledger. */
+.ed-work-index-fallback {
+  display: none;
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .ed-work-corridor {
+    display: none !important;
+  }
+
+  .ed-work-index-fallback {
+    display: block !important;
+  }
+
+  [data-work-polarity] {
+    --work-bg: var(--color-ed-paper);
+    --work-fg: var(--color-ed-ink);
+    --work-muted: var(--color-ed-ink-muted);
+    --work-surface: var(--color-ed-stone);
+    --work-frame: var(--color-ed-hairline-light);
+    --work-focus: var(--color-ed-cobalt);
+    --work-dot: var(--color-ed-cobalt);
+    --work-dot-flare: var(--color-ed-flare);
+    --work-chip-bg: var(--color-ed-obsidian);
+    --work-chip-fg: var(--color-ed-paper);
+  }
+
+  .ed-work-polarity-toggle,
+  .ed-work-corridor-mode {
+    display: none !important;
+  }
+}
+
+/* Pointer-only affordance. Touch and keyboard users get the project link. */
+.ed-hover-open {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .ed-hover-open,
+  .group:focus-visible .ed-hover-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Base resets & styles */
@@ -188,5 +315,9 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .ed-reveal {
+    transform: none !important;
   }
 }

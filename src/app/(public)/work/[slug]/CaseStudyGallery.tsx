@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import type { MediaRow } from "@/lib/server/projectMedia";
-import { TapeStrip } from "@/components/ui/TapeStrip";
 
 interface CaseStudyGalleryProps {
   media: MediaRow[];
@@ -112,36 +111,30 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
 
           return (
             <div key={item.id} className={`${colSpan} flex flex-col`}>
-              <figure className="relative border-3 border-ink bg-paper shadow-[6px_6px_0_0_var(--color-ink)] p-3">
-                {idx % 2 === 1 && (
-                  <div className="absolute -top-3 -right-6 z-10">
-                    <TapeStrip rotation={15} width={100} />
-                  </div>
-                )}
-
+              <figure className="bg-ed-stone p-3">
                 <button
                   ref={(el) => {
                     triggerRefs.current[idx] = el;
                   }}
                   type="button"
                   onClick={() => handleOpen(idx)}
-                  className="group relative block w-full overflow-hidden border-2 border-ink bg-ink/5 cursor-zoom-in text-left focus:outline-none focus:ring-4 focus:ring-electric"
+                  className="group relative block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt"
                   aria-label={`Open deliverable ${idx + 1}: ${item.caption || item.alt_text || "Project Media"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.public_url || ""}
                     alt={item.alt_text || "Project deliverable"}
-                    className="w-full h-auto object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-300"
+                    className="h-auto w-full"
                   />
-                  <div className="absolute bottom-2 right-2 border border-ink bg-paper px-2 py-0.5 font-mono text-[10px] font-bold uppercase opacity-0 group-hover:opacity-100 transition-opacity">
-                    EXPAND ↗
-                  </div>
+                  <span className="absolute bottom-2 right-2 rounded-full bg-ed-paper px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ed-ink opacity-0 transition-opacity group-hover:opacity-100">
+                    Expand ↗
+                  </span>
                 </button>
 
                 {item.caption && (
-                  <figcaption className="mt-2 font-mono text-xs text-muted uppercase">
-                    {"//"} {item.caption}
+                  <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+                    {item.caption}
                   </figcaption>
                 )}
               </figure>
@@ -158,31 +151,31 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
           aria-label="Project Deliverable Media Lightbox"
           ref={dialogRef}
           tabIndex={-1}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-ink/90 p-4 sm:p-8 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-ed-obsidian/95 p-4 backdrop-blur-sm sm:p-8"
         >
           {/* Top Control Bar */}
-          <div className="w-full max-w-5xl flex items-center justify-between pb-4 font-mono text-xs text-paper border-b-2 border-paper/20 mb-4">
+          <div className="mb-4 flex w-full max-w-5xl items-center justify-between border-b border-ed-hairline-dark pb-4 font-mono text-xs text-ed-paper">
             <div className="flex items-center gap-4">
-              <span className="bg-acid text-ink px-2 py-0.5 font-bold uppercase">
-                DELIVERABLE {selectedIndex + 1} / {media.length}
+              <span className="rounded-full bg-ed-acid px-3 py-1 font-bold uppercase text-ed-ink">
+                {selectedIndex + 1} / {media.length}
               </span>
-              <span className="hidden sm:inline text-paper/70 uppercase">
-                {currentItem.caption || currentItem.alt_text || "PROJECT ARTIFACT"}
+              <span className="hidden uppercase text-ed-paper-muted sm:inline">
+                {currentItem.caption || currentItem.alt_text || "Project artifact"}
               </span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="hidden md:inline text-paper/40 text-[11px] mr-2">
-                [← / → TO NAVIGATE, ESC TO CLOSE]
+              <span className="mr-2 hidden text-[11px] text-ed-paper-muted md:inline">
+                ← / → navigate · ESC close
               </span>
               <button
                 data-lightbox-close
                 type="button"
                 onClick={handleClose}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center border-2 border-paper bg-ink px-4 py-2 font-mono text-xs font-bold uppercase text-paper shadow-[2px_2px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-ed-hairline-dark bg-ed-charcoal px-4 font-mono text-xs uppercase text-ed-paper transition-colors hover:bg-ed-paper hover:text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
                 aria-label="Close Lightbox"
               >
-                CLOSE [ESC] ✕
+                Close ✕
               </button>
             </div>
           </div>
@@ -194,14 +187,14 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
               <button
                 type="button"
                 onClick={handlePrev}
-                className="absolute left-2 sm:-left-12 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center border-2 border-paper bg-ink p-3 font-mono text-sm font-bold text-paper shadow-[3px_3px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
+                className="absolute left-2 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-ed-hairline-dark bg-ed-charcoal p-3 font-mono text-sm text-ed-paper transition-colors hover:bg-ed-paper hover:text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid sm:-left-12"
                 aria-label="Previous image"
               >
                 ←
               </button>
             )}
 
-            <div className="max-h-full max-w-full border-3 border-paper bg-ink shadow-[10px_10px_0_0_var(--color-paper)] overflow-hidden flex items-center justify-center">
+            <div className="flex max-h-full max-w-full items-center justify-center overflow-hidden bg-ed-charcoal shadow-ed-ambient">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={currentItem.public_url || ""}
@@ -215,7 +208,7 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
               <button
                 type="button"
                 onClick={handleNext}
-                className="absolute right-2 sm:-right-12 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center border-2 border-paper bg-ink p-3 font-mono text-sm font-bold text-paper shadow-[3px_3px_0_0_var(--color-paper)] hover:bg-acid hover:text-ink transition-colors"
+                className="absolute right-2 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-ed-hairline-dark bg-ed-charcoal p-3 font-mono text-sm text-ed-paper transition-colors hover:bg-ed-paper hover:text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid sm:-right-12"
                 aria-label="Next image"
               >
                 →
@@ -225,8 +218,8 @@ export function CaseStudyGallery({ media }: CaseStudyGalleryProps) {
 
           {/* Bottom Caption Bar */}
           {currentItem.caption && (
-            <div className="w-full max-w-5xl mt-4 text-center font-mono text-xs text-paper/80 bg-ink border border-paper/30 py-1 px-3">
-              {"//"} {currentItem.caption}
+            <div className="mt-4 w-full max-w-5xl border border-ed-hairline-dark bg-ed-charcoal px-3 py-2 text-center font-mono text-xs uppercase tracking-[0.14em] text-ed-paper-muted">
+              {currentItem.caption}
             </div>
           )}
         </div>

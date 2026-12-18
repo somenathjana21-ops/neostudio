@@ -1,6 +1,8 @@
 # Design Law
 
-Full art direction is in `@/docs/01-ART-DIRECTION.md` and tokens are in `@/docs/02-DESIGN-TOKENS.md`. Read both before building any UI. This file holds the rules that must never be forgotten between reads.
+> **Scope amendment (2026-12-18, user-approved overhaul):** Everything below (neo-brutalist aesthetic, banned layouts, six composition laws, colour-is-contrast with the acid palette, 3px borders/hard shadows, shadow-travel hover, clip-path motion) now applies **only to `/panel`, `/login`, `/styleguide`, and error pages**. Public routes (`(public)`) follow `docs/DESIGN-OVERHAUL-PLAN.md` instead (editorial system, hairlines, serif display, "Editorial Archivist" look-test). Never mix the two on one route. The accessibility invariants below (focus rings, 44px targets, keyboard operability, `prefers-reduced-motion` kills all motion, AA-only pairings via a typed surface key) apply in **both** systems. Stack rule unchanged: framer-motion only, no new animation/WebGL library without explicit approval (CSS 3-D transforms are CSS, not a library).
+
+Full art direction is in `@/docs/01-ART-DIRECTION.md` and tokens are in `@/docs/02-DESIGN-TOKENS.md`. Read both before building any UI. This file holds the rules that must never be forgotten between reads. For public routes, read `docs/DESIGN-OVERHAUL-PLAN.md` first.
 
 ## The aesthetic
 

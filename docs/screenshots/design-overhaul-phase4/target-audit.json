@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-18",
+  "url": "http://localhost:3001/work?view=corridor",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "visibleInteractiveTargets": 19,
+  "minimumWidthPx": 44,
+  "minimumHeightPx": 44,
+  "undersizedTargets": [],
+  "focusGeometry": {
+    "viewportWidthPx": 1440,
+    "stickyHeaderBottomPx": 64,
+    "corridorFocusOutlineTopPx": 88,
+    "clearanceBelowHeaderPx": 24
+  },
+  "consoleErrors": []
+}

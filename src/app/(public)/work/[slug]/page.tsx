@@ -8,11 +8,12 @@ import {
 } from "@/lib/server/projects";
 import { listMediaForProject } from "@/lib/server/projectMedia";
 import { requireMember } from "@/lib/server/auth";
-import { Tag } from "@/components/ui/Tag";
-import { Barcode } from "@/components/ui/Barcode";
+import { matchCoverMedia } from "@/lib/server/editorialProjects";
+import { formatIndex } from "@/lib/editorial/format";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { MediaPlate } from "@/components/editorial/MediaPlate";
+import { ProjectDot } from "@/components/editorial/ProjectDot";
 import { CaseStudyGallery } from "./CaseStudyGallery";
-import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,9 @@ export async function generateMetadata({
     },
   };
 }
+
+const ring =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt";
 
 export default async function CaseStudyPage({
   params,
@@ -88,271 +92,199 @@ export default async function CaseStudyPage({
       ? allPublished[currentIndex + 1]
       : allPublished[0];
 
-  const accentKey = (project.accent in SURFACES
-    ? project.accent
-    : "acid") as SurfaceKey;
-  const accentDef = SURFACES[accentKey];
-  const coverUrl = project.cover_url || media[0]?.public_url;
+  const matchedCover = matchCoverMedia(project, media);
+  const coverUrl = project.cover_url || matchedCover?.public_url || null;
+  const coverIsMatched =
+    matchedCover !== null &&
+    (coverUrl === matchedCover.public_url ||
+      (matchedCover.storage_path !== null &&
+        coverUrl !== null &&
+        coverUrl.includes(matchedCover.storage_path)));
+  const total = allPublished.length;
+  const position = currentIndex >= 0 ? currentIndex + 1 : null;
+
+  const specs: Array<{ label: string; value: React.ReactNode }> = [];
+  if (project.client_name) specs.push({ label: "Client", value: project.client_name });
+  if (project.year) specs.push({ label: "Year", value: String(project.year) });
+  if (project.category || (project.tags && project.tags.length > 0)) {
+    specs.push({
+      label: "Discipline",
+      value: (
+        <span className="flex flex-wrap gap-x-3 gap-y-1">
+          {project.category && <span className="uppercase">{project.category}</span>}
+          {(project.tags ?? []).map((t) => (
+            <Link
+              key={t}
+              href={`/work?tag=${encodeURIComponent(t)}`}
+              className={`underline underline-offset-4 ${ring}`}
+            >
+              #{t}
+            </Link>
+          ))}
+        </span>
+      ),
+    });
+  }
+  if (project.role) specs.push({ label: "Role", value: project.role });
 
   return (
-    <article className="min-h-screen bg-paper text-ink">
-      {/* Preview Banner for Draft Mode */}
+    <article className="bg-ed-paper text-ed-ink">
       {preview === "true" && !project.is_published && (
-        <div className="border-b-3 border-ink bg-electric p-3 text-center font-mono text-xs font-bold text-paper uppercase tracking-wider shadow-[3px_3px_0_0_var(--color-ink)]">
-          ⚡ AUTHENTICATED PREVIEW MODE — THIS PROJECT IS CURRENTLY UNPUBLISHED (DRAFT)
+        <div className="bg-ed-cobalt px-4 py-3 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-ed-paper">
+          ⚡ Authenticated preview — this project is currently unpublished (draft)
         </div>
       )}
 
-      {/* Sub-header Bar */}
-      <div className="border-b-3 border-ink bg-paper px-4 py-4 sm:px-8">
-        <div className="mx-auto max-w-[1440px] flex items-center justify-between">
-          <Link
-            href="/work"
-            className="border-2 border-ink bg-paper px-3 py-1 font-mono text-xs font-bold uppercase shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-acid active:translate-x-0.5 active:translate-y-0.5 transition-all"
-          >
-            ← BACK TO ARCHIVES
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <Tag surface={accentKey} size="sm">
-              {project.category || "COMMISSION"}
-            </Tag>
-            <div className="hidden sm:block">
-              <Barcode height={24} width={100} />
-            </div>
-          </div>
+      <div className="mx-auto max-w-[1440px] px-4 pt-10 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+            <Link href="/work" className={`inline-flex min-h-[44px] items-center underline-offset-4 hover:underline ${ring}`}>
+              ← Work
+            </Link>
+            {position && total > 0 && (
+              <span className="tabular-nums">
+                {formatIndex(position)} / {formatIndex(total)}
+              </span>
+            )}
+          </nav>
+          <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+            <ProjectDot accent={project.accent} />
+            {project.category ?? "Case study"}
+          </span>
         </div>
-      </div>
 
-      {/* Full-Bleed Cover at 70vh */}
-      <div className="relative h-[65vh] sm:h-[70vh] w-full border-b-3 border-ink bg-ink overflow-hidden">
-        {coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={coverUrl}
-            alt={project.title}
-            className="h-full w-full object-cover grayscale contrast-125"
-          />
-        ) : (
-          <div className="h-full w-full flex items-center justify-center font-display text-8xl font-black text-paper/10">
-            NEO
-          </div>
+        <h1 className="mt-8 max-w-5xl font-ed-serif text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.98]">
+          {project.title}
+        </h1>
+        {project.subtitle && (
+          <p className="mt-4 max-w-2xl text-xl leading-relaxed text-ed-ink-muted">
+            {project.subtitle}
+          </p>
         )}
 
-        {/* Accent Color Band */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-4 border-t-2 border-ink"
-          style={{ backgroundColor: accentDef.bg }}
+        {specs.length > 0 && (
+          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-ed-hairline-light py-6 lg:grid-cols-4">
+            {specs.map((s) => (
+              <div key={s.label}>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+                  {s.label}
+                </dt>
+                <dd className="mt-1 font-medium">{s.value}</dd>
+              </div>
+            ))}
+            {project.external_url && /^https?:\/\//i.test(project.external_url) && (
+              <div>
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+                  Live
+                </dt>
+                <dd className="mt-1">
+                  <a
+                    href={project.external_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex min-h-[44px] items-center font-medium text-ed-cobalt underline-offset-4 hover:underline ${ring}`}
+                  >
+                    Visit live site ↗
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </div>
+
+      <div className="mx-auto mt-10 max-w-[1440px] px-4 sm:px-8">
+        <MediaPlate
+          src={coverUrl}
+          alt={coverIsMatched && matchedCover.alt_text ? matchedCover.alt_text : project.title}
+          title={project.title}
+          meta={project.year ? String(project.year) : undefined}
+          width={coverIsMatched ? matchedCover.width : null}
+          height={coverIsMatched ? matchedCover.height : null}
+          slotAspect="16 / 10"
+          priority
+          sizes="(max-width: 768px) 100vw, 1440px"
         />
       </div>
 
-      {/* Asymmetric Meta Block (Title cols 1–7, Metadata cols 9–12) */}
-      <section className="border-b-3 border-ink px-4 py-16 sm:px-8 sm:py-24">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Title & Subtitle (Cols 1-8) */}
-            <div className="lg:col-span-8">
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-3">
-                {"//"} CASE DOSSIER
+      {(project.summary || project.body_md) && (
+        <section className="mx-auto grid max-w-[1440px] gap-8 px-4 py-16 sm:px-8 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <div className="lg:sticky lg:top-24">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+                Case study
               </span>
-              <h1 className="font-display text-4xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight leading-[0.88] text-ink">
-                {project.title}
-              </h1>
-              {project.subtitle && (
-                <p className="mt-4 font-mono text-sm sm:text-base font-bold uppercase text-muted tracking-wide max-w-2xl">
-                  {project.subtitle}
-                </p>
-              )}
-            </div>
-
-            {/* Tight Mono Spec Table (Cols 9-12) */}
-            <div className="lg:col-start-9 lg:col-span-4 border-3 border-ink bg-paper shadow-[6px_6px_0_0_var(--color-ink)] p-6 font-mono text-xs">
-              <div className="border-b-2 border-ink pb-2 mb-4 flex items-center justify-between">
-                <span className="font-bold text-ink uppercase tracking-wider">
-                  SPEC SHEET
-                </span>
-                <span className="text-[10px] text-muted">ID: {project.id.slice(0, 8)}</span>
-              </div>
-
-              <dl className="space-y-3">
-                <div className="flex justify-between border-b border-ink/20 pb-2">
-                  <dt className="text-muted uppercase">CLIENT</dt>
-                  <dd className="font-bold text-ink uppercase">
-                    {project.client_name || "CONFIDENTIAL"}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-ink/20 pb-2">
-                  <dt className="text-muted uppercase">YEAR</dt>
-                  <dd className="font-bold text-ink">{project.year || "2026"}</dd>
-                </div>
-                <div className="flex justify-between border-b border-ink/20 pb-2">
-                  <dt className="text-muted uppercase">ROLE</dt>
-                  <dd className="font-bold text-ink uppercase">
-                    {project.role || "ARCHITECTURE"}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-ink/20 pb-2">
-                  <dt className="text-muted uppercase">CATEGORY</dt>
-                  <dd className="font-bold text-ink uppercase">
-                    {project.category || "GENERAL"}
-                  </dd>
-                </div>
-                {project.tags && project.tags.length > 0 && (
-                  <div className="pt-1">
-                    <dt className="text-muted uppercase mb-1.5">STACK / TAGS</dt>
-                    <dd className="flex flex-wrap gap-1">
-                      {project.tags.map((t) => (
-                        <Link
-                          key={t}
-                          href={`/work?tag=${encodeURIComponent(t)}`}
-                          className="border border-ink bg-paper-dark px-1.5 py-0.5 text-[10px] font-bold hover:bg-acid transition-colors"
-                        >
-                          #{t}
-                        </Link>
-                      ))}
-                    </dd>
-                  </div>
-                )}
-                {project.external_url && /^https?:\/\//i.test(project.external_url) && (
-                  <div className="pt-2">
-                    <a
-                      href={project.external_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block text-center border-2 border-ink bg-acid py-2 font-bold text-ink shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-paper transition-colors"
-                    >
-                      VISIT LIVE DEPLOYMENT ↗
-                    </a>
-                  </div>
-                )}
-              </dl>
+              <div className="mt-3 h-px w-12 bg-ed-ink" />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Summary Band */}
-      {project.summary && (
-        <section className="border-b-3 border-ink bg-paper-dark px-4 py-12 sm:px-8 sm:py-16">
-          <div className="mx-auto max-w-[1440px]">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-3">
-                <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-2">
-                  {"//"} EXECUTIVE BRIEF
-                </span>
-              </div>
-              <div className="lg:col-span-9">
-                <p className="font-body text-xl sm:text-2xl font-medium leading-relaxed text-ink">
-                  {project.summary}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Main Body Markdown Section */}
-      {project.body_md && (
-        <section className="border-b-3 border-ink px-4 py-16 sm:px-8 sm:py-24">
-          <div className="mx-auto max-w-[1440px]">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-3">
-                <div className="sticky top-24">
-                  <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-2">
-                    {"//"} NARRATIVE
-                  </span>
-                  <div className="h-1 w-12 bg-ink mb-4" />
-                  <p className="font-mono text-xs text-muted leading-relaxed uppercase">
-                    DETAILED DISPATCH COVERING SYSTEM CONSTRAINTS, TECHNICAL STRATEGY, AND DESIGN SOLUTIONS.
-                  </p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-9 max-w-3xl">
+          <div className="max-w-[62ch] lg:col-span-9">
+            {project.summary && (
+              <p className="font-ed-serif text-2xl italic leading-snug sm:text-[1.75rem]">
+                {project.summary}
+              </p>
+            )}
+            {project.body_md && (
+              <div className="mt-8">
                 <MarkdownRenderer content={project.body_md} />
               </div>
-            </div>
+            )}
           </div>
         </section>
       )}
 
-      {/* Media Deliverables Gallery */}
       {media.length > 0 && (
-        <section className="border-b-3 border-ink px-4 py-16 sm:px-8 sm:py-24 bg-paper">
-          <div className="mx-auto max-w-[1440px]">
-            <div className="flex items-end justify-between border-b-3 border-ink pb-6 mb-12">
-              <div>
-                <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block">
-                  {"//"} ARTIFACT SHOWCASE
-                </span>
-                <h2 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-ink mt-2">
-                  PROJECT DELIVERABLES
-                </h2>
-              </div>
-              <span className="font-mono text-xs font-bold uppercase text-muted">
-                {media.length} DELIVERABLES LOGGED
-              </span>
-            </div>
-
-            <CaseStudyGallery media={media} />
+        <section className="mx-auto max-w-[1440px] px-4 pb-20 sm:px-8">
+          <div className="mb-10 flex items-end justify-between border-t border-ed-hairline-light pt-10">
+            <h2 className="font-ed-serif text-4xl sm:text-5xl">Deliverables</h2>
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+              {media.length} items
+            </span>
           </div>
+          <CaseStudyGallery media={media} />
         </section>
       )}
 
-      {/* Prev / Next Project Navigation Band */}
-      <section className="bg-ink text-paper border-b-3 border-ink px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="flex items-center justify-between border-b-2 border-paper/20 pb-4 mb-8">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-acid">
-              {"//"} ARCHIVE NAVIGATION
+      <section className="border-t border-ed-hairline-light">
+        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+            <span>Archive navigation</span>
+            <span className="flex gap-5">
+              {prevProject && (
+                <Link href={`/work/${prevProject.slug}`} className={`inline-flex min-h-[44px] items-center underline-offset-4 hover:underline ${ring}`}>
+                  ← {prevProject.title}
+                </Link>
+              )}
+              <Link href="/work" className={`inline-flex min-h-[44px] items-center underline-offset-4 hover:underline ${ring}`}>
+                Index →
+              </Link>
             </span>
+          </div>
+          {nextProject && (
             <Link
-              href="/work"
-              className="font-mono text-xs font-bold uppercase tracking-wider text-paper hover:text-acid transition-colors"
+              href={`/work/${nextProject.slug}`}
+              className={`group mt-8 block border-t border-ed-hairline-light pt-10 ${ring}`}
             >
-              INDEX OVERVIEW →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {prevProject && (
-              <Link
-                href={`/work/${prevProject.slug}`}
-                className="group border-2 border-paper/30 bg-ink p-6 hover:border-acid hover:bg-paper/5 transition-all"
-              >
-                <span className="font-mono text-xs text-muted uppercase block mb-1">
-                  ← PREVIOUS COMMISSION
-                </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-black uppercase text-paper group-hover:text-acid transition-colors">
-                  {prevProject.title}
-                </h3>
-                {prevProject.subtitle && (
-                  <p className="font-mono text-xs text-paper/60 uppercase mt-1">
-                    {prevProject.subtitle}
-                  </p>
-                )}
-              </Link>
-            )}
-
-            {nextProject && (
-              <Link
-                href={`/work/${nextProject.slug}`}
-                className="group border-2 border-paper/30 bg-ink p-6 hover:border-acid hover:bg-paper/5 transition-all text-left md:text-right"
-              >
-                <span className="font-mono text-xs text-muted uppercase block mb-1">
-                  NEXT COMMISSION →
-                </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-black uppercase text-paper group-hover:text-acid transition-colors">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+                Next project
+                {total > 0 && currentIndex >= 0
+                  ? ` — ${formatIndex(((currentIndex + 1) % total) + 1)} / ${formatIndex(total)}`
+                  : ""}
+              </span>
+              <span className="mt-3 flex items-baseline justify-between gap-4">
+                <span className="font-ed-serif text-5xl leading-none sm:text-7xl">
                   {nextProject.title}
-                </h3>
-                {nextProject.subtitle && (
-                  <p className="font-mono text-xs text-paper/60 uppercase mt-1">
-                    {nextProject.subtitle}
-                  </p>
-                )}
-              </Link>
-            )}
-          </div>
+                </span>
+                <span aria-hidden="true" className="shrink-0 font-ed-serif text-4xl transition-transform group-hover:translate-x-2 sm:text-6xl">
+                  →
+                </span>
+              </span>
+              {nextProject.subtitle && (
+                <span className="mt-3 block max-w-xl text-ed-ink-muted">
+                  {nextProject.subtitle}
+                </span>
+              )}
+            </Link>
+          )}
         </div>
       </section>
     </article>

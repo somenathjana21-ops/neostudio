@@ -1,5 +1,7 @@
 # 02 — Design Tokens
 
+> **Scope amendment (2026-12-18, user-approved overhaul):** The token vocabulary below (`--ink`, `--acid`, …; Archivo Black/Space Grotesk/JetBrains Mono; hard shadows) remains the **closed vocabulary for `/panel`, `/login`, `/styleguide` and error pages** — unchanged, no raw hex outside `globals.css`. The **public** site uses an additional namespaced editorial vocabulary (`--color-ed-*` in `src/app/globals.css`, typed in `src/lib/editorial/tokens.ts`, Instrument Serif loaded only in `(public)/layout.tsx`) defined in `docs/DESIGN-OVERHAUL-PLAN.md` §5–6. Public components must not use brutalist tokens except transiently in not-yet-migrated sections; panel components must never use `ed-*` tokens. Archivo Black stays loaded in the root layout until public migration completes (Phase 6), then moves to panel-zone layouts only.
+
 The closed vocabulary. `01-ART-DIRECTION.md` says how to compose with it. No component file contains a raw hex value, a raw pixel shadow, or a font name.
 
 ## Palette

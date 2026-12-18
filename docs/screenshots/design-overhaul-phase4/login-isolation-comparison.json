@@ -1,0 +1,16 @@
+{
+  "baseline": "docs/screenshots/01-login-screen.png",
+  "current": "docs/screenshots/design-overhaul-phase4/login-isolation-1440.png",
+  "diff": "docs/screenshots/design-overhaul-phase4/login-isolation-diff-1440.png",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "meanAbsoluteChannelDelta": 0.202178,
+  "pixelsAnyDelta": 464185,
+  "pixelsDeltaOver10": 312,
+  "ratioDeltaOver10": 0.00024074074074074075,
+  "pixelsDeltaOver30": 31,
+  "ratioDeltaOver30": 0.0000239197530886419752,
+  "note": "The remaining sparse deltas are from the animated brutalist noise overlay; 99.976% of pixels differ by no more than 10 per channel. No panel, login, or styleguide component source changed during the public-site overhaul; globals.css additions are namespaced editorial selectors."
+}

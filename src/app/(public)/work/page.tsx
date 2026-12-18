@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { listPublishedProjects } from "@/lib/server/projects";
-import { getMediaForProjects } from "@/lib/server/projectMedia";
-import { Tag } from "@/components/ui/Tag";
-import { Barcode } from "@/components/ui/Barcode";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { TapeStrip } from "@/components/ui/TapeStrip";
-import { SURFACES, type SurfaceKey } from "@/lib/shared/palette";
+import { enrichProjects } from "@/lib/server/editorialProjects";
+import { formatYearRange } from "@/lib/editorial/format";
+import { WorkIndexView } from "@/components/editorial/WorkIndexView";
+import { ProjectOverlayHost } from "@/components/editorial/ProjectOverlayHost";
+import { PortalCorridor } from "@/components/editorial/PortalCorridor";
+import { WorkExperienceProvider } from "@/components/editorial/WorkExperience";
+import { WorkModeHeader } from "@/components/editorial/WorkModeHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -14,258 +16,170 @@ export const metadata = {
   description: "Selected case studies, digital flagships, and client deliverables.",
 };
 
-const CATEGORIES = [
-  { id: "all", label: "ALL COMMISSIONS" },
-  { id: "web", label: "WEB ARCHITECTURE" },
-  { id: "identity", label: "BRAND IDENTITY" },
-  { id: "protocol", label: "PROTOCOL & SYSTEM" },
-];
+interface WorkSearchParams {
+  category?: string;
+  tag?: string;
+  layout?: string;
+  view?: string;
+}
 
 export default async function WorkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; tag?: string }>;
+  searchParams: Promise<WorkSearchParams>;
 }) {
-  const { category, tag } = await searchParams;
-  const projects = await listPublishedProjects(category, tag);
-  const mediaMap = await getMediaForProjects(projects.map((p) => p.id));
+  const params = await searchParams;
+  const { category, tag } = params;
+  const layout = params.layout === "ledger" ? "ledger" : "grid";
+  const requestedView = params.view === "index" ? "index" : "corridor";
 
+  const [allRaw, filteredRaw] = await Promise.all([
+    listPublishedProjects(),
+    listPublishedProjects(category, tag),
+  ]);
+  const all = await enrichProjects(allRaw);
+  const filteredSlugs = new Set(filteredRaw.map((p) => p.slug));
+  const projects = all.filter((p) => filteredSlugs.has(p.slug));
+
+  const canUseCorridor = projects.length >= 5;
+  const showCorridor = canUseCorridor && requestedView === "corridor";
+  const initialView = showCorridor ? "corridor" : "index";
+
+  const polarityCookie = (await cookies()).get("neostudio_work_polarity")?.value;
+  const initialPolarity =
+    initialView === "index"
+      ? "light"
+      : polarityCookie === "light"
+        ? "light"
+        : "dark";
+
+  const categories = [...new Set(all.map((p) => p.category).filter(Boolean))] as string[];
   const activeCategory = category || "all";
+  const ring =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--work-focus)]";
+
+  function hrefFor(overrides: Partial<WorkSearchParams>): string {
+    const next = new URLSearchParams();
+    const merged: WorkSearchParams = { ...params, ...overrides };
+    if (merged.category && merged.category !== "all") next.set("category", merged.category);
+    if (merged.tag) next.set("tag", merged.tag);
+    if (merged.layout && merged.layout !== "grid") next.set("layout", merged.layout);
+    if (merged.view) next.set("view", merged.view);
+    const qs = next.toString();
+    return qs ? `/work?${qs}` : "/work";
+  }
+
+  const chipBase =
+    "inline-flex min-h-[44px] items-center rounded-full border px-4 font-mono text-xs uppercase tracking-[0.14em]";
+  const chipActive =
+    "border-[var(--work-chip-bg)] bg-[var(--work-chip-bg)] font-bold text-[var(--work-chip-fg)]";
+  const chipIdle =
+    "border-[var(--work-frame)] text-[var(--work-fg)] hover:border-[var(--work-muted)]";
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      {/* Header Banner */}
-      <section className="border-b-3 border-ink px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted block mb-2">
-                {"//"} INDEX ARCHIVE
-              </span>
-              <h1 className="font-display text-4xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight text-ink">
-                SELECTED WORK
-              </h1>
-              <p className="mt-2 font-mono text-xs sm:text-sm text-muted uppercase tracking-wider max-w-xl">
-                DIGITAL COMMISSIONS, AUTONOMOUS PROTOCOLS, AND BRAND SYSTEMS BUILT TO DEFY UNIFORMITY.
-              </p>
-            </div>
+    <WorkExperienceProvider
+      key={`${initialPolarity}-${initialView}`}
+      initialPolarity={initialPolarity}
+      initialView={initialView}
+      canUseCorridor={canUseCorridor}
+    >
+      <div className="min-h-screen bg-[var(--work-bg)] text-[var(--work-fg)]">
+        <section className="mx-auto max-w-[1440px] px-4 pt-12 sm:px-8 sm:pt-16">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--work-muted)]">
+            Archive · {all.length} {all.length === 1 ? "project" : "projects"}
+          </p>
+          <h1 className="mt-3 font-ed-serif text-6xl leading-[0.98] sm:text-7xl">
+            {formatYearRange(all.map((p) => p.year))}
+          </h1>
 
-            <div className="hidden sm:block">
-              <Barcode height={36} width={160} />
-            </div>
-          </div>
-
-          {/* Filter Bar (URL State: ?category=) */}
-          <div className="mt-10 flex flex-wrap items-center gap-2 border-t-3 border-ink pt-6">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted mr-2">
-              FILTER:
-            </span>
-            {CATEGORIES.map((cat) => {
-              const isSelected = activeCategory === cat.id;
-              const href = cat.id === "all" ? "/work" : `/work?category=${cat.id}`;
-
-              return (
-                <Link
-                  key={cat.id}
-                  href={href}
-                  className={`min-h-[44px] inline-flex items-center justify-center border-2 border-ink px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-all ${
-                    isSelected
-                      ? "bg-acid text-ink shadow-[2px_2px_0_0_var(--color-ink)] translate-x-0.5 translate-y-0.5"
-                      : "bg-paper text-ink shadow-[3px_3px_0_0_var(--color-ink)] hover:bg-paper-dark"
-                  }`}
-                >
-                  {cat.label}
-                </Link>
-              );
-            })}
+          <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-[var(--work-frame)] pt-6">
+            <Link
+              href={hrefFor({ category: "all" })}
+              aria-current={activeCategory === "all" ? "true" : undefined}
+              className={`${chipBase} ${activeCategory === "all" ? chipActive : chipIdle} ${ring}`}
+            >
+              All
+            </Link>
+            {categories.map((cat) => (
+              <Link
+                key={cat}
+                href={hrefFor({ category: cat })}
+                aria-current={activeCategory === cat ? "true" : undefined}
+                className={`${chipBase} ${activeCategory === cat ? chipActive : chipIdle} ${ring}`}
+              >
+                {cat}
+              </Link>
+            ))}
 
             {tag && (
-              <div className="ml-auto flex items-center gap-2 font-mono text-xs">
-                <span className="text-muted">ACTIVE TAG:</span>
-                <span className="border-2 border-ink bg-bubble px-2 py-0.5 font-bold uppercase text-ink">
+              <span className="ml-2 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em]">
+                <span className="text-[var(--work-muted)]">Tag</span>
+                <span className="rounded-full bg-[var(--work-chip-bg)] px-3 py-1 font-bold text-[var(--work-chip-fg)]">
                   #{tag}
                 </span>
                 <Link
-                  href="/work"
-                  className="min-h-[44px] inline-flex items-center px-2 font-bold text-electric underline hover:text-ink"
+                  href={hrefFor({ tag: undefined })}
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center underline underline-offset-4 ${ring}`}
                 >
-                  CLEAR
+                  Clear
                 </Link>
-              </div>
+              </span>
             )}
-          </div>
-        </div>
-      </section>
 
-      {/* Projects Masonry Grid */}
-      <section className="px-4 py-12 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          {projects.length === 0 ? (
-            <div className="py-12">
-              <EmptyState
-                title="NO COMMISSIONS FOUND"
-                description={
-                  category
-                    ? `No published projects found matching category "${category}".`
-                    : "No published case studies available in the index archive."
-                }
-              />
-              <div className="mt-6 text-center">
+            <WorkModeHeader
+              corridorHref={hrefFor({ view: "corridor", layout: undefined })}
+              indexHref={hrefFor({ view: "index", layout: undefined })}
+              gridHref={hrefFor({ view: "index", layout: "grid" })}
+              ledgerHref={hrefFor({ view: "index", layout: "ledger" })}
+              layout={layout}
+            />
+          </div>
+        </section>
+
+        {projects.length === 0 ? (
+          <section className="mx-auto max-w-[1440px] px-4 py-16 sm:px-8">
+            <div className="border-t border-[var(--work-frame)] py-16 text-center">
+              <p className="font-ed-serif text-4xl italic">
+                {category || tag ? "Nothing matches those filters yet." : "No published work yet."}
+              </p>
+              <p className="mx-auto mt-3 max-w-md text-[var(--work-muted)]">
+                {category || tag
+                  ? "Try a different category or tag — the archive is small and specific."
+                  : "New case studies are being prepared. Tell us what you are making in the meantime."}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  href="/work"
-                  className="inline-block border-2 border-ink bg-acid px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink shadow-[3px_3px_0_0_var(--color-ink)] hover:bg-paper"
+                  href={hrefFor({ category: "all", tag: undefined })}
+                  className={`inline-flex min-h-[44px] items-center rounded-full bg-[var(--work-chip-bg)] px-6 text-sm font-medium text-[var(--work-chip-fg)] ${ring}`}
                 >
-                  RESET ALL FILTERS
+                  Clear filters
+                </Link>
+                <Link
+                  href="/contact"
+                  className={`inline-flex min-h-[44px] items-center rounded-full border border-[var(--work-frame)] px-6 text-sm ${ring}`}
+                >
+                  Start a project ↗
                 </Link>
               </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-              {projects.map((project, idx) => {
-                const projectMedia = mediaMap[project.id] || [];
-                const primaryUrl = project.cover_url || projectMedia[0]?.public_url;
-                const secondMediaUrl =
-                  projectMedia[1]?.public_url ||
-                  (project.cover_url && projectMedia[0]?.public_url && projectMedia[0].public_url !== project.cover_url
-                    ? projectMedia[0].public_url
-                    : undefined);
-
-                // Asymmetric masonry layout pattern:
-                // idx % 4 === 0: 7 cols (4:3)
-                // idx % 4 === 1: 5 cols (3:4)
-                // idx % 4 === 2: 5 cols (1:1)
-                // idx % 4 === 3: 7 cols (16:9)
-                const mod = idx % 4;
-                let colSpan = "md:col-span-6";
-                let aspectClass = "aspect-[4/3]";
-
-                if (mod === 0) {
-                  colSpan = "md:col-span-7";
-                  aspectClass = "aspect-[4/3]";
-                } else if (mod === 1) {
-                  colSpan = "md:col-span-5";
-                  aspectClass = "aspect-[3/4]";
-                } else if (mod === 2) {
-                  colSpan = "md:col-span-5";
-                  aspectClass = "aspect-[1/1]";
-                } else if (mod === 3) {
-                  colSpan = "md:col-span-7";
-                  aspectClass = "aspect-[16/10]";
-                }
-
-                const accentKey = (project.accent in SURFACES
-                  ? project.accent
-                  : "acid") as SurfaceKey;
-                const accentDef = SURFACES[accentKey];
-
-                return (
-                  <div key={project.id} className={`${colSpan} flex flex-col`}>
-                    <Link
-                      href={`/work/${project.slug}`}
-                      className="group relative flex flex-1 flex-col border-3 border-ink bg-paper shadow-[8px_8px_0_0_var(--color-ink)] hover:translate-x-1.5 hover:translate-y-1.5 hover:shadow-[2px_2px_0_0_var(--color-ink)] transition-all overflow-hidden"
-                    >
-                      {/* Top Accent Strip */}
-                      <div
-                        className="h-3.5 w-full border-b-2 border-ink flex items-center justify-between px-3"
-                        style={{ backgroundColor: accentDef.bg }}
-                      >
-                        <div className="h-1.5 w-1.5 rounded-full bg-ink" />
-                        <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-ink">
-                          {project.category || "CASE"}
-                        </span>
-                      </div>
-
-                      {/* Image Frame with Cover Swap on Hover */}
-                      <div
-                        className={`relative w-full ${aspectClass} border-b-3 border-ink bg-ink/5 overflow-hidden`}
-                      >
-                        {primaryUrl ? (
-                          <>
-                            {/* Primary Cover Image */}
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={primaryUrl}
-                              alt={project.title}
-                              className={`h-full w-full object-cover grayscale contrast-125 transition-all duration-300 ${
-                                secondMediaUrl
-                                  ? "group-hover:opacity-0"
-                                  : "group-hover:grayscale-0"
-                              }`}
-                            />
-
-                            {/* Secondary Media Item swapped on hover */}
-                            {secondMediaUrl && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={secondMediaUrl}
-                                alt={`${project.title} alternate view`}
-                                className="absolute inset-0 h-full w-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                              />
-                            )}
-                          </>
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center font-display text-4xl font-black text-ink/10">
-                            NEO
-                          </div>
-                        )}
-
-                        {/* Tape Strip motif on roughly every 3rd card */}
-                        {idx % 3 === 1 && (
-                          <div className="absolute -top-3 -right-6 z-10">
-                            <TapeStrip rotation={18} width={110} />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Card Body */}
-                      <div className="p-6 flex flex-1 flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <Tag surface={accentKey} size="sm">
-                              {project.category || "CASE STUDY"}
-                            </Tag>
-                            {project.year && (
-                              <span className="font-mono text-xs font-bold text-muted">
-                                {"//"} {project.year}
-                              </span>
-                            )}
-                          </div>
-
-                          <h2 className="font-display text-2xl sm:text-3xl font-black uppercase text-ink tracking-tight group-hover:text-electric transition-colors">
-                            {project.title}
-                          </h2>
-
-                          {project.subtitle && (
-                            <p className="font-mono text-xs text-muted uppercase mt-1">
-                              {project.subtitle}
-                            </p>
-                          )}
-
-                          {project.summary && (
-                            <p className="font-body text-sm text-ink/80 mt-4 line-clamp-3 leading-relaxed">
-                              {project.summary}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Card Footer */}
-                        <div className="mt-6 flex items-center justify-between border-t-2 border-ink pt-3 font-mono text-xs font-bold">
-                          <span className="text-muted truncate max-w-[180px]">
-                            CLIENT: {project.client_name || "CONFIDENTIAL"}
-                          </span>
-                          <span className="text-electric group-hover:underline flex items-center gap-1">
-                            READ CASE STUDY →
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-    </div>
+          </section>
+        ) : (
+          <ProjectOverlayHost projects={all}>
+            {showCorridor ? (
+              <>
+                <PortalCorridor projects={projects} />
+                <section className="ed-work-index-fallback mx-auto max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16">
+                  <WorkIndexView projects={projects} layout={layout} />
+                </section>
+              </>
+            ) : (
+              <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16">
+                <WorkIndexView projects={projects} layout={layout} />
+              </section>
+            )}
+          </ProjectOverlayHost>
+        )}
+      </div>
+    </WorkExperienceProvider>
   );
 }

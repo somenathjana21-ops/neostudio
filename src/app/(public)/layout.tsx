@@ -1,8 +1,18 @@
-import { Header } from "@/components/public/Header";
-import { Footer } from "@/components/public/Footer";
-import { CursorBlob } from "@/components/ui/CursorBlob";
-import { PageTransition } from "@/components/ui/PageTransition";
+import { Instrument_Serif } from "next/font/google";
+import { EditorialHeader } from "@/components/editorial/EditorialHeader";
+import { EditorialFooter } from "@/components/editorial/EditorialFooter";
 import { getSiteContent } from "@/lib/server/siteContent";
+
+// Editorial serif — loaded for public routes only. Archivo Black stays in the
+// root layout until public migration completes (Phase 6), because not-yet-
+// migrated public sections and /login, /styleguide, error pages still use it.
+const instrumentSerif = Instrument_Serif({
+  weight: ["400"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-ed-serif",
+  display: "swap",
+});
 
 export default async function PublicLayout({
   children,
@@ -12,21 +22,20 @@ export default async function PublicLayout({
   const headerContent = await getSiteContent("site.header");
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink selection:bg-acid selection:text-ink">
+    <div
+      className={`${instrumentSerif.variable} min-h-screen flex flex-col bg-ed-paper text-ed-ink font-body selection:bg-ed-cobalt selection:text-ed-paper`}
+    >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border-3 focus:border-ink focus:bg-acid focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase focus:text-ink focus:shadow-[4px_4px_0_0_var(--color-ink)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 rounded-full bg-ed-obsidian px-4 py-2 font-mono text-xs uppercase tracking-widest text-ed-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
       >
-        SKIP TO MAIN CONTENT ↓
+        Skip to main content ↓
       </a>
-      <CursorBlob />
-      <Header badgeText={headerContent.badgeText} />
-      <PageTransition>
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-      </PageTransition>
-      <Footer />
+      <EditorialHeader badgeText={headerContent.badgeText} />
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
+      <EditorialFooter />
     </div>
   );
 }
