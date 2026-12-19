@@ -12,7 +12,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Work — NEOSTUDIO",
-  description: "Selected case studies, digital flagships, and client deliverables.",
+  description:
+    "Selected web platforms, brand identity systems, packaging, short-form video, and illustration case studies by NEOSTUDIO.",
+  alternates: {
+    canonical: "/work",
+  },
 };
 
 interface WorkSearchParams {

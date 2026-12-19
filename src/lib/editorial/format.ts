@@ -61,3 +61,41 @@ export function getAspectStrategy(
 export function formatIndex(index: number): string {
   return String(index).padStart(2, "0");
 }
+
+/**
+ * Return a clean, readable summary for public cards/overlays, guarding against
+ * single-character or stub drafts (e.g. "S") by falling back to subtitle.
+ */
+export function cleanProjectSummary(
+  summary: string | null | undefined,
+  subtitle?: string | null | undefined,
+  fallback?: string,
+): string | null {
+  const trimmedSummary = summary?.trim() ?? "";
+  if (trimmedSummary.length >= 12) return trimmedSummary;
+  const trimmedSubtitle = subtitle?.trim() ?? "";
+  if (trimmedSubtitle.length >= 4) return trimmedSubtitle;
+  if (trimmedSummary.length >= 4) return trimmedSummary;
+  return fallback ?? null;
+}
+
+/** Clean a member headline string (trim, normalize comma spacing). */
+export function formatMemberHeadline(headline: string | null | undefined): string | null {
+  if (!headline) return null;
+  const cleaned = headline
+    .trim()
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/\s{2,}/g, " ");
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+/** Validate an external social URL, allowing only http(s) and mailto schemes. */
+export function safeExternalHref(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed) || /^mailto:/i.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
+}

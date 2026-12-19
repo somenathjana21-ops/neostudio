@@ -80,7 +80,13 @@ export function AurenClientsPreview({ projects }: AurenClientsPreviewProps) {
           <p className="auren-eyebrow text-ed-ink-muted">Selected clients</p>
           <ul className="mt-6 divide-y divide-ed-hairline-soft border-y border-ed-hairline-soft">
             {projects.map((project) => {
-              const label = project.clientName?.trim() || project.title;
+              const rawClient = project.clientName?.trim() ?? "";
+              const label =
+                rawClient.length >= 4
+                  ? rawClient
+                  : rawClient.length > 0
+                    ? `${project.title} · ${rawClient}`
+                    : project.title;
               const isActive = project.id === active.id;
 
               return (

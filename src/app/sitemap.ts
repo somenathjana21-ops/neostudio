@@ -1,15 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getCachedPublishedProjectSummaries } from "@/lib/server/projects";
+import { getSiteUrl } from "@/lib/shared/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const rawUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "https://neostudio-five.vercel.app");
-  const baseUrl = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+  const baseUrl = getSiteUrl();
   const published = await getCachedPublishedProjectSummaries();
 
   const staticRoutes: MetadataRoute.Sitemap = [

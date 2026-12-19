@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const headerContentSchema = z.object({
-  badgeText: z.string().default("AVAILABLE FOR Q3/Q4"),
+  badgeText: z.string().default("Booking new projects"),
 });
 
 export const heroContentSchema = z.object({
@@ -24,11 +24,11 @@ export const introContentSchema = z.object({
   paragraph: z
     .string()
     .default(
-      "We are an autonomous collective of engineers and designers. We build loud, uncompromising digital flagships for clients who reject the template."
+      "An independent collective of designers and engineers building websites, brand systems, and launch visuals for ambitious startups and consumer brands."
     ),
   highlights: z
     .array(z.string())
-    .default(["autonomous collective", "loud, uncompromising", "reject the template"]),
+    .default(["independent collective", "websites, brand systems", "ambitious startups"]),
 });
 
 export const manifestoContentSchema = z.object({
@@ -36,7 +36,7 @@ export const manifestoContentSchema = z.object({
   body: z
     .string()
     .default(
-      "The web got timid. Generic SaaS cards, muted pastels, and identical heroes turned digital culture into wallpaper. We operate with scale jumps, raw ink borders, offset shadows, and high-voltage contrast. Good design should command attention within two seconds."
+      "Good design is clear before it is loud. We pair sharp typography, dependable engineering, and focused art direction so every site, package, and campaign earns trust on the first scroll."
     ),
 });
 
@@ -79,11 +79,11 @@ export const testimonialItemSchema = z.object({
 });
 
 export const testimonialsContentSchema = z.object({
-  sectionTag: z.string().default("// 03 CLIENT ENDORSEMENTS"),
-  headline: z.string().default("DISPATCHES FROM THE FRONTLINE"),
+  sectionTag: z.string().default("Client endorsements"),
+  headline: z.string().default("What our clients say"),
   subheading: z
     .string()
-    .default("VERIFIED TESTIMONIALS FROM VENTURE PARTNERS AND ENGINEERING FOUNDERS WHO REJECT THE ORDINARY."),
+    .default("Direct feedback from founders, directors, and teams we have shipped work for."),
   items: z.array(testimonialItemSchema).default([
     {
       id: "t1",

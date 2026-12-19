@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { PublicMemberProfile } from "@/lib/server/memberProfiles";
+import { formatMemberHeadline, safeExternalHref } from "@/lib/editorial/format";
 import { EditorialPortrait } from "./EditorialPortrait";
 
 interface AurenFoundersProps {
@@ -50,6 +51,16 @@ export function AurenFounders({ members, showRosterLink = true }: AurenFoundersP
           {members.map((member, index) => {
             const [firstLine, secondLine] = splitNameLines(member.display_name);
             const idx = String(index + 1).padStart(2, "0");
+            const headline = formatMemberHeadline(member.headline);
+            const socialEntries = Object.entries(member.socials ?? {})
+              .map(([label, raw]) => ({
+                label,
+                href: safeExternalHref(raw),
+              }))
+              .filter(
+                (entry): entry is { label: string; href: string } =>
+                  entry.href !== null,
+              );
 
             return (
               <article
@@ -78,9 +89,9 @@ export function AurenFounders({ members, showRosterLink = true }: AurenFoundersP
                       <span className="block">{firstLine}</span>
                       {secondLine && <span className="block">{secondLine}</span>}
                     </h2>
-                    {member.headline && (
-                      <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.09em] text-ed-ink-muted">
-                        {member.headline}
+                    {headline && (
+                      <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.09em] text-ed-ink-muted">
+                        {headline}
                       </p>
                     )}
                   </div>
@@ -93,8 +104,23 @@ export function AurenFounders({ members, showRosterLink = true }: AurenFoundersP
                     )}
                     {member.skills.length > 0 && (
                       <p className="mt-4 text-[11px] font-medium tracking-[0.02em] text-ed-ink-muted">
-                        {member.skills.slice(0, 4).join(" · ")}
+                        {member.skills.slice(0, 6).join(" · ")}
                       </p>
+                    )}
+                    {socialEntries.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
+                        {socialEntries.map((social) => (
+                          <a
+                            key={social.label}
+                            href={social.href}
+                            target={social.href.startsWith("mailto:") ? undefined : "_blank"}
+                            rel={social.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                            className="inline-flex min-h-[44px] items-center text-[12px] font-medium capitalize text-ed-ink underline decoration-ed-hairline-light underline-offset-4 hover:decoration-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+                          >
+                            {social.label} ↗
+                          </a>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>

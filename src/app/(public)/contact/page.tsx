@@ -1,23 +1,52 @@
 import { getSiteContent } from "@/lib/server/siteContent";
 import { EditorialContactForm } from "@/components/editorial/EditorialContactForm";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Start a project — NEOSTUDIO",
   description:
-    "Send NEOSTUDIO the brief, the deadline, and the outcome that matters.",
+    "Tell NEOSTUDIO what you are building — websites, brand identity, packaging, short-form video, or illustration. Reply within one business day.",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 function cleanHandle(value: string): string {
   return value.replace(/^@/, "").replace(/[^a-zA-Z0-9_.-]/g, "");
 }
 
-export default async function ContactPage() {
-  const [blurb, header] = await Promise.all([
+const NEXT_STEPS = [
+  {
+    step: "01",
+    label: "Review",
+    detail: "We read every brief and reply within 1 business day.",
+  },
+  {
+    step: "02",
+    label: "Scope",
+    detail: "You get clear deliverables, timeline, and a fixed quote.",
+  },
+  {
+    step: "03",
+    label: "Ship",
+    detail: "Direct collaboration with the team building your work.",
+  },
+] as const;
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string; project?: string }>;
+}) {
+  const [blurb, header, params] = await Promise.all([
     getSiteContent("contact.blurb"),
     getSiteContent("site.header"),
+    searchParams,
   ]);
+
+  const cleanEmail = blurb.email.trim();
+  const cleanSecondary = blurb.secondaryEmail?.trim() ?? "";
 
   const socialLinks = [
     blurb.twitter
@@ -65,32 +94,55 @@ export default async function ContactPage() {
 
               <div className="mt-10 flex items-center gap-3 border-t border-ed-hairline-dark pt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-ed-paper">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ed-acid" />
-                {header.badgeText}
+                {header.badgeText.trim() || "Booking new projects"}
               </div>
 
-              <div className="mt-10 space-y-7">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
-                    Primary email
-                  </p>
-                  <a
-                    href={`mailto:${blurb.email}`}
-                    className="mt-2 inline-flex min-h-[44px] items-center break-all font-ed-serif text-2xl underline decoration-ed-paper-muted/40 underline-offset-8 transition-colors hover:decoration-ed-acid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid sm:text-3xl"
-                  >
-                    {blurb.email}
-                  </a>
-                </div>
+              <ol
+                aria-label="How we work"
+                className="mt-8 space-y-4 border-t border-ed-hairline-dark pt-6"
+              >
+                {NEXT_STEPS.map((item) => (
+                  <li key={item.step} className="grid grid-cols-[2.25rem_1fr] gap-2">
+                    <span className="font-mono text-[11px] tabular-nums text-ed-acid">
+                      {item.step}
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-ed-paper">
+                        {item.label}
+                      </p>
+                      <p className="mt-0.5 text-sm text-ed-paper-muted">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
 
-                {blurb.secondaryEmail && (
+              <div className="mt-10 space-y-7 border-t border-ed-hairline-dark pt-6">
+                {cleanEmail && (
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
+                      Primary email
+                    </p>
+                    <a
+                      href={`mailto:${cleanEmail}`}
+                      className="mt-2 inline-flex min-h-[44px] items-center break-all font-ed-serif text-2xl underline decoration-ed-paper-muted/40 underline-offset-8 transition-colors hover:decoration-ed-acid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid sm:text-3xl"
+                    >
+                      {cleanEmail}
+                    </a>
+                  </div>
+                )}
+
+                {cleanSecondary && (
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
                       Secondary email
                     </p>
                     <a
-                      href={`mailto:${blurb.secondaryEmail}`}
+                      href={`mailto:${cleanSecondary}`}
                       className="mt-2 inline-flex min-h-[44px] items-center break-all text-sm text-ed-paper-muted underline decoration-ed-hairline-dark underline-offset-4 hover:text-ed-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
                     >
-                      {blurb.secondaryEmail}
+                      {cleanSecondary}
                     </a>
                   </div>
                 )}
@@ -99,7 +151,9 @@ export default async function ContactPage() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ed-paper-muted">
                     Working across
                   </p>
-                  <p className="mt-2 text-sm text-ed-paper">{blurb.location}</p>
+                  <p className="mt-2 text-sm text-ed-paper">
+                    {blurb.location.trim()}
+                  </p>
                 </div>
 
                 {socialLinks.length > 0 && (
@@ -129,7 +183,10 @@ export default async function ContactPage() {
 
           <div className="bg-ed-stone px-4 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
             <div className="mx-auto max-w-[760px]">
-              <EditorialContactForm />
+              <EditorialContactForm
+                initialService={params.service}
+                initialProject={params.project}
+              />
             </div>
           </div>
         </div>

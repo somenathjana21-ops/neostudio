@@ -12,26 +12,27 @@ interface EditorialHeaderProps {
 }
 
 const STACKED_NAV = [
-  { href: "/work", label: "Projects" },
-  { href: "/work?view=index&layout=ledger", label: "Archive" },
-  { href: "/", label: "The Studio" },
+  { href: "/work", label: "Work" },
+  { href: "/#services", label: "Services" },
   { href: "/team", label: "Team" },
   { href: "/testimonials", label: "Testimonials" },
+  { href: "/work?view=index&layout=ledger", label: "Archive" },
 ];
 
 const COMPACT_NAV = [
-  { href: "/work", label: "Projects" },
+  { href: "/work", label: "Work" },
+  { href: "/#services", label: "Services" },
   { href: "/team", label: "Team" },
   { href: "/testimonials", label: "Testimonials" },
 ];
 
 const MOBILE_ITEMS: MobileMenuItem[] = [
-  { href: "/", label: "The Studio", meta: "01" },
-  { href: "/work", label: "Projects", meta: "02" },
-  { href: "/work?view=index&layout=ledger", label: "Archive", meta: "03" },
+  { href: "/", label: "Studio", meta: "01" },
+  { href: "/work", label: "Work", meta: "02" },
+  { href: "/#services", label: "Services", meta: "03" },
   { href: "/team", label: "Team", meta: "04" },
   { href: "/testimonials", label: "Testimonials", meta: "05" },
-  { href: "/contact", label: "Contact", meta: "06" },
+  { href: "/contact", label: "Start a project", meta: "06" },
 ];
 
 export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
@@ -61,9 +62,11 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
     };
   }, [open]);
 
+  const cleanBadge = badgeText?.trim() ?? "";
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
-    if (href.includes("?")) return false;
+    if (href.includes("?") || href.includes("#")) return false;
     return pathname?.startsWith(href);
   };
 
@@ -85,17 +88,21 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
             >
               neostudio
             </Link>
-            {badgeText && badgeText.trim().length > 0 && (
-              <span className="hidden items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.09em] text-ed-ink-muted xl:inline-flex">
+            {cleanBadge.length > 0 && (
+              <Link
+                href="/contact"
+                aria-label={`${cleanBadge} — start a project`}
+                className="hidden min-h-[44px] items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.09em] text-ed-ink-muted transition-colors hover:text-ed-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink xl:inline-flex"
+              >
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ed-ink" />
-                {badgeText}
-              </span>
+                <span>{cleanBadge}</span>
+              </Link>
             )}
           </div>
 
           <nav
             aria-label="Primary"
-            className="col-span-3 col-start-8 flex flex-col items-start gap-0.5 text-[12px] font-medium leading-[1.35] tracking-[-0.01em]"
+            className="col-span-2 col-start-7 flex flex-col items-start gap-0.5 text-[12px] font-medium leading-[1.35] tracking-[-0.01em]"
           >
             {STACKED_NAV.map((link) => (
               <Link
@@ -113,7 +120,7 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
             ))}
           </nav>
 
-          <div className="col-span-2 col-start-11 flex items-center justify-end gap-2">
+          <div className="col-span-3 col-start-10 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={toggleTheme}
@@ -131,13 +138,13 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
             <Link
               href="/contact"
               aria-current={isActive("/contact") ? "page" : undefined}
-              className="ed-contact-cta inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-ed-obsidian px-5 text-[12px] font-medium tracking-[-0.01em] text-ed-paper transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+              className="ed-contact-cta inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap rounded-full bg-ed-obsidian px-5 text-[12px] font-medium tracking-[-0.01em] text-ed-paper transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
             >
               <span aria-hidden="true" className="relative flex h-2 w-2 items-center justify-center">
                 <span className="ed-contact-dot-ping ed-contact-dot absolute inline-flex h-full w-full rounded-full" />
                 <span className="ed-contact-dot relative inline-flex h-2 w-2 rounded-full" />
               </span>
-              <span>Contact</span>
+              <span>Start a project</span>
             </Link>
           </div>
         </div>
@@ -226,13 +233,13 @@ export function EditorialHeader({ badgeText }: EditorialHeaderProps) {
               href="/contact"
               tabIndex={scrolled ? 0 : -1}
               aria-current={isActive("/contact") ? "page" : undefined}
-              className="ed-contact-cta inline-flex min-h-[38px] items-center gap-2 rounded-full bg-ed-obsidian px-4 text-[12px] font-medium tracking-[-0.01em] text-ed-paper transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+              className="ed-contact-cta inline-flex min-h-[38px] items-center gap-2 whitespace-nowrap rounded-full bg-ed-obsidian px-4 text-[12px] font-medium tracking-[-0.01em] text-ed-paper transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
             >
               <span aria-hidden="true" className="relative flex h-1.5 w-1.5 items-center justify-center">
                 <span className="ed-contact-dot-ping ed-contact-dot absolute inline-flex h-full w-full rounded-full" />
                 <span className="ed-contact-dot relative inline-flex h-1.5 w-1.5 rounded-full" />
               </span>
-              <span>Contact</span>
+              <span>Start a project</span>
             </Link>
           </nav>
         </div>

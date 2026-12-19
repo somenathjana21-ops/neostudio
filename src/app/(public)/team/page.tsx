@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getCachedPublicTeamProfiles } from "@/lib/server/memberProfiles";
 import { AurenFounders } from "@/components/editorial/AurenFounders";
 import { ProcessLedger } from "@/components/editorial/ProcessLedger";
@@ -6,9 +5,12 @@ import { ProcessLedger } from "@/components/editorial/ProcessLedger";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "The collective — NEOSTUDIO",
+  title: "Team — NEOSTUDIO",
   description:
-    "Meet the small independent collective of designers and engineers behind NEOSTUDIO.",
+    "Meet the independent collective of designers, illustrators, and full-stack engineers behind NEOSTUDIO.",
+  alternates: {
+    canonical: "/team",
+  },
 };
 
 const PROCESS_ITEMS = [
@@ -86,25 +88,6 @@ export default async function TeamPage() {
               <ProcessLedger items={PROCESS_ITEMS} />
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="ed-focus-dark bg-ed-obsidian text-ed-paper">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div>
-            <p className="auren-eyebrow text-ed-paper-muted">
-              A good fit starts with a clear brief
-            </p>
-            <h2 className="auren-heading mt-4 max-w-[18ch] text-[clamp(2.2rem,5vw,4.5rem)] text-ed-paper">
-              Put the problem in front of us.
-            </h2>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-ed-pure px-6 text-[13px] font-medium text-ed-ink transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
-          >
-            Start a project ↗
-          </Link>
         </div>
       </section>
     </div>

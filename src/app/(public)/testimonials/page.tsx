@@ -9,7 +9,10 @@ export const revalidate = 3600;
 export const metadata = {
   title: "Client Testimonials — NEOSTUDIO",
   description:
-    "Verified client endorsements, executive reviews, and dispatches from shipped engagements.",
+    "Client feedback from founders, directors, and teams who worked with NEOSTUDIO on web, brand, packaging, and launch creative.",
+  alternates: {
+    canonical: "/testimonials",
+  },
 };
 
 export default async function TestimonialsPage() {
@@ -29,7 +32,7 @@ export default async function TestimonialsPage() {
               <h1 className="auren-display-tight mt-5 text-[clamp(3.2rem,8.5vw,7.75rem)] text-ed-ink">
                 Words from
                 <br />
-                <span className="text-ed-ink-display-muted">founders we shipped for.</span>
+                <span className="text-ed-ink-display-muted">clients we shipped for.</span>
               </h1>
             </div>
             <div className="lg:col-span-4 lg:pb-2">
@@ -38,8 +41,9 @@ export default async function TestimonialsPage() {
                 {items.length === 1 ? "endorsement" : "endorsements"}
               </p>
               <p className="mt-4 max-w-[38ch] text-[15px] leading-[1.5] text-ed-ink-muted">
-                {subheading ||
-                  "Verified notes from venture partners and founders we shipped for."}
+                {subheading && !/venture partners/i.test(subheading)
+                  ? subheading
+                  : "Direct feedback from founders, directors, and teams we have shipped work for."}
               </p>
             </div>
           </div>
@@ -75,33 +79,6 @@ export default async function TestimonialsPage() {
           </div>
         </section>
       )}
-
-      <section className="ed-focus-dark bg-ed-obsidian text-ed-paper">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div>
-            <p className="auren-eyebrow text-ed-paper-muted">
-              A good fit starts with a clear brief
-            </p>
-            <h2 className="auren-heading mt-4 max-w-[18ch] text-[clamp(2.2rem,5vw,4.5rem)] text-ed-paper">
-              Put the problem in front of us.
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex min-h-[44px] items-center rounded-full bg-ed-pure px-6 text-[13px] font-medium text-ed-ink transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
-            >
-              Start a project ↗
-            </Link>
-            <Link
-              href="/work"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-ed-hairline-dark px-6 text-[13px] font-medium text-ed-paper transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-acid"
-            >
-              Selected work
-            </Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -3,14 +3,27 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { submitInquiryAction } from "@/lib/server/actions/inquiries";
 
+const SERVICE_OPTIONS = [
+  { key: "websites", label: "Websites & Digital" },
+  { key: "branding", label: "Brand Identity & Packaging" },
+  { key: "motion", label: "Short-Form Video & Motion" },
+  { key: "illustration", label: "Illustration & Campaigns" },
+  { key: "unsure", label: "Not sure yet" },
+] as const;
+
 const BUDGET_OPTIONS = [
-  "<$15K (RAPID FLAGSHIP)",
-  "$15K - $35K (FULL ARCHITECTURE)",
-  "$35K - $75K (COMPREHENSIVE PROTOCOL)",
-  "$75K+ (ENTERPRISE / LONG-TERM)",
+  "Under $2K / Starter sprint",
+  "$2K – $5K / Launch build",
+  "$5K – $15K / Full system",
+  "$15K+ / Ongoing partnership",
 ];
 
 const ERROR_ID = "ed-contact-error";
+
+interface EditorialContactFormProps {
+  initialService?: string;
+  initialProject?: string;
+}
 
 function fieldValue(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -18,12 +31,21 @@ function fieldValue(formData: FormData, name: string): string {
 }
 
 /** Full editorial inquiry form. Reuses the public action and its anti-bot rules. */
-export function EditorialContactForm() {
+export function EditorialContactForm({
+  initialService,
+  initialProject,
+}: EditorialContactFormProps) {
   const [mountedAt, setMountedAt] = useState(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
+
+  const normalizedInitialService = SERVICE_OPTIONS.some(
+    (s) => s.key === initialService,
+  )
+    ? initialService
+    : "";
 
   useEffect(() => {
     if (done) confirmationRef.current?.focus();
@@ -35,13 +57,28 @@ export function EditorialContactForm() {
     setError(null);
 
     const formData = new FormData(event.currentTarget);
+    const serviceKey = fieldValue(formData, "service");
+    const serviceLabel = SERVICE_OPTIONS.find((s) => s.key === serviceKey)?.label;
+    const rawMessage = fieldValue(formData, "message").trim();
+    const contextLines: string[] = [];
+    if (serviceLabel && serviceKey !== "unsure") {
+      contextLines.push(`Service: ${serviceLabel}`);
+    }
+    if (initialProject?.trim()) {
+      contextLines.push(`Reference project: ${initialProject.trim()}`);
+    }
+    const enrichedMessage =
+      contextLines.length > 0
+        ? `[${contextLines.join(" | ")}]\n\n${rawMessage}`
+        : rawMessage;
+
     try {
       const result = await submitInquiryAction({
         name: fieldValue(formData, "name"),
         email: fieldValue(formData, "email"),
         company: fieldValue(formData, "company") || undefined,
         budget: fieldValue(formData, "budget") || undefined,
-        message: fieldValue(formData, "message"),
+        message: enrichedMessage,
         honeypot: fieldValue(formData, "honeypot") || undefined,
         renderedAt: mountedAt,
       });
@@ -78,8 +115,8 @@ export function EditorialContactForm() {
           We have it.
         </h2>
         <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-ed-ink-muted">
-          A senior member of the collective will read the brief and reply within
-          one business day.
+          A senior member of the collective will read your brief and reply
+          within one business day with scope questions or a kickoff slot.
         </p>
         <button
           type="button"
@@ -114,6 +151,12 @@ export function EditorialContactForm() {
       <h2 className="mt-3 font-ed-serif text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02]">
         Tell us what we are making.
       </h2>
+
+      {initialProject?.trim() && (
+        <p className="mt-4 inline-flex items-center rounded-full border border-ed-hairline-light bg-ed-paper px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ed-ink">
+          Reference: {initialProject.trim()}
+        </p>
+      )}
 
       {error && (
         <p
@@ -172,7 +215,7 @@ export function EditorialContactForm() {
 
       <div className="mt-7">
         <label htmlFor="ed-contact-company" className={labelClass}>
-          Company or organisation
+          Company or brand
         </label>
         <input
           id="ed-contact-company"
@@ -185,7 +228,30 @@ export function EditorialContactForm() {
       </div>
 
       <fieldset className="mt-8">
-        <legend className={labelClass}>Budget band</legend>
+        <legend className={labelClass}>What do you need?</legend>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {SERVICE_OPTIONS.map((option) => (
+            <label key={option.key} className="relative block cursor-pointer">
+              <input
+                type="radio"
+                name="service"
+                value={option.key}
+                defaultChecked={option.key === normalizedInitialService}
+                className="peer sr-only"
+              />
+              <span className="flex min-h-[44px] items-center gap-2 rounded-full border border-ed-input-light px-4 text-xs font-medium text-ed-ink transition-colors peer-checked:border-ed-ink peer-checked:bg-ed-ink peer-checked:text-ed-paper peer-checked:[&>.check-mark]:inline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ed-cobalt">
+                <span>{option.label}</span>
+                <span aria-hidden="true" className="check-mark hidden shrink-0">
+                  ✓
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="mt-8">
+        <legend className={labelClass}>Estimated budget (optional)</legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {BUDGET_OPTIONS.map((option) => (
             <label key={option} className="relative block cursor-pointer">
@@ -195,7 +261,7 @@ export function EditorialContactForm() {
                 value={option}
                 className="peer sr-only"
               />
-              <span className="flex min-h-[44px] items-center justify-between gap-3 rounded-full border border-ed-input-light px-4 text-xs font-medium uppercase tracking-[0.04em] text-ed-ink transition-colors peer-checked:border-ed-ink peer-checked:bg-ed-ink peer-checked:text-ed-paper peer-checked:[&>.check-mark]:inline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ed-cobalt">
+              <span className="flex min-h-[44px] items-center justify-between gap-3 rounded-full border border-ed-input-light px-4 text-xs font-medium text-ed-ink transition-colors peer-checked:border-ed-ink peer-checked:bg-ed-ink peer-checked:text-ed-paper peer-checked:[&>.check-mark]:inline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ed-cobalt">
                 <span>{option}</span>
                 <span aria-hidden="true" className="check-mark hidden shrink-0">
                   ✓
@@ -205,8 +271,8 @@ export function EditorialContactForm() {
           ))}
           <label className="relative block cursor-pointer sm:col-span-2">
             <input type="radio" name="budget" value="" className="peer sr-only" />
-            <span className="flex min-h-[44px] items-center justify-between gap-3 rounded-full border border-ed-input-light px-4 text-xs font-medium uppercase tracking-[0.04em] text-ed-ink transition-colors peer-checked:border-ed-ink peer-checked:bg-ed-ink peer-checked:text-ed-paper peer-checked:[&>.check-mark]:inline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ed-cobalt">
-              <span>Not sure yet</span>
+            <span className="flex min-h-[44px] items-center justify-between gap-3 rounded-full border border-ed-input-light px-4 text-xs font-medium text-ed-ink transition-colors peer-checked:border-ed-ink peer-checked:bg-ed-ink peer-checked:text-ed-paper peer-checked:[&>.check-mark]:inline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ed-cobalt">
+              <span>Not sure yet — let&apos;s scope it together</span>
               <span aria-hidden="true" className="check-mark hidden shrink-0">
                 ✓
               </span>
@@ -227,7 +293,7 @@ export function EditorialContactForm() {
           maxLength={5000}
           rows={4}
           aria-describedby={error ? ERROR_ID : undefined}
-          placeholder="What are we making, what must it do, and when does it need to ship?"
+          placeholder="What are we making, what must it do, and when would you like to launch?"
           className={`${inputClass} min-h-[116px] resize-y`}
         />
       </div>
@@ -241,7 +307,7 @@ export function EditorialContactForm() {
           {submitting ? "Sending brief…" : "Send the brief ↗"}
         </button>
         <p aria-live="polite" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
-          {submitting ? "Sending to the collective" : "We reply within one business day"}
+          {submitting ? "Sending to the collective" : "Reply within one business day"}
         </p>
       </div>
     </form>

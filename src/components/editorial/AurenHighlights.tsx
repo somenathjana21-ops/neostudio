@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { EditorialProjectView } from "@/lib/server/editorialProjects";
 import { MediaPlate } from "./MediaPlate";
 import { ProjectLinkCard } from "./ProjectLinkCard";
+import { cleanProjectSummary } from "@/lib/editorial/format";
 
 interface AurenHighlightsProps {
   /** Top 3 published projects powering the 3 visual pillars. */
@@ -121,9 +122,11 @@ export function AurenHighlights({ projects }: AurenHighlightsProps) {
                             {active.year ? ` · ${active.year}` : ""}
                           </p>
                           <p className="mt-6 text-[15px] leading-[1.52] text-ed-ink">
-                            {active.summary ||
-                              active.subtitle ||
-                              `A closer look at how NEOSTUDIO designed and engineered ${active.title}.`}
+                            {cleanProjectSummary(
+                              active.summary,
+                              active.subtitle,
+                              `A closer look at how NEOSTUDIO designed and engineered ${active.title}.`,
+                            )}
                           </p>
                           {active.clientName && (
                             <p className="mt-6 border-t border-ed-hairline-light pt-4 text-[12px] text-ed-ink-muted">
@@ -192,9 +195,11 @@ export function AurenHighlights({ projects }: AurenHighlightsProps) {
                     </div>
                     <div>
                       <p className="text-[14px] leading-relaxed text-ed-ink-muted">
-                        {project.summary ||
-                          project.subtitle ||
-                          `Selected case study from ${project.year ?? "our archive"}.`}
+                        {cleanProjectSummary(
+                          project.summary,
+                          project.subtitle,
+                          `Selected case study from ${project.year ?? "our archive"}.`,
+                        )}
                       </p>
                       <ProjectLinkCard
                         project={project}

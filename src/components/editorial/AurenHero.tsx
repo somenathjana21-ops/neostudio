@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import type { EditorialProjectView } from "@/lib/server/editorialProjects";
 import { ProjectLinkCard } from "./ProjectLinkCard";
@@ -9,12 +10,16 @@ import { MediaPlate } from "./MediaPlate";
 interface AurenHeroProps {
   /** Giant display headline spanning the viewport width. */
   title: string;
+  /** Concise eyebrow naming what NEOSTUDIO is. */
+  eyebrow?: string;
+  /** Plain-English 1-sentence value proposition for the 8-second test. */
+  positioning?: string;
   /** Up to 5 projects rendered as the abutted skyline ribbon along the bottom edge. */
   projects: EditorialProjectView[];
 }
 
 // Varying skyline silhouette heights matching Auren's 5-image bottom ribbon
-// (0:00 reference: tall, low square, medium-tall, wide low, medium-tall).
+// (tall, low square, medium-tall, wide low, medium-tall).
 const RIBBON_SLOTS = [
   { flex: "md:flex-[1.08]", height: "h-[240px] sm:h-[260px] md:h-[clamp(240px,29vw,390px)]", yShift: -28 },
   { flex: "md:flex-[0.9]", height: "h-[190px] sm:h-[200px] md:h-[clamp(140px,15.5vw,215px)]", yShift: 12 },
@@ -77,11 +82,16 @@ function RibbonPlate({
 }
 
 /**
- * Auren "The Studio" hero: generous alabaster breathing room, giant
- * viewport-spanning neo-grotesque display title, and an edge-to-edge bottom-
- * aligned 5-photo skyline ribbon with gentle scroll parallax.
+ * Auren "The Studio" hero enhanced for 8-second buyer clarity: concise
+ * positioning row + dual CTAs in the upper breathing room, giant display
+ * title, and an edge-to-edge bottom-aligned 5-photo skyline ribbon.
  */
-export function AurenHero({ title, projects }: AurenHeroProps) {
+export function AurenHero({
+  title,
+  eyebrow = "Independent design & engineering collective",
+  positioning = "Websites, brand identity, packaging, and launch visuals for ambitious startups and consumer brands.",
+  projects,
+}: AurenHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -97,15 +107,40 @@ export function AurenHero({ title, projects }: AurenHeroProps) {
       aria-label="Studio introduction"
       className="ed-hero-aura relative flex min-h-[calc(100svh-88px)] flex-col justify-between overflow-x-clip bg-ed-paper text-ed-ink"
     >
-      {/* Pinterest-inspired breathing ambient gradient mesh */}
+      {/* Breathing ambient gradient mesh */}
       <div aria-hidden="true" className="ed-hero-aura-layer">
         <span className="ed-hero-aura-blob ed-hero-aura-blob-a" />
         <span className="ed-hero-aura-blob ed-hero-aura-blob-b" />
         <span className="ed-hero-aura-blob ed-hero-aura-blob-c" />
       </div>
 
-      {/* Giant display title positioned in the lower-middle third like Auren */}
-      <div className="relative z-10 flex flex-1 flex-col justify-end px-3 pt-16 pb-4 sm:px-5 sm:pt-24 md:pt-28 lg:px-7">
+      {/* Upper 8-second clarity strip: what we do, who we help, obvious next step */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-4 pt-10 sm:px-6 md:flex-row md:items-end md:justify-between md:pt-14 lg:px-8">
+        <div className="max-w-[52ch]">
+          <p className="auren-eyebrow text-ed-ink-muted">{eyebrow}</p>
+          <p className="mt-2.5 text-[15px] leading-[1.5] tracking-[-0.01em] text-ed-ink sm:text-[17px]">
+            {positioning}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/contact"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-ed-obsidian px-5 text-[13px] font-medium tracking-[-0.01em] text-ed-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+          >
+            Start a project ↗
+          </Link>
+          <Link
+            href="/work"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-ed-hairline-light bg-ed-paper/70 px-5 text-[13px] font-medium tracking-[-0.01em] text-ed-ink backdrop-blur-sm transition-colors hover:bg-ed-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-ink"
+          >
+            Explore work ↓
+          </Link>
+        </div>
+      </div>
+
+      {/* Giant display title positioned above the skyline ribbon */}
+      <div className="relative z-10 flex flex-1 flex-col justify-end px-3 pt-10 pb-4 sm:px-5 sm:pt-14 md:pt-16 lg:px-7">
         <motion.h1
           style={{ y: titleY }}
           className="auren-parallax auren-display-tight w-full text-center text-[clamp(3.6rem,15.6vw,14.8rem)] leading-[0.88] tracking-[-0.048em] text-ed-ink md:text-left"

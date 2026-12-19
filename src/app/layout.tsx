@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import {
+  getSiteUrl,
+  SITE_DEFAULT_DESCRIPTION,
+  SITE_DEFAULT_TITLE,
+  SITE_NAME,
+} from "@/lib/shared/site";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -14,9 +20,31 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: "NEOSTUDIO — Freelance Collective",
-  description: "A freelance collective of designers and engineers.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: SITE_DEFAULT_TITLE,
+    template: `%s`,
+  },
+  description: SITE_DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DEFAULT_DESCRIPTION,
+    url: siteUrl,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DEFAULT_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({

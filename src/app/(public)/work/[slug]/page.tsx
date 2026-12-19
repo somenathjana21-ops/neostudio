@@ -10,7 +10,7 @@ import {
 import { getCachedMediaForProject, listMediaForProject } from "@/lib/server/projectMedia";
 import { requireMember } from "@/lib/server/auth";
 import { matchCoverMedia } from "@/lib/server/editorialProjects";
-import { formatIndex } from "@/lib/editorial/format";
+import { cleanProjectSummary, formatIndex } from "@/lib/editorial/format";
 import { EditorialMarkdown } from "@/components/editorial/EditorialMarkdown";
 import { MediaPlate } from "@/components/editorial/MediaPlate";
 import { ProjectDot } from "@/components/editorial/ProjectDot";
@@ -35,14 +35,27 @@ export async function generateMetadata({
     };
   }
 
+  const cleanDesc =
+    cleanProjectSummary(project.summary, project.subtitle) ||
+    "Case study by NEOSTUDIO collective.";
+
   return {
     title: `${project.title} — NEOSTUDIO`,
-    description:
-      project.subtitle || project.summary || "Case study by NEOSTUDIO collective",
+    description: cleanDesc,
+    alternates: {
+      canonical: `/work/${project.slug}`,
+    },
     openGraph: {
       title: `${project.title} — NEOSTUDIO`,
-      description: project.summary || project.subtitle || undefined,
+      description: cleanDesc,
+      type: "article",
       images: project.cover_url ? [{ url: project.cover_url }] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} — NEOSTUDIO`,
+      description: cleanDesc,
+      images: project.cover_url ? [project.cover_url] : [],
     },
   };
 }
@@ -131,6 +144,8 @@ export default async function CaseStudyPage({
   }
   if (project.role) specs.push({ label: "Role", value: project.role });
 
+  const cleanSummary = cleanProjectSummary(project.summary, project.subtitle);
+
   return (
     <article className="bg-ed-paper text-ed-ink">
       {preview === "true" && !project.is_published && (
@@ -211,7 +226,7 @@ export default async function CaseStudyPage({
         />
       </div>
 
-      {(project.summary || project.body_md) && (
+      {(cleanSummary || project.body_md) && (
         <section className="mx-auto grid max-w-[1440px] gap-8 px-4 py-16 sm:px-8 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <div className="lg:sticky lg:top-24">
@@ -222,9 +237,9 @@ export default async function CaseStudyPage({
             </div>
           </div>
           <div className="max-w-[62ch] lg:col-span-9">
-            {project.summary && (
+            {cleanSummary && (
               <p className="font-ed-serif text-2xl leading-snug sm:text-[1.75rem]">
-                {project.summary}
+                {cleanSummary}
               </p>
             )}
             {project.body_md && (
@@ -247,6 +262,32 @@ export default async function CaseStudyPage({
           <CaseStudyGallery media={media} />
         </section>
       )}
+
+      <section
+        aria-label="Start a similar project"
+        className="border-t border-ed-hairline-light bg-ed-stone text-ed-ink"
+      >
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-6 px-4 py-14 sm:px-8 sm:py-16">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ed-ink-muted">
+              Building something similar?
+            </p>
+            <h2 className="mt-3 font-ed-serif text-[clamp(2rem,4vw,3.25rem)] leading-[1.05]">
+              Scope a project like {project.title}.
+            </h2>
+            <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-ed-ink-muted">
+              Share your goals, timeline, and reference links. We reply within
+              one business day with clear next steps.
+            </p>
+          </div>
+          <Link
+            href={`/contact?project=${encodeURIComponent(project.slug)}`}
+            className={`inline-flex min-h-[44px] items-center rounded-full bg-ed-obsidian px-6 text-sm font-medium text-ed-paper transition-opacity hover:opacity-90 ${ring}`}
+          >
+            Start a project ↗
+          </Link>
+        </div>
+      </section>
 
       <section className="border-t border-ed-hairline-light">
         <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">

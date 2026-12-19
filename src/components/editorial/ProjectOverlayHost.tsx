@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { EditorialProjectView } from "@/lib/server/editorialProjects";
-import { formatIndex } from "@/lib/editorial/format";
+import { cleanProjectSummary, formatIndex } from "@/lib/editorial/format";
 import { MediaPlate } from "./MediaPlate";
 import { ProjectDot } from "./ProjectDot";
 
@@ -198,9 +198,9 @@ export function ProjectOverlayHost({ projects, children }: ProjectOverlayHostPro
                 <h3 className="mt-3 font-ed-serif text-4xl leading-tight">
                   {current.title}
                 </h3>
-                {current.summary && (
+                {cleanProjectSummary(current.summary, current.subtitle) && (
                   <p className="mt-3 leading-relaxed text-ed-ink-muted">
-                    {current.summary}
+                    {cleanProjectSummary(current.summary, current.subtitle)}
                   </p>
                 )}
 
@@ -244,6 +244,14 @@ export function ProjectOverlayHost({ projects, children }: ProjectOverlayHostPro
                     className="inline-flex min-h-[44px] items-center rounded-full bg-ed-obsidian px-6 text-sm font-medium text-ed-paper transition-colors hover:bg-ed-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt"
                   >
                     Read full case study →
+                  </a>
+                  <a
+                    href={
+                      `/contact?project=${encodeURIComponent(current.slug)}`
+                    }
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-ed-hairline-light px-5 text-sm font-medium text-ed-ink transition-colors hover:bg-ed-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ed-cobalt"
+                  >
+                    Build similar ↗
                   </a>
                   {current.externalUrl && /^https?:\/\//i.test(current.externalUrl) && (
                     <a
